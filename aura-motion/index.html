@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura Bar · Partido en vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Outfit:wght@500;600;700;800&display=block" rel="stylesheet">
+<style>
+  :root{
+    --gold1:#f6dc9a; --gold2:#d9ad55; --gold3:#a87a2c;
+    --navy:#17233f; --neon:#a855f7; --neon2:#c084fc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;background:#05070d;overflow:hidden}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:absolute;left:50%;top:50%;width:1536px;height:2730px;overflow:hidden;background:#0b1020;transform-origin:0 0}
+  #cam{position:absolute;inset:0;transform-origin:50% 45%}
+  .abs{position:absolute}
+  #bg{position:absolute;inset:0;background:url(assets/bg.jpg) center/cover;transform-origin:50% 40%}
+  .flare{position:absolute;border-radius:50%;mix-blend-mode:screen;pointer-events:none}
+  canvas{position:absolute;inset:0;width:1536px;height:2730px}
+
+  /* ---------- títulos ---------- */
+  #lpf{left:553px;top:185px;width:460px;height:220px}
+  #lpf img{position:absolute;left:12px;top:0;width:147px}
+  #lpf .bar{position:absolute;left:174px;top:18px;width:4px;height:176px;background:linear-gradient(var(--gold1),var(--gold2));transform-origin:50% 0}
+  #lpf .lines{position:absolute;left:192px;top:16px;font:500 50px/58px Oswald,sans-serif;color:#f2f2f2;letter-spacing:1px;white-space:nowrap}
+  #lpf .lines div{overflow:hidden}
+  #lpf .lines span{display:inline-block}
+
+  #title{left:0;top:440px;width:1536px;display:flex;justify-content:center;white-space:nowrap}
+  #title .row{display:inline-block;font:700 380px/1 Oswald,sans-serif;letter-spacing:-2px;transform-origin:50% 50%}
+  #title .ch{display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;
+    background-image:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 60%),
+      linear-gradient(90deg,#efd18c 0%,#e2bd6c 30%,#cfa65b 46%,#dfe6ee 54%,#cdd8e4 75%,#b5c4d6 100%);
+    background-repeat:no-repeat;will-change:transform,opacity,filter}
+  #title .sp{display:inline-block;width:.18em}
+
+  .player{position:absolute;will-change:transform}
+  .player img{display:block;width:100%;height:100%}
+  .player .sheen{position:absolute;inset:0;mix-blend-mode:screen;
+    -webkit-mask-size:100% 100%;mask-size:100% 100%;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,240,200,.55) 50%,transparent 58%);background-size:300% 100%;background-repeat:no-repeat}
+  #pl{left:0;top:669px;width:978px;height:954px}
+  #pr{left:722px;top:687px;width:766px;height:936px}
+  #pl .sheen{-webkit-mask-image:url(assets/player-left.png);mask-image:url(assets/player-left.png)}
+  #pr .sheen{-webkit-mask-image:url(assets/player-right.png);mask-image:url(assets/player-right.png);
+    background-image:linear-gradient(105deg,transparent 42%,rgba(190,220,255,.55) 50%,transparent 58%)}
+
+  /* ---------- bloque inferior ---------- */
+  #banner{left:200px;top:1606px;width:1136px;height:124px}
+  #banner .fill{position:absolute;inset:0;transform-origin:50% 50%;
+    background:linear-gradient(90deg,rgba(214,160,40,0) 0%,#d9a33a 9%,#f1c24f 30%,#f6cd5c 50%,#f1c24f 70%,#d9a33a 91%,rgba(214,160,40,0) 100%);
+    filter:drop-shadow(0 0 30px rgba(246,190,70,.45))}
+  #banner .fill::after{content:"";position:absolute;left:10%;right:10%;bottom:-3px;height:6px;
+    background:radial-gradient(closest-side,#fff6d6,rgba(255,210,110,.6) 40%,transparent);filter:blur(1px)}
+  #banner .glint{position:absolute;inset:0;overflow:hidden}
+  #banner .glint i{position:absolute;top:-20%;width:140px;height:140%;transform:skewX(-20deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
+  #banner .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font:700 84px/1 Outfit,sans-serif;color:var(--navy);letter-spacing:1px;white-space:pre}
+  #banner .txt span{display:inline-block}
+  #banner .dot{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--navy);margin:0 30px;transform:translateY(4px)}
+
+  #match{left:0;top:1748px;width:1536px;text-align:center;font:600 98px/1.1 Outfit,sans-serif;color:#fff;white-space:nowrap;
+    text-shadow:0 4px 18px rgba(0,0,0,.55)}
+  #match span{display:inline-block}
+  #vivilo{left:0;top:1862px;width:1536px;text-align:center;font:700 104px/1.1 Outfit,sans-serif;white-space:nowrap;letter-spacing:1px}
+  #vivilo .ch{display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;background-repeat:no-repeat;
+    background-image:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,250,230,.95) 50%,rgba(255,255,255,0) 60%),
+      linear-gradient(180deg,#f7dc98 0%,#e3b964 55%,#c69343 100%);
+    filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+  #vivilo .sp{display:inline-block;width:.28em}
+
+  .crest{position:absolute;will-change:transform}
+  .crest img{display:block;width:100%;height:100%}
+  .crest .sheen{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:screen;
+    background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%);background-size:300% 100%;background-repeat:no-repeat}
+  #cb{left:563px;top:2005px;width:199px;height:235px}
+  #cg{left:793px;top:1988px;width:184px;height:257px}
+  #cb .sheen{-webkit-mask-image:url(assets/crest-boca.png);mask-image:url(assets/crest-boca.png)}
+  #cg .sheen{-webkit-mask-image:url(assets/crest-gimnasia.png);mask-image:url(assets/crest-gimnasia.png)}
+
+  #aura{left:0;top:2238px;width:1536px;text-align:center;white-space:nowrap}
+  #aura .ch{display:inline-block;font:600 250px/1 Outfit,sans-serif;letter-spacing:6px;color:rgba(80,20,140,.18);
+    -webkit-text-stroke:9px #f4e9ff}
+  #aura .wrap{display:inline-block;filter:drop-shadow(0 0 6px #c084fc) drop-shadow(0 0 22px #a855f7) drop-shadow(0 0 60px #7c3aed)}
+  #barRow{left:0;top:2468px;width:1536px;height:100px;display:flex;align-items:center;justify-content:center;gap:34px}
+  #barRow .ln{width:200px;height:4px;background:linear-gradient(90deg,transparent,#e9e3f5)}
+  #barRow .ln.r{background:linear-gradient(270deg,transparent,#e9e3f5)}
+  #barRow .bar{font:500 92px/1 Outfit,sans-serif;letter-spacing:14px;color:#f1eef7;margin-right:-14px}
+  #tag{left:0;top:2598px;width:1536px;text-align:center;font:600 40px/1 Outfit,sans-serif;letter-spacing:1.5px;color:#eef0f5;white-space:pre}
+
+  #grain{position:absolute;inset:-60px;opacity:.10;mix-blend-mode:overlay;pointer-events:none}
+  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
+  #fade{position:absolute;inset:0;background:#000;pointer-events:none}
+
+  #controls{position:fixed;right:14px;bottom:14px;display:flex;gap:8px;z-index:5}
+  #controls button{font:600 14px Outfit,system-ui,sans-serif;color:#eee;background:rgba(20,20,30,.7);border:1px solid rgba(255,255,255,.2);
+    border-radius:20px;padding:8px 14px;cursor:pointer;backdrop-filter:blur(6px)}
+  .capture #controls{display:none}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="cam">
+      <div id="bg"></div>
+      <div class="flare" id="flL"></div>
+      <div class="flare" id="flR"></div>
+
+      <div class="abs" id="lpf">
+        <img src="assets/logo-lpf.png" alt="LPF">
+        <div class="bar"></div>
+        <div class="lines"><div><span>LIGA</span></div><div><span>PROFESIONAL</span></div><div><span>DE FÚTBOL</span></div></div>
+      </div>
+
+      <div class="abs" id="title"><div class="row"></div></div>
+
+      <canvas id="cvBack" width="1536" height="2730"></canvas>
+
+      <div class="player" id="pl"><img src="assets/player-left.png" alt=""><div class="sheen"></div></div>
+      <div class="player" id="pr"><img src="assets/player-right.png" alt=""><div class="sheen"></div></div>
+
+      <canvas id="cvFront" width="1536" height="2730"></canvas>
+
+      <div class="abs" id="banner">
+        <div class="fill"></div>
+        <div class="glint"><i></i></div>
+        <div class="txt"></div>
+      </div>
+      <div class="abs" id="match"><span>Boca Juniors</span> <span>vs</span> <span>Gimnasia</span></div>
+      <div class="abs" id="vivilo"></div>
+
+      <div class="crest" id="cb"><img src="assets/crest-boca.png" alt="Boca Juniors"><div class="sheen"></div></div>
+      <div class="crest" id="cg"><img src="assets/crest-gimnasia.png" alt="Gimnasia"><div class="sheen"></div></div>
+
+      <div class="abs" id="aura"><div class="wrap"></div></div>
+      <div class="abs" id="barRow"><div class="ln"></div><div class="bar">BAR</div><div class="ln r"></div></div>
+      <div class="abs" id="tag"></div>
+    </div>
+    <canvas id="grain" width="400" height="700"></canvas>
+    <div id="vig"></div>
+    <div id="flash"></div>
+    <div id="fade"></div>
+  </div>
+</div>
+<div id="controls"><button id="btnPlay">Pausa</button><button id="btnRestart">Reiniciar</button></div>
+
+<script>
+(() => {
+'use strict';
+const DUR = 12;                       // segundos del loop
+const CAPTURE = /[?&]capture/.test(location.search);
+if (CAPTURE) document.documentElement.classList.add('capture');
+
+// ---------- utilidades ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const P = (t, s, d) => clamp((t - s) / d);           // progreso 0..1
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  outCubic: k => 1 - Math.pow(1 - k, 3),
+  outExpo: k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k),
+  outQuint: k => 1 - Math.pow(1 - k, 5),
+  inCubic: k => k * k * k,
+  inOut: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2,
+  outBack: (k, s = 1.70158) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2),
+  outElastic: k => k === 0 ? 0 : k === 1 ? 1 : Math.pow(2, -10 * k) * Math.sin((k * 10 - .75) * (2 * Math.PI / 3)) + 1,
+};
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const $ = s => document.querySelector(s);
+
+// ---------- construir textos por letra ----------
+function splitInto(el, text, cls = 'ch') {
+  const out = [];
+  for (const c of text) {
+    const s = document.createElement('span');
+    if (c === ' ') { s.className = 'sp'; } else { s.className = cls; s.textContent = c; out.push(s); }
+    el.appendChild(s);
+  }
+  return out;
+}
+const titleRow = $('#title .row');
+const titleChars = splitInto(titleRow, 'PARTIDO EN VIVO');
+const viviloChars = splitInto($('#vivilo'), 'VIVILO EN AURA');
+const auraWrap = $('#aura .wrap');
+const auraChars = splitInto(auraWrap, 'AURA');
+
+const bannerTxt = $('#banner .txt');
+const bannerParts = [];
+for (const w of ['HOY', '•', 'EN VIVO']) {
+  const s = document.createElement('span');
+  if (w === '•') { s.className = 'dot'; } else s.textContent = w;
+  bannerTxt.appendChild(s); bannerParts.push(s);
+}
+const matchParts = [...document.querySelectorAll('#match span')];
+const tagEl = $('#tag'); const TAG = 'COMIDA, TRAGOS, AMIGOS Y BUENA VIBRA';
+const lpfLines = [...document.querySelectorAll('#lpf .lines span')];
+
+// gradiente continuo a lo largo de palabras partidas en letras
+function spanGradient(chars) {
+  const x0 = chars[0].offsetLeft, last = chars[chars.length - 1];
+  const W = last.offsetLeft + last.offsetWidth - x0;
+  chars.forEach(c => {
+    const off = c.offsetLeft - x0;
+    c.dataset.off = off; c.dataset.w = W;
+    c.style.backgroundSize = `${W}px 100%, ${W}px 100%`;
+  });
+}
+function setSheen(chars, pos) { // pos: 0..1 recorrido del brillo
+  chars.forEach(c => {
+    const W = +c.dataset.w, off = +c.dataset.off;
+    const sx = lerp(-W, W * 1.2, pos) - off;
+    c.style.backgroundPosition = `${sx}px 0, ${-off}px 0`;
+  });
+}
+
+// ---------- escala del escenario ----------
+let currentScale = 1;
+function fit() {
+  const st = $('#stage');
+  currentScale = Math.min(innerWidth / 1536, innerHeight / 2730);
+  st.style.left = (innerWidth / 2) + 'px'; st.style.top = (innerHeight / 2) + 'px';
+  st.style.transformOrigin = '50% 50%';
+  st.style.transform = `translate(-50%,-50%) scale(${currentScale})`;
+}
+addEventListener('resize', () => { fit(); render(lastT); });
+
+// ---------- grano ----------
+const grain = $('#grain'), gctx = grain.getContext('2d');
+const grainFrames = [];
+(function makeGrain() {
+  const r = rng(7);
+  for (let f = 0; f < 6; f++) {
+    const id = gctx.createImageData(400, 700);
+    for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+    grainFrames.push(id);
+  }
+})();
+
+// ---------- partículas ----------
+const front = $('#cvFront').getContext('2d');
+const back = $('#cvBack').getContext('2d');
+const sparks = (() => { const r = rng(42), a = [];
+  for (let i = 0; i < 90; i++) {
+    const left = r() < .5;
+    a.push({ x: left ? r() * 760 : 776 + r() * 760, y0: 2730 * r(), sp: 60 + r() * 160, sz: 1.5 + r() * 4,
+      ph: r() * 6.28, wob: 10 + r() * 30, col: left ? [255, 200, 90] : [140, 190, 255] });
+  } return a; })();
+
+function bolt(seed, x0, y0, x1, y1, rough) {
+  const r = rng(seed); const pts = [[x0, y0]]; const n = 18;
+  for (let i = 1; i < n; i++) { const k = i / n; pts.push([lerp(x0, x1, k) + (r() - .5) * rough, lerp(y0, y1, k) + (r() - .5) * 20]); }
+  pts.push([x1, y1]);
+  const branches = [];
+  for (let b = 0; b < 3; b++) {
+    const i = 3 + Math.floor(r() * (n - 6)); let [x, y] = pts[i]; const br = [[x, y]]; const dir = r() < .5 ? -1 : 1;
+    for (let j = 0; j < 6; j++) { x += dir * (15 + r() * 35); y += 20 + r() * 40; br.push([x, y]); }
+    branches.push(br);
+  }
+  return { pts, branches };
+}
+function drawBolt(ctx, b, alpha, col) {
+  const stroke = (pts, w) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.lineWidth = w; ctx.stroke(); };
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.shadowColor = col; ctx.shadowBlur = 40;
+  ctx.strokeStyle = `rgba(150,190,255,${alpha * .6})`; stroke(b.pts, 14); b.branches.forEach(p => stroke(p, 6));
+  ctx.shadowBlur = 12; ctx.strokeStyle = `rgba(255,255,255,${alpha})`; stroke(b.pts, 4); b.branches.forEach(p => stroke(p, 2));
+  ctx.restore();
+}
+
+// ---------- medidas que dependen de las fuentes ----------
+function measure() {
+  // ajustar el título al ancho del original (140..1395)
+  titleRow.dataset.sx = 1255 / titleRow.offsetWidth;
+  spanGradient(titleChars);
+  spanGradient(viviloChars);
+}
+
+// ---------- RENDER: todo el estado es función de t ----------
+let lastT = 0;
+const el = {
+  cam: $('#cam'), bg: $('#bg'), flL: $('#flL'), flR: $('#flR'), lpf: $('#lpf'), lpfImg: $('#lpf img'), lpfBar: $('#lpf .bar'),
+  pl: $('#pl'), pr: $('#pr'), plS: $('#pl .sheen'), prS: $('#pr .sheen'),
+  banner: $('#banner .fill'), glint: $('#banner .glint i'), cb: $('#cb'), cg: $('#cg'), cbS: $('#cb .sheen'), cgS: $('#cg .sheen'),
+  barRow: $('#barRow'), lnL: $('#barRow .ln'), lnR: $('#barRow .ln.r'), barTxt: $('#barRow .bar'),
+  flash: $('#flash'), fade: $('#fade'), aura: auraWrap,
+};
+
+// golpes de cámara (tiempo, fuerza)
+const HITS = [[1.38, 26], [1.95, 34], [3.55, 18], [4.6, 10]];
+const BOLTS = [[1.80, 11], [1.98, 12], [5.6, 21], [5.72, 22], [8.3, 31], [8.38, 32], [10.4, 41]];
+
+function render(t) {
+  lastT = t;
+  // --- cámara: zoom lento + sacudidas ---
+  let shx = 0, shy = 0, rot = 0;
+  for (const [ht, f] of HITS) { const k = t - ht; if (k >= 0 && k < .45) { const d = Math.exp(-k * 9) * f; shx += Math.sin(k * 90) * d; shy += Math.cos(k * 77) * d * .7; rot += Math.sin(k * 60) * d * .012; } }
+  const camZ = lerp(1.06, 1.0, E.outCubic(P(t, 0, 3))) + .012 * Math.sin(t * .6);
+  el.cam.style.transform = `translate(${shx}px,${shy}px) rotate(${rot}deg) scale(${camZ})`;
+  el.bg.style.transform = `scale(${lerp(1.35, 1.08, E.outExpo(P(t, 0, 2.2))) + t * .004})`;
+  el.bg.style.filter = `brightness(${lerp(.2, 1, E.outCubic(P(t, .1, 1.2)))})`;
+
+  // --- destellos de reflectores ---
+  const pulse = k => .55 + .45 * Math.sin(t * 2.4 + k);
+  const flOn = E.outCubic(P(t, .8, 1));
+  Object.assign(el.flL.style, { left: '-180px', top: '600px', width: '560px', height: '420px', opacity: flOn * pulse(0) * .9,
+    background: 'radial-gradient(closest-side,rgba(255,226,150,.85),rgba(255,190,80,.25) 45%,transparent)' });
+  Object.assign(el.flR.style, { left: '1140px', top: '560px', width: '600px', height: '440px', opacity: flOn * pulse(2) * .9,
+    background: 'radial-gradient(closest-side,rgba(190,220,255,.9),rgba(90,150,255,.25) 45%,transparent)' });
+
+  // --- LPF ---
+  const kL = P(t, .25, .7);
+  el.lpfImg.style.transform = `translateY(${lerp(-260, 0, E.outBack(kL, 2.2))}px) rotate(${lerp(-25, 0, E.outCubic(kL))}deg)`;
+  el.lpfImg.style.opacity = E.outCubic(P(t, .25, .25));
+  el.lpfBar.style.transform = `scaleY(${E.outExpo(P(t, .6, .5))})`;
+  lpfLines.forEach((s, i) => { const k = E.outExpo(P(t, .7 + i * .09, .6)); s.style.transform = `translateY(${lerp(70, 0, k)}px)`; s.style.opacity = k; });
+
+  // --- título: letras que golpean ---
+  const sx = +titleRow.dataset.sx || 1;
+  const tBreath = 1 + .012 * Math.sin(t * 1.7) * P(t, 2.5, 1);
+  titleRow.style.transform = `scale(${sx * tBreath},${tBreath})`;
+  titleChars.forEach((c, i) => {
+    const st = .55 + i * .065, k = P(t, st, .38), ke = E.outExpo(k);
+    const sc = lerp(3.2, 1, ke), y = lerp(-120, 0, ke);
+    c.style.opacity = clamp(k * 3);
+    c.style.transform = `translateY(${y}px) scale(${sc})`;
+    c.style.filter = k < 1 ? `blur(${(1 - ke) * 18}px)` : 'none';
+  });
+  // brillo que recorre el título cada 3 s
+  const sh = t < 2.3 ? -1 : ((t - 2.3) % 3) / 1.1;
+  setSheen(titleChars, sh >= 0 && sh <= 1 ? E.inOut(sh) : -1);
+
+  // --- jugadores ---
+  const kp1 = P(t, 1.05, .55), kp2 = P(t, 1.2, .55);
+  const breathe = P(t, 2, 1);
+  const lx = lerp(-1100, 0, E.outQuint(kp1)) + Math.sin(t * .9) * 8 * breathe;
+  const rx = lerp(1000, 0, E.outQuint(kp2)) - Math.sin(t * .9) * 8 * breathe;
+  el.pl.style.transform = `translate(${lx}px,${Math.sin(t * 1.3) * 5 * breathe}px) rotate(${lerp(-8, 0, E.outCubic(kp1))}deg) scale(${1 + .012 * Math.sin(t * 1.1) * breathe})`;
+  el.pr.style.transform = `translate(${rx}px,${Math.cos(t * 1.2) * 5 * breathe}px) rotate(${lerp(8, 0, E.outCubic(kp2))}deg) scale(${1 + .012 * Math.cos(t * 1.05) * breathe})`;
+  el.pl.style.opacity = clamp(kp1 * 4); el.pr.style.opacity = clamp(kp2 * 4);
+  const glowL = .5 + .5 * Math.sin(t * 2.2), glowR = .5 + .5 * Math.sin(t * 2.2 + 1.5);
+  el.pl.style.filter = `drop-shadow(0 0 ${18 + 18 * glowL}px rgba(255,196,70,${.35 * breathe + .2 * (1 - E.outCubic(P(t, 1.5, .6))) * kp1}))`;
+  el.pr.style.filter = `drop-shadow(0 0 ${18 + 18 * glowR}px rgba(90,150,255,${.4 * breathe + .2 * (1 - E.outCubic(P(t, 1.65, .6))) * kp2}))`;
+  const swL = ((t - 2.2) % 4) / 1.4, swR = ((t - 2.9) % 4) / 1.4;
+  el.plS.style.backgroundPosition = `${t > 2.2 && swL <= 1 ? lerp(120, -20, swL) : 200}% 0`;
+  el.prS.style.backgroundPosition = `${t > 2.9 && swR <= 1 ? lerp(120, -20, swR) : 200}% 0`;
+
+  // --- rayos (detrás de los jugadores) y chispas (delante) ---
+  back.clearRect(0, 0, 1536, 2730);
+  for (const [bt, seed] of BOLTS) {
+    const k = t - bt;
+    if (k >= 0 && k < .28) {
+      const a = (k < .05 ? 1 : Math.exp(-(k - .05) * 14)) * (Math.floor(k * 60) % 2 ? .55 : 1);
+      drawBolt(back, bolt(seed, 770 + (seed % 3 - 1) * 30, 560, 750, 1600, 70), a, '#8fb8ff');
+    }
+  }
+  front.clearRect(0, 0, 1536, 2730);
+  front.save(); front.globalCompositeOperation = 'lighter';
+  const sOn = E.outCubic(P(t, 1.6, 1.2));
+  for (const s of sparks) {
+    const y = ((s.y0 - s.sp * t) % 2730 + 2730) % 2730;
+    const x = s.x + Math.sin(t * 1.5 + s.ph) * s.wob;
+    const tw = .35 + .65 * Math.abs(Math.sin(t * 3 + s.ph * 3));
+    const a = sOn * tw * clamp((2730 - y) / 400) * clamp(y / 300) * .85;
+    if (a <= .01) continue;
+    const g = front.createRadialGradient(x, y, 0, x, y, s.sz * 4);
+    g.addColorStop(0, `rgba(${s.col},${a})`); g.addColorStop(1, `rgba(${s.col},0)`);
+    front.fillStyle = g; front.fillRect(x - s.sz * 4, y - s.sz * 4, s.sz * 8, s.sz * 8);
+  }
+  front.restore();
+
+  // --- franja HOY • EN VIVO ---
+  const kb = P(t, 1.9, .5);
+  el.banner.style.transform = `scaleX(${E.outExpo(kb)})`;
+  el.banner.style.opacity = clamp(kb * 3);
+  bannerParts.forEach((s, i) => {
+    const k = P(t, 2.1 + i * .1, .5), ke = E.outBack(k, 2.5);
+    s.style.opacity = clamp(k * 3);
+    s.style.transform = i === 1 ? `translateY(4px) scale(${ke})` : `translateY(${lerp(50, 0, ke)}px)`;
+  });
+  // punto "en vivo" que late en rojo
+  const live = .5 + .5 * Math.sin(t * 7);
+  bannerParts[1].style.background = t > 2.8 ? `rgb(${lerp(23, 230, live)},${lerp(35, 40, live)},${lerp(63, 50, live)})` : '';
+  bannerParts[1].style.boxShadow = t > 2.8 ? `0 0 ${8 + 18 * live}px rgba(255,40,40,${.8 * live})` : '';
+  const gl = t < 2.6 ? -1 : ((t - 2.6) % 2.5) / .8;
+  el.glint.style.left = (gl >= 0 && gl <= 1 ? lerp(-200, 1250, E.inOut(gl)) : -400) + 'px';
+
+  // --- Boca Juniors vs Gimnasia ---
+  const km1 = E.outExpo(P(t, 2.35, .6)), km2 = E.outBack(P(t, 2.55, .5), 3), km3 = E.outExpo(P(t, 2.45, .6));
+  matchParts[0].style.transform = `translateX(${lerp(-700, 0, km1)}px)`; matchParts[0].style.opacity = km1;
+  matchParts[1].style.transform = `scale(${km2})`; matchParts[1].style.opacity = clamp(km2);
+  matchParts[2].style.transform = `translateX(${lerp(700, 0, km3)}px)`; matchParts[2].style.opacity = km3;
+  matchParts[1].style.color = t > 3 ? `hsl(45,${80 * (.5 + .5 * Math.sin(t * 3))}%,${lerp(100, 70, .5 + .5 * Math.sin(t * 3))}%)` : '#fff';
+
+  // --- VIVILO EN AURA (ola de letras) ---
+  viviloChars.forEach((c, i) => {
+    const k = P(t, 2.75 + i * .045, .5), ke = E.outBack(k, 2.2);
+    const wave = t > 4 ? Math.sin(t * 4 - i * .5) * 6 * E.outCubic(P(t, 4, .5)) : 0;
+    c.style.opacity = clamp(k * 3);
+    c.style.transform = `translateY(${lerp(80, 0, ke) + wave}px) rotate(${lerp(18, 0, E.outCubic(k))}deg)`;
+  });
+  const vs = t < 3.8 ? -1 : ((t - 3.8) % 2.8) / 1;
+  setSheen(viviloChars, vs >= 0 && vs <= 1 ? vs : -1);
+
+  // --- escudos: entran girando, chocan y flotan ---
+  const kc = P(t, 3.05, .5);
+  const clash = t >= 3.55 ? Math.exp(-(t - 3.55) * 7) * Math.sin((t - 3.55) * 30) * 22 : 0;
+  const fl = E.outCubic(P(t, 3.9, .6));
+  const cbx = lerp(-760, 0, E.inCubic(kc)) - clash, cgx = lerp(760, 0, E.inCubic(kc)) + clash;
+  const cs = t >= 3.55 ? 1 + Math.exp(-(t - 3.55) * 6) * .25 : 1;
+  el.cb.style.transform = `translate(${cbx}px,${Math.sin(t * 2) * 8 * fl}px) rotate(${lerp(-540, 0, E.inCubic(kc)) + Math.sin(t * 1.6) * 3 * fl}deg) scale(${cs})`;
+  el.cg.style.transform = `translate(${cgx}px,${Math.sin(t * 2 + 1.2) * 8 * fl}px) rotate(${lerp(540, 0, E.inCubic(kc)) + Math.sin(t * 1.6 + 1) * 3 * fl}deg) scale(${cs})`;
+  el.cb.style.opacity = el.cg.style.opacity = clamp(kc * 5);
+  el.cb.style.filter = `drop-shadow(0 0 ${10 + 14 * (.5 + .5 * Math.sin(t * 2.5))}px rgba(255,200,60,${.55 * fl}))`;
+  el.cg.style.filter = `drop-shadow(0 0 ${10 + 14 * (.5 + .5 * Math.sin(t * 2.5 + 1.5))}px rgba(200,225,255,${.55 * fl}))`;
+  const cs1 = ((t - 4.2) % 3) / .9, cs2 = ((t - 4.45) % 3) / .9;
+  el.cbS.style.backgroundPosition = `${t > 4.2 && cs1 <= 1 ? lerp(120, -20, cs1) : 200}% 0`;
+  el.cgS.style.backgroundPosition = `${t > 4.45 && cs2 <= 1 ? lerp(120, -20, cs2) : 200}% 0`;
+
+  // --- AURA neón: encendido con parpadeo ---
+  const flick = [[3.75, 0], [3.8, 1], [3.86, 0], [3.95, .6], [4.0, 0], [4.12, 1], [4.18, .2], [4.24, 1]];
+  let neon = 0; for (const [ft, v] of flick) if (t >= ft) neon = v;
+  if (t > 4.24) { // zumbido leve + un parpadeo extra
+    neon = .9 + .1 * Math.sin(t * 40) * Math.sin(t * 3.1);
+    if ((t > 7.1 && t < 7.16) || (t > 7.24 && t < 7.28)) neon = .25;
+  }
+  auraChars.forEach((c, i) => {
+    let v = neon; if (t < 4.6 && i === 2 && t > 4.24) v = (Math.floor(t * 25) % 3) ? neon : .3; // la R tarda en prender
+    c.style.opacity = .12 + .88 * v;
+  });
+  el.aura.style.filter = neon > .05
+    ? `drop-shadow(0 0 6px rgba(192,132,252,${neon})) drop-shadow(0 0 22px rgba(168,85,247,${neon})) drop-shadow(0 0 60px rgba(124,58,237,${neon * .9}))`
+    : 'none';
+  el.aura.style.transform = `scale(${1 + .015 * Math.sin(t * 2) * P(t, 4.3, .5)})`;
+  const kbar = E.outExpo(P(t, 4.2, .7));
+  el.lnL.style.transform = `scaleX(${kbar})`; el.lnL.style.transformOrigin = '100% 50%';
+  el.lnR.style.transform = `scaleX(${kbar})`; el.lnR.style.transformOrigin = '0 50%';
+  el.barTxt.style.opacity = E.outCubic(P(t, 4.3, .5));
+  el.barTxt.style.letterSpacing = lerp(60, 14, E.outExpo(P(t, 4.3, .8))) + 'px';
+  // tagline a máquina de escribir
+  const n = Math.floor(clamp((t - 4.6) / 1.1) * TAG.length);
+  tagEl.textContent = TAG.slice(0, n) + (t > 4.6 && t < 6.2 && Math.floor(t * 4) % 2 ? '|' : '');
+
+  // --- grano, flashes, fundidos ---
+  gctx.putImageData(grainFrames[Math.floor(t * 24) % grainFrames.length], 0, 0);
+  let fla = 0;
+  for (const [ft, a] of [[1.38, .25], [1.82, .3], [1.99, .25], [3.55, .3], [5.62, .25], [8.32, .25], [10.42, .2]]) { const k = t - ft; if (k >= 0 && k < .4) fla = Math.max(fla, a * Math.exp(-k * 12)); }
+  el.flash.style.opacity = fla;
+  el.fade.style.opacity = Math.max(1 - E.outCubic(P(t, 0, .5)), E.inCubic(P(t, DUR - .6, .6)));
+}
+
+// ---------- reproducción ----------
+let playing = !CAPTURE, t0 = performance.now(), pausedAt = 0;
+function loop(now) {
+  if (playing) render(((now - t0) / 1000) % DUR);
+  requestAnimationFrame(loop);
+}
+$('#btnPlay').onclick = e => {
+  playing = !playing;
+  if (playing) t0 = performance.now() - pausedAt * 1000; else pausedAt = lastT;
+  e.target.textContent = playing ? 'Pausa' : 'Reproducir';
+};
+$('#btnRestart').onclick = () => { t0 = performance.now(); playing = true; $('#btnPlay').textContent = 'Pausa'; };
+
+window.__DUR = DUR;
+window.__seek = t => render(t);
+window.__ready = (async () => {
+  fit();
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  measure(); render(0);
+  t0 = performance.now();
+  requestAnimationFrame(loop);
+  return true;
+})();
+})();
+</script>
+</body>
+</html>
