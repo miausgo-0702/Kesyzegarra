@@ -36,8 +36,61 @@
   const guardar = () => {
     store.set('le_pedidos', S.pedidos);
     store.set('le_vencidos', S.vencidos);
-    store.set('le_catalogo', S.catalogo);
+    guardarCatalogo();
   };
+
+  // ---------- Catálogo de artículos (IndexedDB: aguanta decenas de miles) ----------
+  const IDB = {
+    db: null,
+    abrir() {
+      if (!this.db) this.db = new Promise((ok, mal) => {
+        const r = indexedDB.open('belgrano', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error);
+      });
+      return this.db;
+    },
+    async get(k) { const db = await this.abrir(); return new Promise((ok, mal) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => mal(q.error); }); },
+    async set(k, v) { const db = await this.abrir(); return new Promise((ok, mal) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => ok(); tx.onerror = () => mal(tx.error); }); }
+  };
+  let catSucio = false, catT, catIdb = true;
+  async function guardarCatalogoYa() {
+    clearTimeout(catT);
+    if (!catSucio) return;
+    catSucio = false;
+    try { if (!catIdb) throw 0; await IDB.set('catalogo', S.catalogo); try { localStorage.removeItem('le_catalogo'); } catch {} }
+    catch { catIdb = false; store.set('le_catalogo', S.catalogo); }
+  }
+  function guardarCatalogo() { clearTimeout(catT); catT = setTimeout(guardarCatalogoYa, 400); }
+  // Lista para búsquedas (se rearma solo cuando cambia el catálogo)
+  let catLista = null;
+  function catCambio() { catSucio = true; catLista = null; }
+  function listaCatalogo() {
+    if (!catLista) catLista = Object.entries(S.catalogo).map(([c, n]) => [c, n, nrmBusq(n)]).sort((a, b) => a[1].localeCompare(b[1], 'es'));
+    return catLista;
+  }
+  const nrmBusq = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  // Busca el nombre de un código, tolerando ceros adelante (UPC/EAN)
+  function cat(code) {
+    if (!code) return null;
+    const c = String(code).trim();
+    const sin0 = c.replace(/^0+/, '');
+    for (const k of [c, sin0, '0' + sin0, '00' + sin0]) if (S.catalogo[k]) return S.catalogo[k];
+    return null;
+  }
+  function buscarArticulos(q, max) {
+    const l = listaCatalogo();
+    if (!q) return l.slice(0, max);
+    const palabras = q.split(' ').filter(Boolean), out = [];
+    for (const it of l) {
+      if (it[0].includes(q) || palabras.every(p => it[2].includes(p))) { out.push(it); if (out.length >= max) break; }
+    }
+    return out;
+  }
+  function contarArticulos(q) {
+    const palabras = q.split(' ').filter(Boolean);
+    return listaCatalogo().reduce((a, it) => a + (it[0].includes(q) || palabras.every(p => it[2].includes(p)) ? 1 : 0), 0);
+  }
 
   // ---------- Toast ----------
   let toastT;
@@ -58,7 +111,7 @@
   // ---------- Navegación + burbuja ----------
   function ir(vista) {
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + vista));
-    const tab = $(`.tab[data-go="${vista}"]`);
+    const tab = $(`.tab[data-go="${vista}"]`) || $('.tab[data-go="inicio"]'); // Artículos se abre desde Inicio
     $$('.tab').forEach(t => t.classList.toggle('active', t === tab));
     moverBurbuja(tab);
     if (vista !== 'escanear') pararVivo();
@@ -475,11 +528,11 @@
       }
       item = S.vencidos.find(x => x.codigo === code && x.vence === vence);
       if (item) item.cantidad += 1;
-      else { item = { id: uid(), codigo: code, nombre: S.catalogo[code] || 'Buscando nombre…', cantidad: 1, vence, fecha: isoHoy(), cal: false }; S.vencidos.push(item); }
+      else { item = { id: uid(), codigo: code, nombre: cat(code) || 'Buscando nombre…', cantidad: 1, vence, fecha: isoHoy(), cal: false }; S.vencidos.push(item); }
     } else {
       item = S.pedidos.find(x => x.codigo === code);
       if (item) item.cantidad = (item.cantidad || 0) + 1;
-      else { item = { id: uid(), codigo: code, nombre: S.catalogo[code] || 'Buscando nombre…', cantidad: 1, fecha: isoHoy() }; S.pedidos.unshift(item); }
+      else { item = { id: uid(), codigo: code, nombre: cat(code) || 'Buscando nombre…', cantidad: 1, fecha: isoHoy() }; S.pedidos.unshift(item); }
     }
     bip();
     guardar(); render();
@@ -491,7 +544,7 @@
       consultarNombre(code).then(n => {
         const nuevo = n || 'Sin nombre (tocá ✎ para editar)';
         [...S.pedidos, ...S.vencidos].forEach(x => { if (x.codigo === code && x.nombre === 'Buscando nombre…') x.nombre = nuevo; });
-        if (n) S.catalogo[code] = n;
+        if (n && !cat(code)) { S.catalogo[code] = n; catCambio(); }
         guardar(); render(); pintarFeed();
       });
     }
@@ -558,7 +611,7 @@
 
   // ---------- Nombre del producto ----------
   async function consultarNombre(code) {
-    if (S.catalogo[code]) return S.catalogo[code];
+    if (cat(code)) return cat(code);
     try {
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 6000);
@@ -577,9 +630,9 @@
     const hint = $('#nombreHint');
     const nombre = $('#fNombre');
     const id = ++busqueda;
-    if (S.catalogo[code]) {
-      nombre.value = S.catalogo[code];
-      hint.textContent = '· ya cargado antes';
+    if (cat(code)) {
+      nombre.value = cat(code);
+      hint.textContent = '· del catálogo';
       return;
     }
     hint.textContent = '· buscando…';
@@ -599,8 +652,26 @@
   });
 
   function refrescarCatalogo() {
-    $('#catalogoList').innerHTML = Object.values(S.catalogo).sort().map(n => `<option value="${esc(n)}">`).join('');
+    const t = $('#stArticulos'); if (!t) return;
+    const n = Object.keys(S.catalogo).length;
+    t.textContent = Number(n).toLocaleString('es-AR');
+    $('#artResumen').textContent = n ? 'Tocá para buscar o cargar un Excel nuevo' : 'Cargá tu Excel con todos los artículos';
   }
+  // Mientras escribís el nombre, sugiere artículos del catálogo (y completa el código)
+  let sugT, sugeridos = new Map();
+  $('#fNombre').addEventListener('input', e => {
+    clearTimeout(sugT);
+    sugT = setTimeout(() => {
+      const q = nrmBusq(e.target.value).trim();
+      sugeridos = new Map();
+      if (q.length < 2) { $('#catalogoList').innerHTML = ''; return; }
+      const res = buscarArticulos(q, 25);
+      res.forEach(([c, n]) => sugeridos.set(n, c));
+      $('#catalogoList').innerHTML = res.map(([c, n]) => `<option value="${esc(n)}">${esc(c)}</option>`).join('');
+      const c = sugeridos.get(e.target.value);
+      if (c && !$('#fCodigo').value.trim()) { $('#fCodigo').value = c; $('#nombreHint').textContent = '· del catálogo'; }
+    }, 120);
+  });
 
   // ---------- Guardar ----------
   $('#itemForm').addEventListener('submit', e => {
@@ -608,7 +679,7 @@
     const codigo = $('#fCodigo').value.trim();
     const nombre = $('#fNombre').value.trim();
     if (!codigo || !nombre) return;
-    S.catalogo[codigo] = nombre;
+    if (S.catalogo[codigo] !== nombre) { S.catalogo[codigo] = nombre; catCambio(); }
 
     const fechaProd = $('#fFecha').value || isoHoy();
 
@@ -780,7 +851,7 @@
         if ($('#eVence').value !== item.vence) { item.vence = $('#eVence').value; item.cal = false; }
       }
       if ($('#eFecha').value) item.fecha = $('#eFecha').value;
-      S.catalogo[item.codigo] = item.nombre;
+      if (S.catalogo[item.codigo] !== item.nombre) { S.catalogo[item.codigo] = item.nombre; catCambio(); }
       guardar(); render();
       if (k === 'vencidos' && !item.cal) toast('Cambió la fecha', { label: 'Nuevo recordatorio', fn: () => recordatorio(item, false) });
     };
@@ -1090,7 +1161,7 @@
     const venceRaw = get('vencimiento', 'vence', 'expiry', 'expira', 'vto', 'venc');
     const destRaw = get('destino', 'planilla', 'tipo');
     if (!codigo) return null;
-    return { codigo, nombre: nombre || (S.catalogo[codigo] || codigo), cantidad: cantRaw ? (parseInt(cantRaw, 10) || null) : null, fecha: fechaRaw === undefined ? '' : fechaRaw, vence: venceRaw === undefined ? '' : venceRaw, destino: destRaw ? String(destRaw).trim().toLowerCase() : '' };
+    return { codigo, nombre: nombre || (cat(codigo) || codigo), cantidad: cantRaw ? (parseInt(cantRaw, 10) || null) : null, fecha: fechaRaw === undefined ? '' : fechaRaw, vence: venceRaw === undefined ? '' : venceRaw, destino: destRaw ? String(destRaw).trim().toLowerCase() : '' };
   }
 
   function normalizarFecha(v) {
@@ -1138,7 +1209,7 @@
       for (const r of rows) {
         const f = mapearFila(r);
         if (!f || !f.codigo) continue;
-        S.catalogo[f.codigo] = f.nombre;
+        S.catalogo[f.codigo] = f.nombre; catCambio();
         nCat++;
         const fecha = normalizarFecha(f.fecha) || isoHoy();
         const vence = normalizarFecha(f.vence);
@@ -1196,6 +1267,282 @@
     e.target.value = '';
     if (f) procesarImport(f);
   });
+
+  // ======================================================================
+  //  ARTÍCULOS: catálogo completo de la farmacia, cargado desde Excel
+  // ======================================================================
+  const nrm = t => String(t ?? '').replace(/^﻿/, '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ');
+  const miles = n => Number(n).toLocaleString('es-AR');
+
+  // Código de barras prolijo: números de Excel sin decimales, sin espacios ni guiones
+  function limpiarCodigo(v) {
+    if (v === null || v === undefined || v === '') return '';
+    if (typeof v === 'number') return Number.isFinite(v) && v > 0 ? Math.round(v).toString() : '';
+    let s = String(v).trim();
+    if (/^\d+([.,]\d+)?e\+?\d+$/i.test(s)) return '!'; // notación científica: el Excel perdió dígitos
+    if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, '');
+    s = s.replace(/[\s\-.]/g, '');
+    return /^[0-9A-Za-z]{4,20}$/.test(s) ? s : '';
+  }
+  function codigosDeCelda(v) {
+    if (typeof v === 'string' && /[,;\/|]/.test(v)) return v.split(/[,;\/|]+/).map(limpiarCodigo).filter(c => c && c !== '!');
+    const c = limpiarCodigo(v);
+    return c ? [c] : [];
+  }
+
+  // Lectura del archivo → tablas (hojas) como filas
+  function leerCSV(texto) {
+    texto = texto.replace(/^﻿/, '');
+    const primera = texto.slice(0, texto.indexOf('\n') + 1 || undefined);
+    const cuenta = ch => primera.split(ch).length;
+    const sep = [';', '\t', ',', '|'].sort((a, b) => cuenta(b) - cuenta(a))[0];
+    const filas = []; let fila = [], campo = '', comillas = false;
+    for (let i = 0; i < texto.length; i++) {
+      const c = texto[i];
+      if (comillas) {
+        if (c === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else comillas = false; }
+        else campo += c;
+      } else if (c === '"') comillas = true;
+      else if (c === sep) { fila.push(campo); campo = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && texto[i + 1] === '\n') i++;
+        fila.push(campo); campo = '';
+        if (fila.some(x => x.trim())) filas.push(fila);
+        fila = [];
+      } else campo += c;
+    }
+    fila.push(campo); if (fila.some(x => x.trim())) filas.push(fila);
+    return filas;
+  }
+  async function leerArchivoTablas(file) {
+    const nombre = file.name.toLowerCase();
+    if (/\.(csv|txt)$/.test(nombre)) {
+      const buf = await file.arrayBuffer();
+      let texto = new TextDecoder('utf-8').decode(buf);
+      if (texto.includes('�')) texto = new TextDecoder('windows-1252').decode(buf); // CSV de Excel en Windows
+      return [{ nombre: file.name, filas: leerCSV(texto) }];
+    }
+    if (!window.XLSX) throw new Error('falta el lector de Excel');
+    const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    return wb.SheetNames.map(n => ({ nombre: n, filas: window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '', blankrows: false }) }))
+      .filter(h => h.filas.length);
+  }
+
+  // Detección automática de encabezado y columnas
+  const CLAVES_COD = [['barra', 5], ['ean', 5], ['gtin', 5], ['upc', 4], ['codigo', 2], ['cod', 1], ['troquel', 1]];
+  const CLAVES_NOM = [['descripcion', 5], ['nombre', 5], ['producto', 4], ['articulo', 4], ['denominacion', 4], ['detalle', 3], ['desc', 3], ['medicamento', 4]];
+  const CLAVES_EXTRA = [['presentacion', 3]];
+  const puntaje = (txt, claves) => claves.reduce((m, [k, p]) => nrm(txt).includes(k) ? Math.max(m, p) : m, 0);
+  const letraCol = i => { let s = ''; i++; while (i) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
+
+  function analizarHoja(filas) {
+    let fe = -1, mejor = 0;
+    for (let i = 0; i < Math.min(15, filas.length); i++) {
+      const p = filas[i].reduce((a, c) => a + (typeof c === 'string' ? puntaje(c, CLAVES_COD) + puntaje(c, CLAVES_NOM) : 0), 0);
+      if (p > mejor) { mejor = p; fe = i; }
+    }
+    if (mejor < 3) fe = -1;
+    const ncol = filas.slice(0, 200).reduce((m, f) => Math.max(m, f.length), 0);
+    const cab = Array.from({ length: ncol }, (_, i) => {
+      const t = fe >= 0 ? String(filas[fe][i] ?? '').trim() : '';
+      return t ? `${letraCol(i)} · ${t}` : `Columna ${letraCol(i)}`;
+    });
+    const datos = filas.slice(fe + 1);
+    const muestra = datos.slice(0, 300);
+    const pc = [], pn = [], px = [];
+    for (let i = 0; i < ncol; i++) {
+      const vals = muestra.map(f => f[i]).filter(v => v !== '' && v !== null && v !== undefined);
+      const n = Math.max(1, vals.length);
+      const barras = vals.filter(v => /^\d{8,14}$/.test(limpiarCodigo(v))).length / n;
+      const textos = vals.filter(v => typeof v === 'string' && /[a-záéíóúñ]{3}/i.test(v));
+      const largo = textos.reduce((a, v) => a + Math.min(40, v.length), 0) / n;
+      const unicos = new Set(vals.map(String)).size / n;
+      const h = fe >= 0 ? filas[fe][i] : '';
+      pc.push(puntaje(h, CLAVES_COD) + barras * 8 * (vals.length / Math.max(1, muestra.length)));
+      pn.push(puntaje(h, CLAVES_NOM) + (textos.length / n) * 3 + largo / 8 + unicos);
+      px.push(puntaje(h, CLAVES_EXTRA));
+    }
+    const max = arr => arr.reduce((b, v, i) => v > arr[b] ? i : b, 0);
+    const colCod = ncol ? max(pc) : 0;
+    pn[colCod] = -1;
+    const colNom = ncol ? max(pn) : 0;
+    const colExtra = px.some(v => v > 0) ? max(px) : -1;
+    return { cab, datos, colCod, colNom, colExtra: colExtra === colCod || colExtra === colNom ? -1 : colExtra };
+  }
+
+  const Imp = { hojas: [], hoja: 0, an: null };
+  function opciones(sel, cab, valor, conNinguna) {
+    sel.innerHTML = (conNinguna ? '<option value="-1">— Ninguna —</option>' : '') + cab.map((c, i) => `<option value="${i}">${esc(c)}</option>`).join('');
+    sel.value = String(valor);
+  }
+  function elegirHoja(i) {
+    Imp.hoja = i;
+    Imp.an = analizarHoja(Imp.hojas[i].filas);
+    const a = Imp.an;
+    opciones($('#mapCodigo'), a.cab, a.colCod);
+    opciones($('#mapNombre'), a.cab, a.colNom);
+    opciones($('#mapExtra'), a.cab, a.colExtra, true);
+    vistaPrevia();
+  }
+  function filaArticulo(f, cc, cn, cx) {
+    const codigos = codigosDeCelda(f[cc]);
+    let nombre = String(f[cn] ?? '').replace(/\s+/g, ' ').trim();
+    if (cx >= 0) { const ex = String(f[cx] ?? '').replace(/\s+/g, ' ').trim(); if (ex && !nombre.toLowerCase().includes(ex.toLowerCase())) nombre = `${nombre} ${ex}`.trim(); }
+    return { codigos, nombre, cientifica: limpiarCodigo(f[cc]) === '!' };
+  }
+  function vistaPrevia() {
+    const a = Imp.an, cc = +$('#mapCodigo').value, cn = +$('#mapNombre').value, cx = +$('#mapExtra').value;
+    let ok = 0;
+    for (const f of a.datos) { const r = filaArticulo(f, cc, cn, cx); if (r.codigos.length && r.nombre) ok++; }
+    Imp.validos = ok;
+    $('#mapFilas').textContent = `${miles(ok)} artículos válidos`;
+    $('#mapImportar').textContent = `Importar ${miles(ok)} artículos`;
+    $('#mapImportar').disabled = !ok;
+    const ej = [];
+    for (const f of a.datos) { const r = filaArticulo(f, cc, cn, cx); if (r.codigos.length && r.nombre) ej.push(r); if (ej.length >= 6) break; }
+    $('#mapPrev').innerHTML = '<thead><tr><th>Código de barras</th><th>Nombre</th></tr></thead><tbody>' +
+      (ej.length ? ej.map(r => `<tr><td class="code">${esc(r.codigos.join(', '))}</td><td>${esc(r.nombre)}</td></tr>`).join('')
+        : '<tr><td colspan="2" class="muted">Con estas columnas no encuentro códigos válidos. Probá elegir otra.</td></tr>') + '</tbody>';
+  }
+  ['#mapCodigo', '#mapNombre', '#mapExtra'].forEach(s => $(s).addEventListener('change', vistaPrevia));
+  $('#mapHoja').addEventListener('change', e => elegirHoja(+e.target.value));
+
+  $('#artFile').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const st = $('#artStatus');
+    st.className = 'status'; st.textContent = `Leyendo ${file.name}…`;
+    await new Promise(r => setTimeout(r, 30));
+    try {
+      Imp.hojas = await leerArchivoTablas(file);
+      if (!Imp.hojas.length) throw new Error('el archivo está vacío');
+      // hoja con más filas primero
+      const mayor = Imp.hojas.reduce((b, h, i) => h.filas.length > Imp.hojas[b].filas.length ? i : b, 0);
+      $('#mapHoja').innerHTML = Imp.hojas.map((h, i) => `<option value="${i}">${esc(h.nombre)} (${miles(h.filas.length)} filas)</option>`).join('');
+      $('#mapHoja').value = String(mayor);
+      $('#mapHojaWrap').hidden = Imp.hojas.length < 2;
+      elegirHoja(mayor);
+      $('#artMapeo').hidden = false;
+      st.textContent = `${file.name}: revisá que las columnas sean las correctas y tocá Importar.`;
+      $('#artMapeo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      console.error(err);
+      st.className = 'status err';
+      st.textContent = 'No se pudo leer el archivo: ' + (err.message || err);
+    }
+  });
+  $('#mapCancelar').addEventListener('click', () => { $('#artMapeo').hidden = true; Imp.hojas = []; $('#artStatus').textContent = ''; });
+
+  $('#mapImportar').addEventListener('click', async () => {
+    const a = Imp.an, cc = +$('#mapCodigo').value, cn = +$('#mapNombre').value, cx = +$('#mapExtra').value;
+    const reemplazar = $('input[name="mapModo"]:checked').value === 'reemplazar';
+    if (reemplazar && Object.keys(S.catalogo).length && !confirm(`Se borran los ${miles(Object.keys(S.catalogo).length)} artículos actuales y quedan solo los del Excel. ¿Seguir?`)) return;
+    const nuevo = reemplazar ? {} : S.catalogo;
+    let nuevos = 0, actualizados = 0, sinCodigo = 0, cientificos = 0;
+    for (const f of a.datos) {
+      const r = filaArticulo(f, cc, cn, cx);
+      if (!r.codigos.length || !r.nombre) { if (r.cientifica) cientificos++; else if (String(f[cn] ?? '').trim()) sinCodigo++; continue; }
+      for (const c of r.codigos) {
+        if (nuevo[c] === undefined) nuevos++; else if (nuevo[c] !== r.nombre) actualizados++;
+        nuevo[c] = r.nombre;
+      }
+    }
+    S.catalogo = nuevo;
+    catCambio();
+    // completa nombres pendientes en las planillas
+    [...S.pedidos, ...S.vencidos].forEach(x => {
+      if (/^(Buscando nombre…|Sin nombre)/.test(x.nombre)) { const n = cat(x.codigo); if (n) x.nombre = n; }
+    });
+    guardar();
+    await guardarCatalogoYa();
+    render(); pintarArticulos();
+    $('#artMapeo').hidden = true;
+    const st = $('#artStatus');
+    st.className = 'status ok';
+    st.innerHTML = `✓ Listo: <b>${miles(nuevos)}</b> nuevos y <b>${miles(actualizados)}</b> actualizados. Total en el catálogo: <b>${miles(Object.keys(S.catalogo).length)}</b>.` +
+      (sinCodigo ? `<br><span class="muted">${miles(sinCodigo)} filas sin código de barras válido se saltearon.</span>` : '') +
+      (cientificos ? `<br><span class="err-txt">${miles(cientificos)} códigos vinieron como “7,79E+12” (Excel los recortó). En Excel, formateá esa columna como Número sin decimales o Texto y volvé a exportar.</span>` : '');
+    toast(`${miles(Object.keys(S.catalogo).length)} artículos en el catálogo ✓`);
+  });
+
+  // Lista / búsqueda de artículos
+  let artT;
+  function pintarArticulos() {
+    const total = Object.keys(S.catalogo).length;
+    $('#cntArticulos').textContent = `${miles(total)} artículo${total === 1 ? '' : 's'}`;
+    $('#artVacio').hidden = total > 0;
+    const q = nrm($('#artBuscar').value);
+    const res = buscarArticulos(q, 60);
+    $('#artLista').innerHTML = res.map(([c, n]) => `
+      <li data-cod="${esc(c)}"><div class="f-n"><b>${esc(n)}</b><small>${esc(c)}</small></div>
+      <button class="mini" data-art="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-art="del" aria-label="Borrar">${ICO.del}</button></li>`).join('');
+    const hay = q ? contarArticulos(q) : total;
+    $('#artMas').hidden = hay <= res.length;
+    $('#artMas').textContent = q ? `Mostrando ${res.length} de ${miles(hay)} resultados. Escribí más para afinar.` : `Mostrando ${res.length} de ${miles(total)}. Usá el buscador.`;
+    if (total && q && !res.length) $('#artMas').hidden = false, $('#artMas').textContent = 'Sin resultados.';
+  }
+  $('#artBuscar').addEventListener('input', () => { clearTimeout(artT); artT = setTimeout(pintarArticulos, 150); });
+
+  function dialogoArticulo(codigo) {
+    const dlg = $('#dlgEditar');
+    $('#editTitulo').textContent = codigo ? 'Editar artículo' : 'Nuevo artículo';
+    $('#eCodigo').value = codigo || '';
+    $('#eNombre').value = codigo ? S.catalogo[codigo] : '';
+    $$('.row, #eFecha', dlg).forEach(el => el.closest('.fld, .row').style.display = 'none');
+    $('#eVence').required = false;
+    dlg.onclose = () => {
+      $$('.row, #eFecha', dlg).forEach(el => el.closest('.fld, .row').style.display = '');
+      if (dlg.returnValue !== 'ok') return;
+      const c = limpiarCodigo($('#eCodigo').value), n = $('#eNombre').value.trim();
+      if (!c || c === '!' || !n) return toast('Código o nombre inválido');
+      if (codigo && codigo !== c) delete S.catalogo[codigo];
+      S.catalogo[c] = n; catCambio(); guardar(); pintarArticulos(); render();
+      toast('Artículo guardado ✓');
+    };
+    dlg.returnValue = '';
+    dlg.showModal();
+  }
+  $('#artNuevo').addEventListener('click', () => dialogoArticulo(null));
+  $('#artLista').addEventListener('click', e => {
+    const b = e.target.closest('[data-art]'); if (!b) return;
+    const c = b.closest('li').dataset.cod;
+    if (b.dataset.art === 'edit') return dialogoArticulo(c);
+    const n = S.catalogo[c];
+    delete S.catalogo[c]; catCambio(); guardar(); pintarArticulos(); render();
+    toast('Artículo borrado', { label: 'Deshacer', fn: () => { S.catalogo[c] = n; catCambio(); guardar(); pintarArticulos(); render(); } });
+  });
+  $('#artBorrar').addEventListener('click', () => {
+    const total = Object.keys(S.catalogo).length;
+    if (!total) return toast('El catálogo ya está vacío');
+    if (!confirm(`¿Borrar los ${miles(total)} artículos del catálogo? Las planillas no se tocan.`)) return;
+    const copia = S.catalogo; S.catalogo = {}; catCambio(); guardar(); pintarArticulos(); render();
+    toast('Catálogo borrado', { label: 'Deshacer', fn: () => { S.catalogo = copia; catCambio(); guardar(); pintarArticulos(); render(); } });
+  });
+  function libroExcel(filas, hoja) {
+    const ws = window.XLSX.utils.aoa_to_sheet(filas);
+    ws['!cols'] = [{ wch: 16 }, { wch: 48 }];
+    const wb = window.XLSX.utils.book_new(); window.XLSX.utils.book_append_sheet(wb, ws, hoja);
+    return new Blob([window.XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  $('#artExportar').addEventListener('click', () => {
+    const filas = [['Codigo de barras', 'Nombre'], ...Object.entries(S.catalogo).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([c, n]) => [c, n])];
+    if (filas.length < 2) return toast('El catálogo está vacío');
+    descargar(libroExcel(filas, 'Articulos'), `Articulos_Belgrano_${isoHoy()}.xlsx`);
+  });
+  $('#artPlantilla').addEventListener('click', () => {
+    descargar(libroExcel([['Codigo de barras', 'Descripcion', 'Presentacion'], ['7795306000011', 'Ibuprofeno 400 mg', 'x 10 comp.'], ['7790375000020', 'Alcohol en gel', '250 ml']], 'Articulos'), 'plantilla_articulos.xlsx');
+  });
+  pintarArticulos();
+
+  // Carga el catálogo guardado (y pasa el viejo de localStorage a IndexedDB)
+  IDB.get('catalogo').then(c => {
+    if (c && typeof c === 'object') { S.catalogo = Object.assign(c, S.catalogo); }
+    if (Object.keys(S.catalogo).length && (!c || localStorage.getItem('le_catalogo'))) { catCambio(); guardarCatalogoYa(); }
+    catLista = null; render(); pintarArticulos();
+  }).catch(() => { catIdb = false; });
+  window.addEventListener('pagehide', () => { guardarCatalogoYa(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guardarCatalogoYa(); });
 
   // ---------- Inicio ----------
   const hoyTxt = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });

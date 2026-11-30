@@ -289,3 +289,28 @@ body.splash-on{overflow:hidden}
   .tbl td.fecha{grid-column:2}
   .tbl td.fecha::before{content:"Fecha "}
 }
+
+/* ---------- Artículos (catálogo) ---------- */
+.art-card{width:100%;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.art-ico{width:48px;height:48px;border-radius:16px;background:#F2F7DF;color:var(--verde-osc);display:grid;place-items:center;flex:none}
+.art-ico svg{width:26px;height:26px}
+.art-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.art-txt b{font-size:16px}.art-txt small{color:var(--muted);font-weight:700;font-size:13px}
+.art-n{font-size:26px;font-weight:900;color:var(--verde-osc)}
+.fld select{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 12px;font-size:15px;outline:none;width:100%;min-width:0}
+.fld select:focus{border-color:var(--verde);box-shadow:0 0 0 4px rgba(152,184,40,.18)}
+.fld[hidden]{display:none}
+.prev-wrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:14px;margin:4px 0 12px;background:#fff}
+.prev{width:100%;border-collapse:collapse;font-size:13.5px}
+.prev th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);background:#F7F9EE}
+.prev td{padding:8px 10px;border-bottom:1px solid var(--line)}
+.prev tr:last-child td{border-bottom:0}
+.prev td.code{font-variant-numeric:tabular-nums;color:var(--verde-osc);font-weight:700;white-space:nowrap}
+.seg2 .chk{margin:2px 0 8px;font-size:14px}
+.art-list{list-style:none;margin:0;padding:0 8px}
+.art-list li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.art-list li:first-child{border-top:0}
+.center{text-align:center}
+.err-txt{color:var(--rojo);font-weight:700}
+.link.inline{padding:0;font:inherit;font-weight:800;text-decoration:underline}
+.art-list .f-n b{white-space:normal;overflow:visible;line-height:1.25}

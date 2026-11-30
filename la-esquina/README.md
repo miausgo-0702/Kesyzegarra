@@ -15,6 +15,18 @@ App para el celular (se instala como aplicación, funciona sin internet) que:
 
 El nombre del producto se completa solo si ya se cargó antes o si figura en Open Food Facts; si no, se escribe una vez y la app lo recuerda.
 
+## Artículos de la farmacia (catálogo desde Excel)
+
+En *Inicio → Artículos de la farmacia* se carga el Excel (.xlsx/.xls) o CSV con **todos los artículos**:
+- Solo hacen falta una columna con el **código de barras** y otra con el **nombre**. La app detecta sola la hoja,
+  la fila de títulos y las columnas (también si hay títulos arriba o columnas extra como laboratorio o precio),
+  y muestra una vista previa para corregirlas antes de importar. Se puede sumar la *presentación* al nombre.
+- *Agregar y actualizar* o *Reemplazar todo el catálogo*. No agrega nada a las planillas.
+- Se guarda en el teléfono (IndexedDB) y aguanta decenas de miles de artículos (probado con 20.000).
+- Al escanear, el nombre sale del catálogo al instante; al escribir un nombre, sugiere artículos y completa el código.
+- Buscador, alta/edición/borrado de artículos y *Exportar a Excel* como respaldo.
+- Si el Excel trae códigos como `7,79E+12`, la columna perdió dígitos: formatearla como Número sin decimales o Texto.
+
 ## Fecha del producto e importación
 
 - Cada producto guarda una **fecha** (hoy por defecto, editable). Sale en las planillas y en los PDF.

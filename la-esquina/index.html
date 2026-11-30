@@ -64,9 +64,69 @@
         <button class="stat warn" data-go="vencidos"><span class="stat-n" id="stSemana">0</span><span class="stat-l">Vencen en 7 días</span></button>
         <button class="stat bad" data-go="vencidos"><span class="stat-n" id="stYa">0</span><span class="stat-l">Ya vencidos</span></button>
       </div>
+      <button class="card art-card" data-go="articulos">
+        <span class="art-ico"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+        <span class="art-txt"><b>Artículos de la farmacia</b><small id="artResumen">Cargá tu Excel con todos los artículos</small></span>
+        <span class="art-n" id="stArticulos">0</span>
+      </button>
       <div class="card">
         <div class="card-h"><h3>Próximos vencimientos</h3><button class="link" data-go="vencidos">Ver todo</button></div>
         <ul class="mini-list" id="proximos"></ul>
+      </div>
+    </section>
+
+    <!-- ARTÍCULOS (catálogo de la farmacia) -->
+    <section class="view" id="view-articulos" data-title="Artículos">
+      <div class="hero">
+        <p class="eyebrow"><span class="dot"></span><span id="cntArticulos">0 artículos</span></p>
+        <h1>Artículos</h1>
+        <p class="sub">Todos los artículos de la farmacia. Al escanear un código, el nombre aparece solo.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Cargar Excel de artículos</h3></div>
+        <p class="muted small">Elegí el Excel (.xlsx, .xls) o CSV que exporta tu sistema. Solo necesita una columna con el <b>código de barras</b> y otra con el <b>nombre</b> del artículo; la app las detecta sola y podés corregirlas antes de importar. No se agrega nada a las planillas.</p>
+        <div class="share-actions">
+          <label class="btn primary">Elegir Excel<input type="file" id="artFile" accept=".xlsx,.xls,.xlsm,.ods,.csv,.txt" hidden></label>
+          <button class="btn ghost" id="artPlantilla" type="button">Plantilla de ejemplo</button>
+        </div>
+        <p class="status" id="artStatus"></p>
+      </div>
+
+      <div class="card" id="artMapeo" hidden>
+        <div class="card-h"><h3>Revisá las columnas</h3><span class="badge ok" id="mapFilas"></span></div>
+        <label class="fld" id="mapHojaWrap"><span>Hoja del Excel</span><select id="mapHoja"></select></label>
+        <div class="row">
+          <label class="fld"><span>Código de barras</span><select id="mapCodigo"></select></label>
+          <label class="fld"><span>Nombre del artículo</span><select id="mapNombre"></select></label>
+        </div>
+        <label class="fld"><span>Agregar al nombre <em>(opcional: presentación, laboratorio…)</em></span><select id="mapExtra"></select></label>
+        <div class="prev-wrap"><table class="prev" id="mapPrev"></table></div>
+        <div class="seg2" role="radiogroup">
+          <label class="chk"><input type="radio" name="mapModo" value="sumar" checked> Agregar y actualizar los artículos que ya tengo</label>
+          <label class="chk"><input type="radio" name="mapModo" value="reemplazar"> Reemplazar todo el catálogo por este Excel</label>
+        </div>
+        <div class="share-actions">
+          <button class="btn ghost" id="mapCancelar" type="button">Cancelar</button>
+          <button class="btn primary" id="mapImportar" type="button">Importar artículos</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input class="search" id="artBuscar" placeholder="Buscar por nombre o código…">
+        <button class="btn ghost sm" id="artNuevo" type="button">+ Nuevo</button>
+      </div>
+      <div class="sheet card">
+        <ul class="art-list" id="artLista"></ul>
+        <p class="empty" id="artVacio">Todavía no hay artículos. Cargá el Excel de la farmacia.</p>
+        <p class="muted small center" id="artMas" hidden></p>
+      </div>
+      <div class="card danger-zone">
+        <div class="card-h"><h3>Catálogo</h3></div>
+        <div class="share-actions">
+          <button class="btn ghost" id="artExportar" type="button">Exportar a Excel</button>
+          <button class="btn ghost" id="artBorrar" type="button">Borrar todos</button>
+        </div>
       </div>
     </section>
 
@@ -235,7 +295,8 @@
         </div>
       </div>
       <div class="card">
-        <div class="card-h"><h3>Importar productos (Excel / CSV)</h3></div>
+        <div class="card-h"><h3>Importar a las planillas (Excel / CSV)</h3></div>
+        <p class="muted small">¿Querés cargar <b>todos los artículos de la farmacia</b>? Usá <button class="link inline" data-go="articulos" type="button">Artículos</button>: no llena las planillas.</p>
         <p class="muted small">Cargá un archivo con columnas <b>Codigo</b> y <b>Nombre</b> (y opcionalmente <b>Cantidad</b>, <b>Fecha</b>, <b>Vencimiento</b>). Se suman al catálogo y, si tienen vencimiento, a la planilla A vencer.</p>
         <div class="share-actions">
           <label class="btn primary">Elegir archivo<input type="file" id="importFile" accept=".csv,.xlsx,.xls,.txt" hidden></label>
