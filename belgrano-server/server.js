@@ -1,0 +1,224 @@
+/* ==========================================================================
+   BELGRANO · Servidor de sincronización
+   Un solo stock para todos los celulares: artículos (con unidades en stock),
+   planilla de Pedidos y planilla A vencer.
+
+   - GET  /api/health          → diagnóstico (sin clave)
+   - GET  /api/sync?desde=N    → cambios posteriores a N          (requiere clave)
+   - POST /api/sync            → { desde, ops:[…] } aplica y devuelve cambios
+   - El resto: sirve la app web (carpeta ../la-esquina)
+
+   Operaciones (ops), en orden:
+     { t:'set',   col, key, val }                 crea o reemplaza
+     { t:'patch', col, key, set:{…}, inc:{…}, base } cambia campos; inc SUMA
+                                                    (así dos celulares contando a la vez no se pisan)
+     { t:'del',   col, key }                       borra
+
+   Clave: cabecera X-Clave. Se toma de BELGRANO_CLAVE; si no hay, se genera una
+   y se guarda en la carpeta de datos (se muestra al iniciar).
+   Sin dependencias externas.
+   ========================================================================== */
+'use strict';
+
+const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const zlib = require('zlib');
+const crypto = require('crypto');
+
+const PORT = Number(process.env.PORT) || 8080;
+const DATA_DIR = path.resolve(process.env.BELGRANO_DATA_DIR || path.join(__dirname, 'data'));
+const WEB_DIR = path.resolve(process.env.BELGRANO_WEB_DIR || path.join(__dirname, '..', 'la-esquina'));
+const DATA_FILE = path.join(DATA_DIR, 'belgrano.json');
+const KEY_FILE = path.join(DATA_DIR, 'clave.txt');
+const MAX_BODY = 25 * 1024 * 1024;
+const COLS = ['catalogo', 'pedidos', 'vencidos'];
+const STARTED = Date.now();
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+// ---------- Clave de la farmacia ----------
+let CLAVE = (process.env.BELGRANO_CLAVE || '').trim();
+if (!CLAVE) {
+  try { CLAVE = fs.readFileSync(KEY_FILE, 'utf8').trim(); } catch {}
+  if (!CLAVE) {
+    CLAVE = crypto.randomBytes(6).toString('base64url');
+    fs.writeFileSync(KEY_FILE, CLAVE + '\n', { mode: 0o600 });
+  }
+}
+function claveOk(req) {
+  const dada = Buffer.from(String(req.headers['x-clave'] || ''));
+  const real = Buffer.from(CLAVE);
+  return dada.length === real.length && crypto.timingSafeEqual(dada, real);
+}
+
+// ---------- Datos ----------
+// db.cols[col][key] = { v: valor | null (borrado), q: número de cambio }
+let db = { seq: 0, cols: { catalogo: {}, pedidos: {}, vencidos: {} } };
+try {
+  const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  if (d && d.cols) { db = d; for (const c of COLS) db.cols[c] = db.cols[c] || {}; }
+} catch {}
+
+let saveT = null, guardando = false, pendiente = false;
+function guardar() {
+  clearTimeout(saveT);
+  saveT = setTimeout(escribir, 700);
+}
+function escribir() {
+  if (guardando) { pendiente = true; return; }
+  guardando = true;
+  const tmp = DATA_FILE + '.tmp';
+  fs.writeFile(tmp, JSON.stringify(db), err => {
+    if (err) { guardando = false; console.error('No se pudo guardar:', err.message); return; }
+    fs.rename(tmp, DATA_FILE, err2 => {
+      guardando = false;
+      if (err2) console.error('No se pudo guardar:', err2.message);
+      if (pendiente) { pendiente = false; escribir(); }
+    });
+  });
+}
+function guardarYa() { clearTimeout(saveT); try { fs.writeFileSync(DATA_FILE + '.tmp', JSON.stringify(db)); fs.renameSync(DATA_FILE + '.tmp', DATA_FILE); } catch (e) { console.error(e.message); } }
+process.on('SIGTERM', () => { guardarYa(); process.exit(0); });
+process.on('SIGINT', () => { guardarYa(); process.exit(0); });
+
+const esObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const claveValida = k => typeof k === 'string' && k.length > 0 && k.length <= 80;
+const limpiar = o => { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && (v === null || ['string', 'number', 'boolean'].includes(typeof v))) r[k] = typeof v === 'string' ? v.slice(0, 500) : v; return r; };
+
+function aplicar(op, quien) {
+  if (!op || !COLS.includes(op.col) || !claveValida(op.key)) return false;
+  const tabla = db.cols[op.col];
+  const actual = Object.prototype.hasOwnProperty.call(tabla, op.key) ? tabla[op.key] : null;
+  const ahora = Date.now();
+  if (op.t === 'del') {
+    if (!actual || actual.v === null) return false;
+    tabla[op.key] = { v: null, q: ++db.seq };
+    return true;
+  }
+  if (op.t === 'set' && esObj(op.val)) {
+    const v = limpiar(op.val);
+    v.mod = ahora; if (quien) v.modPor = quien;
+    tabla[op.key] = { v, q: ++db.seq };
+    return true;
+  }
+  if (op.t === 'patch') {
+    let v = actual && actual.v ? { ...actual.v } : (esObj(op.base) ? limpiar(op.base) : null);
+    if (!v) return false; // estaba borrado y no hay con qué recrearlo
+    if (esObj(op.set)) Object.assign(v, limpiar(op.set));
+    if (esObj(op.inc)) for (const [k, d] of Object.entries(op.inc)) {
+      if (typeof d === 'number' && Number.isFinite(d) && k !== '__proto__') v[k] = (Number(v[k]) || 0) + d;
+    }
+    v.mod = ahora; if (quien) v.modPor = quien;
+    tabla[op.key] = { v, q: ++db.seq };
+    return true;
+  }
+  return false;
+}
+
+function cambiosDesde(desde) {
+  const out = [];
+  for (const col of COLS) {
+    const tabla = db.cols[col];
+    for (const key in tabla) {
+      const r = tabla[key];
+      if (r.q > desde && !(desde === 0 && r.v === null)) out.push([col, key, r.v]);
+    }
+  }
+  return out;
+}
+
+// ---------- HTTP ----------
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.apk': 'application/vnd.android.package-archive', '.md': 'text/plain; charset=utf-8' };
+
+function cors(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Clave, X-Quien');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Max-Age', '86400');
+}
+function json(req, res, code, obj) {
+  const cuerpo = Buffer.from(JSON.stringify(obj));
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  if (cuerpo.length > 2048 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    res.setHeader('Content-Encoding', 'gzip');
+    res.writeHead(code);
+    res.end(zlib.gzipSync(cuerpo));
+  } else { res.writeHead(code); res.end(cuerpo); }
+}
+function leerCuerpo(req) {
+  return new Promise((ok, mal) => {
+    const partes = []; let total = 0;
+    let fuente = req;
+    if (/gzip/.test(req.headers['content-encoding'] || '')) fuente = req.pipe(zlib.createGunzip());
+    fuente.on('data', c => { total += c.length; if (total > MAX_BODY) { mal(new Error('demasiado grande')); req.destroy(); } else partes.push(c); });
+    fuente.on('end', () => { try { ok(JSON.parse(Buffer.concat(partes).toString('utf8') || '{}')); } catch (e) { mal(e); } });
+    fuente.on('error', mal);
+  });
+}
+
+// Freno simple contra intentos de adivinar la clave
+const fallos = new Map();
+function bloqueado(ip) { const f = fallos.get(ip); return f && f.n >= 20 && Date.now() - f.t < 10 * 60 * 1000; }
+function fallo(ip) { const f = fallos.get(ip) || { n: 0, t: Date.now() }; if (Date.now() - f.t > 10 * 60 * 1000) { f.n = 0; f.t = Date.now(); } f.n++; fallos.set(ip, f); }
+
+function servirArchivo(req, res, url) {
+  let rel = decodeURIComponent(url.pathname);
+  if (rel.endsWith('/')) rel += 'index.html';
+  const archivo = path.resolve(WEB_DIR, '.' + rel);
+  if (!archivo.startsWith(WEB_DIR + path.sep)) { res.writeHead(403); return res.end(); }
+  fs.stat(archivo, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('No encontrado'); }
+    const ext = path.extname(archivo).toLowerCase();
+    res.setHeader('Content-Type', TIPOS[ext] || 'application/octet-stream');
+    res.setHeader('Cache-Control', ext === '.html' || rel.endsWith('sw.js') ? 'no-cache' : 'public, max-age=300');
+    if (ext === '.apk') res.setHeader('Content-Disposition', 'attachment; filename="Belgrano.apk"');
+    const gz = /\.(js|css|html|json|webmanifest)$/.test(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    if (gz) { res.setHeader('Content-Encoding', 'gzip'); res.writeHead(200); fs.createReadStream(archivo).pipe(zlib.createGzip()).pipe(res); }
+    else { res.setHeader('Content-Length', st.size); res.writeHead(200); fs.createReadStream(archivo).pipe(res); }
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  if (url.pathname.startsWith('/api/')) {
+    cors(res);
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+    if (url.pathname === '/api/health') return json(req, res, 200, { ok: true, app: 'belgrano', seq: db.seq, desde: STARTED });
+    if (url.pathname !== '/api/sync') return json(req, res, 404, { error: 'no existe' });
+    if (bloqueado(ip)) return json(req, res, 429, { error: 'demasiados intentos, esperá 10 minutos' });
+    if (!claveOk(req)) { fallo(ip); return json(req, res, 401, { error: 'clave incorrecta' }); }
+    let quien = String(req.headers['x-quien'] || '');
+    try { quien = decodeURIComponent(quien); } catch {}
+    quien = quien.replace(/[\u0000-\u001f<>]/g, '').slice(0, 30);
+    if (url.pathname === '/api/sync' && url.searchParams.has('ping')) return json(req, res, 200, { ok: true, seq: db.seq });
+    try {
+      let desde = Number(url.searchParams.get('desde')) || 0;
+      let aplicados = 0;
+      if (req.method === 'POST') {
+        const body = await leerCuerpo(req);
+        desde = Number(body.desde) || 0;
+        if (Array.isArray(body.ops)) for (const op of body.ops) if (aplicar(op, quien)) aplicados++;
+        if (aplicados) guardar();
+      } else if (req.method !== 'GET') return json(req, res, 405, { error: 'método' });
+      if (desde > db.seq) desde = 0; // el servidor se reinició sin datos: mandar todo
+      return json(req, res, 200, { seq: db.seq, aplicados, cambios: cambiosDesde(desde) });
+    } catch (e) {
+      return json(req, res, 400, { error: String(e.message || e) });
+    }
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  servirArchivo(req, res, url);
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
+  console.log(`Belgrano · servidor de stock en el puerto ${PORT}`);
+  console.log(`  Datos: ${DATA_FILE}`);
+  console.log(`  App web: ${WEB_DIR}`);
+  if (ips.length) console.log(`  En la red local: ${ips.map(i => `http://${i}:${PORT}`).join('  ')}`);
+  console.log(process.env.BELGRANO_CLAVE ? '  Clave: la de BELGRANO_CLAVE' : `  Clave de la farmacia: ${CLAVE}`);
+});

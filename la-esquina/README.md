@@ -15,6 +15,17 @@ App para el celular (se instala como aplicación, funciona sin internet) que:
 
 El nombre del producto se completa solo si ya se cargó antes o si figura en Open Food Facts; si no, se escribe una vez y la app lo recuerda.
 
+## Stock compartido entre celulares
+
+Con el servidor de `../belgrano-server` (ver su README), todos los celulares comparten **artículos, stock,
+Pedidos y A vencer** en vivo. Se configura en *Ajustes → Stock compartido entre celulares* (servidor, clave y
+nombre de la persona). Arriba se ve el estado: *Compartido*, *Sincronizando…* o *Sin conexión* (los cambios se
+guardan y se mandan al volver internet). En las planillas figura quién cargó cada cosa.
+
+**Stock:** al escanear, el destino *Stock* suma unidades al artículo (en *Ráfaga*, cada lectura suma 1).
+En *Artículos* cada uno muestra sus unidades con botones − / +. El Excel de artículos puede traer una columna
+de stock, y *Exportar a Excel* la incluye.
+
 ## Artículos de la farmacia (catálogo desde Excel)
 
 En *Inicio → Artículos de la farmacia* se carga el Excel (.xlsx/.xls) o CSV con **todos los artículos**:

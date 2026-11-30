@@ -314,3 +314,31 @@ body.splash-on{overflow:hidden}
 .err-txt{color:var(--rojo);font-weight:700}
 .link.inline{padding:0;font:inherit;font-weight:800;text-decoration:underline}
 .art-list .f-n b{white-space:normal;overflow:visible;line-height:1.25}
+
+/* ---------- Destino con Stock (3 opciones) ---------- */
+.dest-toggle{grid-template-columns:repeat(3,1fr);max-width:420px}
+.seg-bg{width:calc((100% - 10px) / 3)}
+.dest-toggle.v .seg-bg{transform:translateX(100%);background:var(--naranja)}
+.dest-toggle.s .seg-bg{transform:translateX(200%);background:var(--verde-osc)}
+.form.pedidos .only-stock,.form.vencidos .only-stock,.form.stock .only-pedidos,.form.stock .only-vencidos,.form.stock .not-stock{display:none}
+.stock-n{min-width:44px;text-align:center;font-weight:900;font-size:15px;color:var(--verde-osc);background:#F2F7DF;border-radius:10px;padding:6px 8px;font-variant-numeric:tabular-nums}
+.stock-n.cero{color:var(--muted);background:var(--bg2)}
+.stock-n.neg{color:#A32A14;background:#FBE2DC}
+
+/* ---------- Sincronización ---------- */
+.topbar{gap:10px}
+.topbar .brand{margin-right:auto}
+.sync-pill{border:0;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:12.5px;color:var(--verde-tinta);max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-pill[hidden]{display:none}
+.sync-dot{width:9px;height:9px;border-radius:50%;background:var(--verde);flex:none;box-shadow:0 0 0 3px rgba(152,184,40,.25)}
+.sync-pill.trabajando .sync-dot{background:var(--amarillo);animation:late 1s ease-in-out infinite}
+.sync-pill.offline .sync-dot{background:var(--naranja);box-shadow:0 0 0 3px rgba(227,155,18,.25)}
+.sync-pill.error .sync-dot{background:var(--rojo);box-shadow:0 0 0 3px rgba(217,69,43,.25)}
+@keyframes late{50%{opacity:.35}}
+.sync-box{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px 4px;margin:0 0 14px;background:#F7F9EE}
+.sync-box legend{font-weight:900;color:var(--verde-osc);padding:0 6px}
+.por{font-size:11.5px;color:var(--muted);font-weight:700}
+.art-list li{flex-wrap:wrap;row-gap:6px}
+.art-list .f-n{flex:1 1 100%}
+.art-list [data-art="edit"]{margin-left:auto}
+.art-list .mini[data-art="mas"],.art-list .mini[data-art="menos"]{font-size:18px;font-weight:900}

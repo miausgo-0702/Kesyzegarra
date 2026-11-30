@@ -29,6 +29,7 @@
     pedidos: store.get('le_pedidos', []),
     vencidos: store.get('le_vencidos', []),
     catalogo: store.get('le_catalogo', {}),
+    stock: store.get('le_stock', {}),
     cfg: Object.assign({ sucursal: '', dias: 3, autoCal: true, wa: '', mail: '', clientId: '' }, store.get('le_cfg', {})),
     dest: 'pedidos',
     filtro: { pedidos: '', vencidos: '' }
@@ -37,6 +38,7 @@
     store.set('le_pedidos', S.pedidos);
     store.set('le_vencidos', S.vencidos);
     guardarCatalogo();
+    try { programarSync(); } catch {} // (todavía no cargó el módulo de sincronización)
   };
 
   // ---------- Catálogo de artículos (IndexedDB: aguanta decenas de miles) ----------
@@ -58,8 +60,8 @@
     clearTimeout(catT);
     if (!catSucio) return;
     catSucio = false;
-    try { if (!catIdb) throw 0; await IDB.set('catalogo', S.catalogo); try { localStorage.removeItem('le_catalogo'); } catch {} }
-    catch { catIdb = false; store.set('le_catalogo', S.catalogo); }
+    try { if (!catIdb) throw 0; await IDB.set('catalogo', S.catalogo); await IDB.set('stock', S.stock); try { localStorage.removeItem('le_catalogo'); localStorage.removeItem('le_stock'); } catch {} }
+    catch { catIdb = false; store.set('le_catalogo', S.catalogo); store.set('le_stock', S.stock); }
   }
   function guardarCatalogo() { clearTimeout(catT); catT = setTimeout(guardarCatalogoYa, 400); }
   // Lista para búsquedas (se rearma solo cuando cambia el catálogo)
@@ -141,13 +143,22 @@
     S.dest = d;
     $$('.seg').forEach(s => s.classList.toggle('on', s.dataset.dest === d));
     $('.dest-toggle').classList.toggle('v', d === 'vencidos');
+    $('.dest-toggle').classList.toggle('s', d === 'stock');
     const f = $('#itemForm');
     f.classList.toggle('pedidos', d === 'pedidos');
     f.classList.toggle('vencidos', d === 'vencidos');
+    f.classList.toggle('stock', d === 'stock');
     $('#fVence').required = d === 'vencidos';
-    $('#btnGuardar').textContent = d === 'pedidos' ? 'Guardar en Pedidos' : 'Guardar en A vencer';
+    $('#btnGuardar').textContent = d === 'pedidos' ? 'Guardar en Pedidos' : d === 'vencidos' ? 'Guardar en A vencer' : 'Sumar al stock';
+    mostrarStockActual();
   }
   $$('.seg').forEach(s => s.addEventListener('click', () => setDest(s.dataset.dest)));
+  function mostrarStockActual() {
+    const el = $('#stockActual'); if (!el) return;
+    const c = $('#fCodigo').value.trim();
+    el.textContent = c ? `Stock actual de este artículo: ${Number(S.stock[c]) || 0} unidades` : '';
+  }
+  $('#fCodigo').addEventListener('input', mostrarStockActual);
 
   // ---------- Lectura de códigos ----------
   // ---------- App nativa (APK) ----------
@@ -518,7 +529,16 @@
   const feed = [];
   function sumarRafaga(code) {
     let item;
-    if (S.dest === 'vencidos') {
+    if (S.dest === 'stock') {
+      S.stock[code] = (Number(S.stock[code]) || 0) + 1;
+      catCambio();
+      item = { codigo: code, nombre: cat(code) || 'Buscando nombre…', cantidad: S.stock[code], stock: true };
+      if (!cat(code)) consultarNombre(code).then(n => {
+        if (!cat(code)) { S.catalogo[code] = n || 'Sin nombre (editar en Artículos)'; catCambio(); }
+        feed.forEach(f => { if (f.item.codigo === code && f.dest === 'stock') f.item.nombre = cat(code); });
+        guardar(); pintarFeed(); pintarArticulos();
+      });
+    } else if (S.dest === 'vencidos') {
       const vence = $('#rVence').value;
       if (!vence) {
         pill('Elegí primero el vencimiento del lote', 'err');
@@ -559,6 +579,15 @@
     const b = e.target.closest('[data-menos]');
     if (!b) return;
     const f = feed[+b.dataset.menos];
+    if (f.dest === 'stock') {
+      S.stock[f.item.codigo] = (Number(S.stock[f.item.codigo]) || 0) - 1;
+      if (!S.stock[f.item.codigo]) delete S.stock[f.item.codigo];
+      catCambio();
+      feed.forEach(x => { if (x.dest === 'stock' && x.item.codigo === f.item.codigo) x.item.cantidad = S.stock[f.item.codigo] || 0; });
+      feed.splice(+b.dataset.menos, 1);
+      guardar(); render(); pintarFeed(); pintarArticulos();
+      return;
+    }
     const lista = S[f.dest];
     f.item.cantidad = (f.item.cantidad || 1) - 1;
     if (f.item.cantidad <= 0) { const i = lista.indexOf(f.item); if (i >= 0) lista.splice(i, 1); }
@@ -655,7 +684,8 @@
     const t = $('#stArticulos'); if (!t) return;
     const n = Object.keys(S.catalogo).length;
     t.textContent = Number(n).toLocaleString('es-AR');
-    $('#artResumen').textContent = n ? 'Tocá para buscar o cargar un Excel nuevo' : 'Cargá tu Excel con todos los artículos';
+    const u = Object.values(S.stock).reduce((a, x) => a + (Number(x) > 0 ? Number(x) : 0), 0);
+    $('#artResumen').textContent = n ? `${Number(u).toLocaleString('es-AR')} unidades en stock · tocá para ver` : 'Cargá tu Excel con todos los artículos';
   }
   // Mientras escribís el nombre, sugiere artículos del catálogo (y completa el código)
   let sugT, sugeridos = new Map();
@@ -683,7 +713,14 @@
 
     const fechaProd = $('#fFecha').value || isoHoy();
 
-    if (S.dest === 'pedidos') {
+    if (S.dest === 'stock') {
+      const n = parseInt($('#fStock').value, 10) || 0;
+      if (!n) { $('#fStock').focus(); return; }
+      S.stock[codigo] = (Number(S.stock[codigo]) || 0) + n;
+      if (!S.stock[codigo]) delete S.stock[codigo];
+      catCambio(); guardar();
+      toast(`Stock de ${nombre}: ${S.stock[codigo] || 0} u. ✓`, { label: 'Ver artículos', fn: () => ir('articulos') });
+    } else if (S.dest === 'pedidos') {
       const cant = parseInt($('#fCantPedido').value, 10) || null;
       const ya = S.pedidos.find(p => p.codigo === codigo);
       if (ya) {
@@ -720,6 +757,8 @@
     $('#fNombre').value = '';
     $('#fCantidad').value = 1;
     $('#fCantPedido').value = '';
+    $('#fStock').value = 1;
+    mostrarStockActual();
     $('#fVence').value = '';
     $('#fFecha').value = isoHoy();
     $('#nombreHint').textContent = '';
@@ -773,7 +812,7 @@
     $('#tbPedidos').innerHTML = ped.map(p => `
       <tr data-id="${p.id}" data-k="pedidos">
         <td class="code">${barraSVG(p.codigo)}${esc(p.codigo)}</td>
-        <td class="name">${esc(p.nombre)}</td>
+        <td class="name">${esc(p.nombre)}${p.modPor ? `<div class="por">por ${esc(p.modPor)}</div>` : ''}</td>
         <td class="num" data-l="Cant.">${p.cantidad || '—'}</td>
         <td class="fecha">${fmt(p.fecha)}</td>
         <td class="acts"><button class="mini" data-act="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-act="del" aria-label="Borrar">${ICO.del}</button></td>
@@ -786,7 +825,7 @@
       return `
       <tr data-id="${v.id}" data-k="vencidos">
         <td class="code">${barraSVG(v.codigo)}${esc(v.codigo)}</td>
-        <td class="name">${esc(v.nombre)}${v.fecha ? `<div class="muted small">Fecha ${fmt(v.fecha)}</div>` : ''}</td>
+        <td class="name">${esc(v.nombre)}${v.fecha ? `<div class="muted small">Fecha ${fmt(v.fecha)}</div>` : ''}${v.modPor ? `<div class="por">por ${esc(v.modPor)}</div>` : ''}</td>
         <td class="num" data-l="Cant.">${v.cantidad}</td>
         <td class="venc"><span>${fmt(v.vence)}</span> <span class="badge ${e.cls}">${e.txt}</span></td>
         <td class="acts"><button class="mini cal ${v.cal ? 'done' : ''}" data-act="cal" aria-label="Recordatorio en Google Calendar" title="${v.cal ? 'Recordatorio creado' : 'Crear recordatorio'}">${ICO.cal}</button><button class="mini" data-act="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-act="del" aria-label="Borrar">${ICO.del}</button></td>
@@ -1126,11 +1165,20 @@
     $('#aWa').value = S.cfg.wa;
     $('#aMail').value = S.cfg.mail;
     $('#aClientId').value = S.cfg.clientId;
+    $('#aServidor').value = S.cfg.servidor || (servidorPropio ? location.origin : '');
+    $('#aClave').value = S.cfg.clave || '';
+    $('#aQuien').value = S.cfg.quien || '';
+    $('#aSyncEst').textContent = syncActivo() ? ($('#syncTxt').textContent) : '';
+    $('#aSyncEst').className = 'status';
     const d = $('#dlgAjustes');
     d.returnValue = '';
     d.onclose = () => {
       if (d.returnValue !== 'ok') return;
+      const antes = `${normUrl(S.cfg.servidor)}|${S.cfg.clave}`;
       S.cfg = {
+        servidor: normUrl($('#aServidor').value),
+        clave: $('#aClave').value.trim(),
+        quien: $('#aQuien').value.trim().slice(0, 30),
         sucursal: $('#aSucursal').value.trim(),
         dias: Math.min(28, Math.max(0, parseInt($('#aDias').value, 10) || 0)),
         autoCal: $('#aAutoCal').checked,
@@ -1140,6 +1188,7 @@
       };
       store.set('le_cfg', S.cfg);
       toast('Ajustes guardados ✓');
+      if (`${S.cfg.servidor}|${S.cfg.clave}` !== antes) { Sync.listo = false; conectarSync(); } else estadoSync(Sync.estado);
     };
     d.showModal();
   });
@@ -1332,6 +1381,7 @@
   const CLAVES_COD = [['barra', 5], ['ean', 5], ['gtin', 5], ['upc', 4], ['codigo', 2], ['cod', 1], ['troquel', 1]];
   const CLAVES_NOM = [['descripcion', 5], ['nombre', 5], ['producto', 4], ['articulo', 4], ['denominacion', 4], ['detalle', 3], ['desc', 3], ['medicamento', 4]];
   const CLAVES_EXTRA = [['presentacion', 3]];
+  const CLAVES_STOCK = [['stock', 5], ['existencia', 5], ['saldo', 3], ['unidades', 3], ['cantidad', 2], ['cant', 1]];
   const puntaje = (txt, claves) => claves.reduce((m, [k, p]) => nrm(txt).includes(k) ? Math.max(m, p) : m, 0);
   const letraCol = i => { let s = ''; i++; while (i) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
 
@@ -1349,7 +1399,7 @@
     });
     const datos = filas.slice(fe + 1);
     const muestra = datos.slice(0, 300);
-    const pc = [], pn = [], px = [];
+    const pc = [], pn = [], px = [], ps = [];
     for (let i = 0; i < ncol; i++) {
       const vals = muestra.map(f => f[i]).filter(v => v !== '' && v !== null && v !== undefined);
       const n = Math.max(1, vals.length);
@@ -1361,13 +1411,16 @@
       pc.push(puntaje(h, CLAVES_COD) + barras * 8 * (vals.length / Math.max(1, muestra.length)));
       pn.push(puntaje(h, CLAVES_NOM) + (textos.length / n) * 3 + largo / 8 + unicos);
       px.push(puntaje(h, CLAVES_EXTRA));
+      ps.push(puntaje(h, CLAVES_STOCK));
     }
     const max = arr => arr.reduce((b, v, i) => v > arr[b] ? i : b, 0);
     const colCod = ncol ? max(pc) : 0;
     pn[colCod] = -1;
     const colNom = ncol ? max(pn) : 0;
     const colExtra = px.some(v => v > 0) ? max(px) : -1;
-    return { cab, datos, colCod, colNom, colExtra: colExtra === colCod || colExtra === colNom ? -1 : colExtra };
+    let colStock = ps.some(v => v > 0) ? max(ps) : -1;
+    if ([colCod, colNom].includes(colStock)) colStock = -1;
+    return { cab, datos, colCod, colNom, colStock, colExtra: colExtra === colCod || colExtra === colNom ? -1 : colExtra };
   }
 
   const Imp = { hojas: [], hoja: 0, an: null };
@@ -1382,6 +1435,7 @@
     opciones($('#mapCodigo'), a.cab, a.colCod);
     opciones($('#mapNombre'), a.cab, a.colNom);
     opciones($('#mapExtra'), a.cab, a.colExtra, true);
+    opciones($('#mapStock'), a.cab, a.colStock, true);
     vistaPrevia();
   }
   function filaArticulo(f, cc, cn, cx) {
@@ -1404,7 +1458,7 @@
       (ej.length ? ej.map(r => `<tr><td class="code">${esc(r.codigos.join(', '))}</td><td>${esc(r.nombre)}</td></tr>`).join('')
         : '<tr><td colspan="2" class="muted">Con estas columnas no encuentro códigos válidos. Probá elegir otra.</td></tr>') + '</tbody>';
   }
-  ['#mapCodigo', '#mapNombre', '#mapExtra'].forEach(s => $(s).addEventListener('change', vistaPrevia));
+  ['#mapCodigo', '#mapNombre', '#mapExtra', '#mapStock'].forEach(s => $(s).addEventListener('change', vistaPrevia));
   $('#mapHoja').addEventListener('change', e => elegirHoja(+e.target.value));
 
   $('#artFile').addEventListener('change', async e => {
@@ -1438,7 +1492,9 @@
     const a = Imp.an, cc = +$('#mapCodigo').value, cn = +$('#mapNombre').value, cx = +$('#mapExtra').value;
     const reemplazar = $('input[name="mapModo"]:checked').value === 'reemplazar';
     if (reemplazar && Object.keys(S.catalogo).length && !confirm(`Se borran los ${miles(Object.keys(S.catalogo).length)} artículos actuales y quedan solo los del Excel. ¿Seguir?`)) return;
+    const cs = +$('#mapStock').value;
     const nuevo = reemplazar ? {} : S.catalogo;
+    const nuevoStock = reemplazar ? {} : S.stock;
     let nuevos = 0, actualizados = 0, sinCodigo = 0, cientificos = 0;
     for (const f of a.datos) {
       const r = filaArticulo(f, cc, cn, cx);
@@ -1446,9 +1502,11 @@
       for (const c of r.codigos) {
         if (nuevo[c] === undefined) nuevos++; else if (nuevo[c] !== r.nombre) actualizados++;
         nuevo[c] = r.nombre;
+        if (cs >= 0) { const u = parseFloat(String(f[cs] ?? '').replace(',', '.')); if (Number.isFinite(u)) { if (Math.round(u)) nuevoStock[c] = Math.round(u); else delete nuevoStock[c]; } }
       }
     }
     S.catalogo = nuevo;
+    S.stock = nuevoStock;
     catCambio();
     // completa nombres pendientes en las planillas
     [...S.pedidos, ...S.vencidos].forEach(x => {
@@ -1476,6 +1534,7 @@
     const res = buscarArticulos(q, 60);
     $('#artLista').innerHTML = res.map(([c, n]) => `
       <li data-cod="${esc(c)}"><div class="f-n"><b>${esc(n)}</b><small>${esc(c)}</small></div>
+      <button class="mini" data-art="menos" aria-label="Restar uno">−</button><span class="stock-n ${(S.stock[c] || 0) < 0 ? 'neg' : !S.stock[c] ? 'cero' : ''}" title="Unidades en stock">${S.stock[c] || 0}</span><button class="mini" data-art="mas" aria-label="Sumar uno">+</button>
       <button class="mini" data-art="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-art="del" aria-label="Borrar">${ICO.del}</button></li>`).join('');
     const hay = q ? contarArticulos(q) : total;
     $('#artMas').hidden = hay <= res.length;
@@ -1508,6 +1567,15 @@
     const b = e.target.closest('[data-art]'); if (!b) return;
     const c = b.closest('li').dataset.cod;
     if (b.dataset.art === 'edit') return dialogoArticulo(c);
+    if (b.dataset.art === 'mas' || b.dataset.art === 'menos') {
+      S.stock[c] = (Number(S.stock[c]) || 0) + (b.dataset.art === 'mas' ? 1 : -1);
+      if (!S.stock[c]) delete S.stock[c];
+      catCambio(); guardar(); render();
+      const n = b.closest('li').querySelector('.stock-n');
+      n.textContent = S.stock[c] || 0;
+      n.className = 'stock-n ' + ((S.stock[c] || 0) < 0 ? 'neg' : !S.stock[c] ? 'cero' : '');
+      return;
+    }
     const n = S.catalogo[c];
     delete S.catalogo[c]; catCambio(); guardar(); pintarArticulos(); render();
     toast('Artículo borrado', { label: 'Deshacer', fn: () => { S.catalogo[c] = n; catCambio(); guardar(); pintarArticulos(); render(); } });
@@ -1516,31 +1584,287 @@
     const total = Object.keys(S.catalogo).length;
     if (!total) return toast('El catálogo ya está vacío');
     if (!confirm(`¿Borrar los ${miles(total)} artículos del catálogo? Las planillas no se tocan.`)) return;
-    const copia = S.catalogo; S.catalogo = {}; catCambio(); guardar(); pintarArticulos(); render();
-    toast('Catálogo borrado', { label: 'Deshacer', fn: () => { S.catalogo = copia; catCambio(); guardar(); pintarArticulos(); render(); } });
+    const copia = S.catalogo, copiaS = S.stock; S.catalogo = {}; S.stock = {}; catCambio(); guardar(); pintarArticulos(); render();
+    toast('Catálogo borrado', { label: 'Deshacer', fn: () => { S.catalogo = copia; S.stock = copiaS; catCambio(); guardar(); pintarArticulos(); render(); } });
   });
   function libroExcel(filas, hoja) {
     const ws = window.XLSX.utils.aoa_to_sheet(filas);
-    ws['!cols'] = [{ wch: 16 }, { wch: 48 }];
+    ws['!cols'] = [{ wch: 16 }, { wch: 48 }, { wch: 8 }];
     const wb = window.XLSX.utils.book_new(); window.XLSX.utils.book_append_sheet(wb, ws, hoja);
     return new Blob([window.XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
   $('#artExportar').addEventListener('click', () => {
-    const filas = [['Codigo de barras', 'Nombre'], ...Object.entries(S.catalogo).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([c, n]) => [c, n])];
+    const filas = [['Codigo de barras', 'Nombre', 'Stock'], ...Object.entries(S.catalogo).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([c, n]) => [c, n, Number(S.stock[c]) || 0])];
     if (filas.length < 2) return toast('El catálogo está vacío');
     descargar(libroExcel(filas, 'Articulos'), `Articulos_Belgrano_${isoHoy()}.xlsx`);
   });
   $('#artPlantilla').addEventListener('click', () => {
-    descargar(libroExcel([['Codigo de barras', 'Descripcion', 'Presentacion'], ['7795306000011', 'Ibuprofeno 400 mg', 'x 10 comp.'], ['7790375000020', 'Alcohol en gel', '250 ml']], 'Articulos'), 'plantilla_articulos.xlsx');
+    descargar(libroExcel([['Codigo de barras', 'Descripcion', 'Presentacion', 'Stock'], ['7795306000011', 'Ibuprofeno 400 mg', 'x 10 comp.', 24], ['7790375000020', 'Alcohol en gel', '250 ml', 6]], 'Articulos'), 'plantilla_articulos.xlsx');
   });
   pintarArticulos();
 
+  // ======================================================================
+  //  STOCK COMPARTIDO: todos los celulares sincronizan con un servidor
+  //  Cada cambio local se manda como operación; las cantidades viajan como
+  //  "sumar N" para que dos personas contando a la vez no se pisen.
+  // ======================================================================
+  const SIN_SYNC = new Set(['cal', 'mod', 'modPor']); // "cal" es de cada celular (su propio Calendar)
+  const Sync = { seq: 0, base: { pedidos: {}, vencidos: {}, catalogo: {} }, cola: [], url: '', clave: '', listo: false, enCurso: false, otraVez: false, estado: 'off', msg: '', t: null };
+  const recItem = it => { const r = {}; for (const k in it) if (!SIN_SYNC.has(k) && it[k] !== undefined) r[k] = it[k]; return r; };
+  const recCat = c => ({ nombre: S.catalogo[c] ?? '', stock: Number(S.stock[c]) || 0 });
+  const syncActivo = () => !!(S.cfg.servidor && S.cfg.clave);
+  function normUrl(u) {
+    u = String(u || '').trim().replace(/\/+$/, '');
+    if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return u;
+  }
+
+  function leerRec(col, key) {
+    if (col === 'catalogo') return (key in S.catalogo || key in S.stock) ? recCat(key) : null;
+    const it = S[col].find(x => x.id === key);
+    return it ? recItem(it) : null;
+  }
+  // Escribe un registro (o lo borra con null) en los datos del celular
+  function ponerRec(col, key, v) {
+    if (col === 'catalogo') {
+      if (!v) { delete S.catalogo[key]; delete S.stock[key]; }
+      else {
+        if (v.nombre) S.catalogo[key] = String(v.nombre); else delete S.catalogo[key];
+        const n = Number(v.stock) || 0;
+        if (n) S.stock[key] = n; else delete S.stock[key];
+      }
+      catCambio(true);
+      return;
+    }
+    const lista = S[col];
+    const i = lista.findIndex(x => x.id === key);
+    if (!v) { if (i >= 0) lista.splice(i, 1); return; }
+    if (i >= 0) {
+      const it = lista[i];
+      for (const k of Object.keys(it)) if (!SIN_SYNC.has(k) && !(k in v)) delete it[k];
+      Object.assign(it, v, { id: key });
+    } else {
+      const it = Object.assign({ cal: false }, v, { id: key });
+      if (col === 'pedidos') lista.unshift(it); else lista.push(it);
+    }
+  }
+  function aplicarOp(r, op) {
+    if (op.t === 'del') return null;
+    if (op.t === 'set') return { ...op.val };
+    if (op.t === 'patch') {
+      const v = r ? { ...r } : (op.base ? { ...op.base } : null);
+      if (!v) return null;
+      if (op.set) for (const [k, x] of Object.entries(op.set)) { if (x === null) delete v[k]; else v[k] = x; }
+      if (op.inc) for (const [k, d] of Object.entries(op.inc)) v[k] = (Number(v[k]) || 0) + d;
+      return v;
+    }
+    return r;
+  }
+  function parche(o, r, numeros) {
+    let set = null, inc = null;
+    for (const k of new Set([...Object.keys(o), ...Object.keys(r)])) {
+      if (o[k] === r[k]) continue;
+      if (numeros.includes(k) && typeof o[k] === 'number' && typeof r[k] === 'number') (inc = inc || {})[k] = r[k] - o[k];
+      else (set = set || {})[k] = r[k] === undefined ? null : r[k];
+    }
+    if (!set && !inc) return null;
+    const p = {}; if (set) p.set = set; if (inc) p.inc = inc;
+    return p;
+  }
+
+  // Compara los datos actuales con la última versión sincronizada y arma la cola
+  function difSync() {
+    if (!Sync.listo) return 0;
+    const ops = [];
+    for (const col of ['pedidos', 'vencidos']) {
+      const b = Sync.base[col], vistos = new Set();
+      for (const it of S[col]) {
+        const k = it.id; vistos.add(k);
+        const r = recItem(it), o = b[k];
+        if (!o) { ops.push({ t: 'set', col, key: k, val: r }); b[k] = r; continue; }
+        const p = parche(o, r, ['cantidad']);
+        if (p) { ops.push({ t: 'patch', col, key: k, ...p }); b[k] = r; }
+      }
+      for (const k of Object.keys(b)) if (!vistos.has(k)) { ops.push({ t: 'del', col, key: k }); delete b[k]; }
+    }
+    const b = Sync.base.catalogo;
+    const claves = new Set(Object.keys(S.catalogo)); for (const k in S.stock) claves.add(k);
+    for (const k of claves) {
+      const r = recCat(k), o = b[k];
+      if (!o) { ops.push({ t: 'set', col: 'catalogo', key: k, val: r }); b[k] = r; continue; }
+      if (o.nombre === r.nombre && o.stock === r.stock) continue;
+      const p = parche(o, r, ['stock']);
+      if (p) { ops.push({ t: 'patch', col: 'catalogo', key: k, ...p, base: r }); b[k] = r; }
+    }
+    for (const k of Object.keys(b)) if (!claves.has(k)) { ops.push({ t: 'del', col: 'catalogo', key: k }); delete b[k]; }
+    if (ops.length) { Sync.cola.push(...ops); persistirSync(); }
+    return ops.length;
+  }
+
+  let syncPersT;
+  function persistirSync() {
+    clearTimeout(syncPersT);
+    syncPersT = setTimeout(() => {
+      IDB.set('sync', { url: Sync.url, clave: Sync.clave, seq: Sync.seq, base: Sync.base, cola: Sync.cola }).catch(() => {});
+    }, 800);
+  }
+
+  async function llamar(metodo, ruta, cuerpo) {
+    const h = { 'X-Clave': S.cfg.clave, 'X-Quien': encodeURIComponent(S.cfg.quien || '').slice(0, 40) };
+    let body;
+    if (cuerpo) {
+      h['Content-Type'] = 'application/json';
+      body = JSON.stringify(cuerpo);
+      if (body.length > 50000 && window.CompressionStream) {
+        body = await new Response(new Blob([body]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+        h['Content-Encoding'] = 'gzip';
+      }
+    }
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(normUrl(S.cfg.servidor) + ruta, { method: metodo, headers: h, body, signal: ctl.signal, cache: 'no-store' });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { const e = new Error(j.error || ('error ' + r.status)); e.status = r.status; throw e; }
+      return j;
+    } finally { clearTimeout(to); }
+  }
+
+  // Aplica lo que viene del servidor y vuelve a poner encima lo que todavía no se mandó
+  function aplicarRemotos(cambios) {
+    if (!cambios.length) return false;
+    const tocadas = new Set();
+    for (const [col, key, v] of cambios) {
+      const limpio = v ? recItemServidor(col, v) : null;
+      Sync.base[col][key] = limpio;
+      if (!limpio) delete Sync.base[col][key];
+      tocadas.add(col + '\u0001' + key);
+    }
+    // registros remotos + operaciones locales pendientes
+    for (const marca of tocadas) {
+      const [col, key] = marca.split('\u0001');
+      let r = Sync.base[col][key] || null;
+      for (const op of Sync.cola) if (op.col === col && op.key === key) r = aplicarOp(r, op);
+      if (r) Sync.base[col][key] = r; else delete Sync.base[col][key];
+      const v = cambios.find(c => c[0] === col && c[1] === key);
+      ponerRec(col, key, r ? (col === 'catalogo' ? r : { ...r, mod: v && v[2] && v[2].mod, modPor: v && v[2] && v[2].modPor }) : null);
+    }
+    return true;
+  }
+  const recItemServidor = (col, v) => col === 'catalogo' ? { nombre: v.nombre ?? '', stock: Number(v.stock) || 0 } : recItem(v);
+
+  async function ciclo() {
+    clearTimeout(Sync.t);
+    if (!syncActivo() || !Sync.listo) return;
+    if (Sync.enCurso) { Sync.otraVez = true; return; }
+    Sync.enCurso = true;
+    try {
+      difSync();
+      do {
+        const lote = Sync.cola.slice(0, 3000);
+        if (lote.length) estadoSync('trabajando', `Enviando ${miles(Sync.cola.length)} cambios…`);
+        const j = lote.length ? await llamar('POST', '/api/sync', { desde: Sync.seq, ops: lote }) : await llamar('GET', '/api/sync?desde=' + Sync.seq);
+        Sync.cola.splice(0, lote.length);
+        difSync(); // lo que se cargó mientras tanto
+        const hubo = aplicarRemotos(j.cambios || []);
+        Sync.seq = j.seq;
+        persistirSync();
+        if (hubo) { store.set('le_pedidos', S.pedidos); store.set('le_vencidos', S.vencidos); guardarCatalogo(); render(); pintarArticulos(); }
+      } while (Sync.cola.length);
+      estadoSync('ok');
+    } catch (e) {
+      if (e.status === 401) estadoSync('error', 'Clave incorrecta');
+      else if (e.status === 429) estadoSync('error', 'Demasiados intentos');
+      else estadoSync('offline', Sync.cola.length ? `Sin conexión · ${miles(Sync.cola.length)} cambio${Sync.cola.length === 1 ? "" : "s"} sin enviar` : 'Sin conexión');
+    } finally {
+      Sync.enCurso = false;
+      const prox = Sync.otraVez ? 300 : (Sync.estado === 'ok' ? 4000 : 15000);
+      Sync.otraVez = false;
+      if (syncActivo()) Sync.t = setTimeout(() => { if (!document.hidden) ciclo(); else Sync.t = setTimeout(ciclo, 30000); }, prox);
+    }
+  }
+  let progT;
+  function programarSync() {
+    if (!syncActivo() || !Sync.listo) return;
+    clearTimeout(progT);
+    progT = setTimeout(ciclo, 350);
+  }
+
+  function estadoSync(estado, msg) {
+    Sync.estado = estado;
+    const p = $('#syncPill');
+    p.hidden = !syncActivo();
+    p.className = 'sync-pill ' + estado;
+    $('#syncTxt').textContent = msg || (estado === 'ok' ? 'Compartido' + (S.cfg.quien ? ' · ' + S.cfg.quien : '') : estado === 'trabajando' ? 'Sincronizando…' : 'Sin conexión');
+  }
+  $('#syncPill').addEventListener('click', () => $('#btnAjustes').click());
+
+  // Primera conexión (o servidor nuevo): se trae todo lo del servidor y se suben
+  // solo las cosas que este celular tenía y el servidor no
+  async function conectarSync() {
+    if (!syncActivo()) { Sync.listo = false; estadoSync('off'); return; }
+    const url = normUrl(S.cfg.servidor);
+    if (Sync.listo && Sync.url === url && Sync.clave === S.cfg.clave) return ciclo();
+    Sync.listo = false;
+    estadoSync('trabajando', 'Conectando…');
+    try {
+      const guardado = await IDB.get('sync').catch(() => null);
+      if (guardado && guardado.url === url && guardado.clave === S.cfg.clave && guardado.base) {
+        Object.assign(Sync, { url, clave: S.cfg.clave, seq: guardado.seq || 0, base: guardado.base, cola: guardado.cola || [] });
+        for (const c of ['pedidos', 'vencidos', 'catalogo']) Sync.base[c] = Sync.base[c] || {};
+        Sync.listo = true;
+        return ciclo();
+      }
+      const j = await llamar('GET', '/api/sync?desde=0');
+      Object.assign(Sync, { url, clave: S.cfg.clave, seq: 0, base: { pedidos: {}, vencidos: {}, catalogo: {} }, cola: [] });
+      Sync.listo = true;
+      aplicarRemotos(j.cambios || []);
+      Sync.seq = j.seq;
+      const subidos = difSync();
+      store.set('le_pedidos', S.pedidos); store.set('le_vencidos', S.vencidos); guardarCatalogo(); render(); pintarArticulos();
+      toast(`Conectado ✓ ${miles((j.cambios || []).length)} registros del servidor${subidos ? ` · se suben ${miles(subidos)} de este celular` : ''}`);
+      return ciclo();
+    } catch (e) {
+      Sync.listo = false;
+      estadoSync(e.status === 401 ? 'error' : 'offline', e.status === 401 ? 'Clave incorrecta' : 'Sin conexión');
+      clearTimeout(Sync.t);
+      Sync.t = setTimeout(conectarSync, 20000);
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Sync.listo) ciclo(); });
+  window.addEventListener('online', () => { if (syncActivo()) (Sync.listo ? ciclo() : conectarSync()); });
+
+  // Probar conexión desde Ajustes
+  $('#aProbar').addEventListener('click', async () => {
+    const st = $('#aSyncEst');
+    const url = normUrl($('#aServidor').value), clave = $('#aClave').value.trim();
+    if (!url || !clave) { st.className = 'status err'; st.textContent = 'Completá servidor y clave.'; return; }
+    st.className = 'status'; st.textContent = 'Probando…';
+    try {
+      const h = await fetch(url + '/api/health', { cache: 'no-store' }).then(r => r.json());
+      if (!h || h.app !== 'belgrano') throw new Error('Esa dirección no es un servidor de Belgrano');
+      const r = await fetch(url + '/api/sync?ping=1', { headers: { 'X-Clave': clave }, cache: 'no-store' });
+      if (r.status === 401) throw new Error('El servidor responde, pero la clave es incorrecta');
+      if (!r.ok) throw new Error('El servidor respondió con error ' + r.status);
+      st.className = 'status ok'; st.textContent = '✓ Conexión correcta. Tocá Guardar para empezar a compartir.';
+    } catch (e) {
+      st.className = 'status err';
+      st.textContent = e.name === 'TypeError' ? 'No se pudo llegar al servidor. Revisá la dirección y la conexión a internet.' : e.message;
+    }
+  });
+
   // Carga el catálogo guardado (y pasa el viejo de localStorage a IndexedDB)
-  IDB.get('catalogo').then(c => {
+  let servidorPropio = false;
+  Promise.all([IDB.get('catalogo'), IDB.get('stock')]).then(([c, st]) => {
     if (c && typeof c === 'object') { S.catalogo = Object.assign(c, S.catalogo); }
-    if (Object.keys(S.catalogo).length && (!c || localStorage.getItem('le_catalogo'))) { catCambio(); guardarCatalogoYa(); }
+    if (st && typeof st === 'object') { S.stock = Object.assign(st, S.stock); }
+    if ((Object.keys(S.catalogo).length && (!c || localStorage.getItem('le_catalogo'))) || localStorage.getItem('le_stock')) { catCambio(); guardarCatalogoYa(); }
     catLista = null; render(); pintarArticulos();
-  }).catch(() => { catIdb = false; });
+  }).catch(() => { catIdb = false; }).finally(() => {
+    conectarSync();
+    // ¿La app se abrió desde el servidor de Belgrano? Entonces lo propone en Ajustes
+    if (!NATIVO && location.protocol.startsWith('http')) fetch('/api/health', { cache: 'no-store' }).then(r => r.json()).then(h => { servidorPropio = h && h.app === 'belgrano'; }).catch(() => {});
+  });
   window.addEventListener('pagehide', () => { guardarCatalogoYa(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardarCatalogoYa(); });
 

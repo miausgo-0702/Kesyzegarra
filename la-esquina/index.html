@@ -41,6 +41,7 @@
 
   <header class="topbar">
     <img src="img/logo-verde.png" alt="Belgrano" class="brand">
+    <button class="sync-pill" id="syncPill" type="button" hidden><span class="sync-dot"></span><span id="syncTxt">Compartido</span></button>
     <button class="icon-btn" id="btnAjustes" aria-label="Ajustes">
       <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
     </button>
@@ -101,6 +102,7 @@
           <label class="fld"><span>Nombre del artículo</span><select id="mapNombre"></select></label>
         </div>
         <label class="fld"><span>Agregar al nombre <em>(opcional: presentación, laboratorio…)</em></span><select id="mapExtra"></select></label>
+        <label class="fld"><span>Stock <em>(opcional: unidades que hay de cada artículo)</em></span><select id="mapStock"></select></label>
         <div class="prev-wrap"><table class="prev" id="mapPrev"></table></div>
         <div class="seg2" role="radiogroup">
           <label class="chk"><input type="radio" name="mapModo" value="sumar" checked> Agregar y actualizar los artículos que ya tengo</label>
@@ -141,6 +143,7 @@
       <div class="dest-toggle" role="tablist" aria-label="Planilla destino">
         <button class="seg on" data-dest="pedidos" role="tab">Pedidos</button>
         <button class="seg" data-dest="vencidos" role="tab">A vencer</button>
+        <button class="seg" data-dest="stock" role="tab">Stock</button>
         <span class="seg-bg"></span>
       </div>
 
@@ -211,7 +214,11 @@
         <label class="fld only-pedidos"><span>Cantidad a pedir <em>(opcional)</em></span>
           <input id="fCantPedido" type="number" min="1" step="1" inputmode="numeric" placeholder="—">
         </label>
-        <label class="fld"><span>Fecha del producto <em>(opcional, por defecto hoy)</em></span>
+        <label class="fld only-stock"><span>Unidades a sumar al stock <em>(negativo para descontar)</em></span>
+          <input id="fStock" type="number" step="1" value="1" inputmode="numeric">
+        </label>
+        <p class="muted small only-stock" id="stockActual"></p>
+        <label class="fld not-stock"><span>Fecha del producto <em>(opcional, por defecto hoy)</em></span>
           <input id="fFecha" type="date">
         </label>
         <button class="btn primary big" type="submit" id="btnGuardar">Guardar en Pedidos</button>
@@ -347,6 +354,15 @@
   <dialog id="dlgAjustes" class="sheet-dlg">
     <form method="dialog">
       <h3>Ajustes</h3>
+      <fieldset class="sync-box">
+        <legend>Stock compartido entre celulares</legend>
+        <p class="muted small">Con el mismo servidor y la misma clave, todos ven los mismos artículos, stock, pedidos y productos a vencer, en vivo.</p>
+        <label class="fld"><span>Servidor</span><input id="aServidor" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://belgrano-stock.onrender.com"></label>
+        <label class="fld"><span>Clave de la farmacia</span><input id="aClave" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="La clave que te dio el encargado"></label>
+        <label class="fld"><span>Tu nombre <em>(para saber quién cargó cada cosa)</em></span><input id="aQuien" placeholder="Ej: Caro"></label>
+        <div class="share-actions"><button class="btn ghost" type="button" id="aProbar">Probar conexión</button></div>
+        <p class="status" id="aSyncEst"></p>
+      </fieldset>
       <label class="fld"><span>Sucursal / Local (sale en el PDF)</span><input id="aSucursal" placeholder="Ej: Belgrano · Sucursal Centro"></label>
       <label class="fld"><span>Avisar en el calendario … días antes del vencimiento</span><input id="aDias" type="number" min="0" max="28" value="3"></label>
       <label class="chk"><input type="checkbox" id="aAutoCal" checked> Crear recordatorio al guardar un producto en A vencer</label>
