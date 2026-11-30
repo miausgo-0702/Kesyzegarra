@@ -67,7 +67,7 @@
   #match{left:0;top:1748px;width:1536px;text-align:center;font:600 98px/1.1 Outfit,sans-serif;color:#fff;white-space:nowrap;
     text-shadow:0 4px 18px rgba(0,0,0,.55)}
   #match span{display:inline-block}
-  #vivilo{left:0;top:1862px;width:1536px;text-align:center;font:700 104px/1.1 Outfit,sans-serif;white-space:nowrap;letter-spacing:1px}
+  #vivilo{left:0;top:2100px;width:1536px;text-align:center;font:700 104px/1.1 Outfit,sans-serif;white-space:nowrap;letter-spacing:1px}
   #vivilo .ch{display:inline-block;color:transparent;-webkit-background-clip:text;background-clip:text;background-repeat:no-repeat;
     background-image:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,250,230,.95) 50%,rgba(255,255,255,0) 60%),
       linear-gradient(180deg,#f7dc98 0%,#e3b964 55%,#c69343 100%);
@@ -78,21 +78,13 @@
   .crest img{display:block;width:100%;height:100%}
   .crest .sheen{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:screen;
     background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.9) 50%,transparent 60%);background-size:300% 100%;background-repeat:no-repeat}
-  #cb{left:563px;top:2005px;width:199px;height:235px}
-  #cg{left:793px;top:1988px;width:184px;height:257px}
+  #cb{left:577px;top:1886px;width:169px;height:200px}
+  #cg{left:807px;top:1872px;width:156px;height:218px}
   #cb .sheen{-webkit-mask-image:url(assets/crest-boca.png);mask-image:url(assets/crest-boca.png)}
   #cg .sheen{-webkit-mask-image:url(assets/crest-gimnasia.png);mask-image:url(assets/crest-gimnasia.png)}
 
-  #aura{left:0;top:2238px;width:1536px;text-align:center;white-space:nowrap}
-  #aura .ch{display:inline-block;font:600 250px/1 Outfit,sans-serif;letter-spacing:6px;color:rgba(80,20,140,.18);
-    -webkit-text-stroke:9px #f4e9ff}
-  #aura .wrap{display:inline-block;filter:drop-shadow(0 0 6px #c084fc) drop-shadow(0 0 22px #a855f7) drop-shadow(0 0 60px #7c3aed)}
-  #barRow{left:0;top:2468px;width:1536px;height:100px;display:flex;align-items:center;justify-content:center;gap:34px}
-  #barRow .ln{width:200px;height:4px;background:linear-gradient(90deg,transparent,#e9e3f5)}
-  #barRow .ln.r{background:linear-gradient(270deg,transparent,#e9e3f5)}
-  #barRow .bar{font:500 92px/1 Outfit,sans-serif;letter-spacing:14px;color:#f1eef7;margin-right:-14px}
-  #tag{left:0;top:2598px;width:1536px;text-align:center;font:600 40px/1 Outfit,sans-serif;letter-spacing:1.5px;color:#eef0f5;white-space:pre}
-
+  #logo{left:298px;top:2200px;width:940px}
+  #logo img{display:block;width:100%}
   #grain{position:absolute;inset:-60px;opacity:.10;mix-blend-mode:overlay;pointer-events:none}
   #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
   #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;mix-blend-mode:screen}
@@ -138,9 +130,11 @@
       <div class="crest" id="cb"><img src="assets/crest-boca.png" alt="Boca Juniors"><div class="sheen"></div></div>
       <div class="crest" id="cg"><img src="assets/crest-gimnasia.png" alt="Gimnasia"><div class="sheen"></div></div>
 
-      <div class="abs" id="aura"><div class="wrap"></div></div>
-      <div class="abs" id="barRow"><div class="ln"></div><div class="bar">BAR</div><div class="ln r"></div></div>
-      <div class="abs" id="tag"></div>
+      <div class="abs" id="logo">
+        <img id="lgA" src="assets/logo-aura-a.png" alt="AURA">
+        <img id="lgB" src="assets/logo-aura-b.png" alt="BAR">
+        <img id="lgC" src="assets/logo-aura-c.png" alt="Comida, tragos, amigos y buena vibra">
+      </div>
     </div>
     <canvas id="grain" width="400" height="700"></canvas>
     <div id="vig"></div>
@@ -185,9 +179,7 @@ function splitInto(el, text, cls = 'ch') {
 }
 const titleRow = $('#title .row');
 const titleChars = splitInto(titleRow, 'PARTIDO EN VIVO');
-const viviloChars = splitInto($('#vivilo'), 'VIVILO EN AURA');
-const auraWrap = $('#aura .wrap');
-const auraChars = splitInto(auraWrap, 'AURA');
+const viviloChars = splitInto($('#vivilo'), 'VIVILO EN');
 
 const bannerTxt = $('#banner .txt');
 const bannerParts = [];
@@ -197,7 +189,6 @@ for (const w of ['HOY', '•', 'EN VIVO']) {
   bannerTxt.appendChild(s); bannerParts.push(s);
 }
 const matchParts = [...document.querySelectorAll('#match span')];
-const tagEl = $('#tag'); const TAG = 'COMIDA, TRAGOS, AMIGOS Y BUENA VIBRA';
 const lpfLines = [...document.querySelectorAll('#lpf .lines span')];
 
 // gradiente continuo a lo largo de palabras partidas en letras
@@ -286,12 +277,12 @@ const el = {
   cam: $('#cam'), bg: $('#bg'), flL: $('#flL'), flR: $('#flR'), lpf: $('#lpf'), lpfImg: $('#lpf img'), lpfBar: $('#lpf .bar'),
   pl: $('#pl'), pr: $('#pr'), plS: $('#pl .sheen'), prS: $('#pr .sheen'),
   banner: $('#banner .fill'), glint: $('#banner .glint i'), cb: $('#cb'), cg: $('#cg'), cbS: $('#cb .sheen'), cgS: $('#cg .sheen'),
-  barRow: $('#barRow'), lnL: $('#barRow .ln'), lnR: $('#barRow .ln.r'), barTxt: $('#barRow .bar'),
-  flash: $('#flash'), fade: $('#fade'), aura: auraWrap,
+  lgA: $('#lgA'), lgB: $('#lgB'), lgC: $('#lgC'),
+  flash: $('#flash'), fade: $('#fade'),
 };
 
 // golpes de cámara (tiempo, fuerza)
-const HITS = [[1.38, 26], [1.95, 34], [3.55, 18], [4.6, 10]];
+const HITS = [[1.38, 26], [1.95, 34], [3.25, 18], [4.6, 10]];
 const BOLTS = [[1.80, 11], [1.98, 12], [5.6, 21], [5.72, 22], [8.3, 31], [8.38, 32], [10.4, 41]];
 
 function render(t) {
@@ -396,22 +387,22 @@ function render(t) {
   matchParts[2].style.transform = `translateX(${lerp(700, 0, km3)}px)`; matchParts[2].style.opacity = km3;
   matchParts[1].style.color = t > 3 ? `hsl(45,${80 * (.5 + .5 * Math.sin(t * 3))}%,${lerp(100, 70, .5 + .5 * Math.sin(t * 3))}%)` : '#fff';
 
-  // --- VIVILO EN AURA (ola de letras) ---
+  // --- VIVILO EN (ola de letras) ---
   viviloChars.forEach((c, i) => {
-    const k = P(t, 2.75 + i * .045, .5), ke = E.outBack(k, 2.2);
-    const wave = t > 4 ? Math.sin(t * 4 - i * .5) * 6 * E.outCubic(P(t, 4, .5)) : 0;
+    const k = P(t, 3.3 + i * .06, .5), ke = E.outBack(k, 2.2);
+    const wave = t > 4.4 ? Math.sin(t * 4 - i * .5) * 6 * E.outCubic(P(t, 4.4, .5)) : 0;
     c.style.opacity = clamp(k * 3);
     c.style.transform = `translateY(${lerp(80, 0, ke) + wave}px) rotate(${lerp(18, 0, E.outCubic(k))}deg)`;
   });
-  const vs = t < 3.8 ? -1 : ((t - 3.8) % 2.8) / 1;
+  const vs = t < 4.3 ? -1 : ((t - 4.3) % 2.8) / 1;
   setSheen(viviloChars, vs >= 0 && vs <= 1 ? vs : -1);
 
   // --- escudos: entran girando, chocan y flotan ---
-  const kc = P(t, 3.05, .5);
-  const clash = t >= 3.55 ? Math.exp(-(t - 3.55) * 7) * Math.sin((t - 3.55) * 30) * 22 : 0;
+  const kc = P(t, 2.75, .5);
+  const clash = t >= 3.25 ? Math.exp(-(t - 3.25) * 7) * Math.sin((t - 3.25) * 30) * 22 : 0;
   const fl = E.outCubic(P(t, 3.9, .6));
   const cbx = lerp(-760, 0, E.inCubic(kc)) - clash, cgx = lerp(760, 0, E.inCubic(kc)) + clash;
-  const cs = t >= 3.55 ? 1 + Math.exp(-(t - 3.55) * 6) * .25 : 1;
+  const cs = t >= 3.25 ? 1 + Math.exp(-(t - 3.25) * 6) * .25 : 1;
   el.cb.style.transform = `translate(${cbx}px,${Math.sin(t * 2) * 8 * fl}px) rotate(${lerp(-540, 0, E.inCubic(kc)) + Math.sin(t * 1.6) * 3 * fl}deg) scale(${cs})`;
   el.cg.style.transform = `translate(${cgx}px,${Math.sin(t * 2 + 1.2) * 8 * fl}px) rotate(${lerp(540, 0, E.inCubic(kc)) + Math.sin(t * 1.6 + 1) * 3 * fl}deg) scale(${cs})`;
   el.cb.style.opacity = el.cg.style.opacity = clamp(kc * 5);
@@ -421,34 +412,29 @@ function render(t) {
   el.cbS.style.backgroundPosition = `${t > 4.2 && cs1 <= 1 ? lerp(120, -20, cs1) : 200}% 0`;
   el.cgS.style.backgroundPosition = `${t > 4.45 && cs2 <= 1 ? lerp(120, -20, cs2) : 200}% 0`;
 
-  // --- AURA neón: encendido con parpadeo ---
-  const flick = [[3.75, 0], [3.8, 1], [3.86, 0], [3.95, .6], [4.0, 0], [4.12, 1], [4.18, .2], [4.24, 1]];
+  // --- logo AURA BAR: el neón se enciende con parpadeo ---
+  const flick = [[3.85, 0], [3.9, 1], [3.96, 0], [4.05, .6], [4.1, 0], [4.22, 1], [4.28, .25], [4.34, 1]];
   let neon = 0; for (const [ft, v] of flick) if (t >= ft) neon = v;
-  if (t > 4.24) { // zumbido leve + un parpadeo extra
-    neon = .9 + .1 * Math.sin(t * 40) * Math.sin(t * 3.1);
-    if ((t > 7.1 && t < 7.16) || (t > 7.24 && t < 7.28)) neon = .25;
+  if (t > 4.34) { // zumbido leve + un parpadeo extra
+    neon = .93 + .07 * Math.sin(t * 40) * Math.sin(t * 3.1);
+    if ((t > 7.1 && t < 7.16) || (t > 7.24 && t < 7.28)) neon = .3;
   }
-  auraChars.forEach((c, i) => {
-    let v = neon; if (t < 4.6 && i === 2 && t > 4.24) v = (Math.floor(t * 25) % 3) ? neon : .3; // la R tarda en prender
-    c.style.opacity = .12 + .88 * v;
-  });
-  el.aura.style.filter = neon > .05
-    ? `drop-shadow(0 0 6px rgba(192,132,252,${neon})) drop-shadow(0 0 22px rgba(168,85,247,${neon})) drop-shadow(0 0 60px rgba(124,58,237,${neon * .9}))`
-    : 'none';
-  el.aura.style.transform = `scale(${1 + .015 * Math.sin(t * 2) * P(t, 4.3, .5)})`;
-  const kbar = E.outExpo(P(t, 4.2, .7));
-  el.lnL.style.transform = `scaleX(${kbar})`; el.lnL.style.transformOrigin = '100% 50%';
-  el.lnR.style.transform = `scaleX(${kbar})`; el.lnR.style.transformOrigin = '0 50%';
-  el.barTxt.style.opacity = E.outCubic(P(t, 4.3, .5));
-  el.barTxt.style.letterSpacing = lerp(60, 14, E.outExpo(P(t, 4.3, .8))) + 'px';
-  // tagline a máquina de escribir
-  const n = Math.floor(clamp((t - 4.6) / 1.1) * TAG.length);
-  tagEl.textContent = TAG.slice(0, n) + (t > 4.6 && t < 6.2 && Math.floor(t * 4) % 2 ? '|' : '');
+  const pulseN = .5 + .5 * Math.sin(t * 2.2);
+  el.lgA.style.opacity = .1 + .9 * neon;
+  el.lgA.style.filter = `brightness(${.6 + .55 * neon + .15 * pulseN * neon}) saturate(${1 + .3 * neon})`
+    + (neon > .05 ? ` drop-shadow(0 0 ${20 + 25 * pulseN}px rgba(168,85,247,${.7 * neon}))` : '');
+  el.lgA.style.transform = `scale(${lerp(1.08, 1, E.outCubic(P(t, 3.85, .6))) + .012 * Math.sin(t * 2) * P(t, 4.4, .5)})`;
+  const kbar = E.outExpo(P(t, 4.3, .8));
+  el.lgB.style.clipPath = `inset(0 ${50 * (1 - kbar)}% 0 ${50 * (1 - kbar)}%)`;
+  el.lgB.style.opacity = clamp(kbar * 2);
+  const ktag = clamp((t - 4.7) / 1.1);
+  el.lgC.style.clipPath = `inset(0 ${100 - 100 * ktag}% 0 0)`;
+  el.lgC.style.opacity = ktag > 0 ? 1 : 0;
 
   // --- grano, flashes, fundidos ---
   gctx.putImageData(grainFrames[Math.floor(t * 24) % grainFrames.length], 0, 0);
   let fla = 0;
-  for (const [ft, a] of [[1.38, .25], [1.82, .3], [1.99, .25], [3.55, .3], [5.62, .25], [8.32, .25], [10.42, .2]]) { const k = t - ft; if (k >= 0 && k < .4) fla = Math.max(fla, a * Math.exp(-k * 12)); }
+  for (const [ft, a] of [[1.38, .25], [1.82, .3], [1.99, .25], [3.25, .3], [5.62, .25], [8.32, .25], [10.42, .2]]) { const k = t - ft; if (k >= 0 && k < .4) fla = Math.max(fla, a * Math.exp(-k * 12)); }
   el.flash.style.opacity = fla;
   el.fade.style.opacity = Math.max(1 - E.outCubic(P(t, 0, .5)), E.inCubic(P(t, DUR - .6, .6)));
 }
