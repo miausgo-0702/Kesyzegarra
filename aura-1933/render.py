@@ -60,17 +60,17 @@ def odo(draw_layer,vals,x,y,alpha,blur_rows=None):
     cx=x
     for i,v in enumerate(vals):
         cw=CELL[i]; base=math.floor(v); fr=v-base
-        cell=Image.new("L",(cw+40,420),0); d=ImageDraw.Draw(cell)
+        cell=Image.new("L",(cw+40,520),0); d=ImageDraw.Draw(cell)
         for k,off in ((0,-fr),(1,1-fr)):
             ch=str(int(base+k)%10)
             bw=d.textlength(ch,font=BIG)
-            d.text(((cw+40-bw)/2,40+off*330),ch,font=BIG,fill=int(255*alpha))
+            d.text(((cw+40-bw)/2,40+off*340),ch,font=BIG,fill=int(255*alpha))
         sp=abs(blur_rows[i]) if blur_rows else 0
         if sp>0.02:
             c=np.array(cell).astype(np.float32); k=int(min(60,sp*60))*2+1
             c=cv2.GaussianBlur(c,(1,k),0); cell=Image.fromarray(c.astype(np.uint8))
         # clip to window
-        m=Image.new("L",cell.size,0); ImageDraw.Draw(m).rectangle((0,60,cell.width,400),fill=255)
+        m=Image.new("L",cell.size,0); ImageDraw.Draw(m).rectangle((0,140,cell.width,470),fill=255)
         from PIL import ImageChops
         cell=ImageChops.multiply(cell,m)
         draw_layer.paste(Image.new("L",cell.size,255),(cx-20,y-40),cell) if False else None
