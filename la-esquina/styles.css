@@ -283,3 +283,9 @@ body.splash-on{overflow:hidden}
 #view-escanear .hero{padding:2px 0 10px}
 #view-escanear .hero h1{font-size:clamp(34px,10vw,48px);margin:4px 0 0}
 #view-escanear .hero .sub{display:none}
+/* Columna Fecha (fecha del producto) */
+.tbl td.fecha{white-space:nowrap;color:var(--muted);font-size:13px}
+@media (max-width:560px){
+  .tbl td.fecha{grid-column:2}
+  .tbl td.fecha::before{content:"Fecha "}
+}

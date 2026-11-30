@@ -15,6 +15,11 @@ App para el celular (se instala como aplicación, funciona sin internet) que:
 
 El nombre del producto se completa solo si ya se cargó antes o si figura en Open Food Facts; si no, se escribe una vez y la app lo recuerda.
 
+## Fecha del producto e importación
+
+- Cada producto guarda una **fecha** (hoy por defecto, editable). Sale en las planillas y en los PDF.
+- En *Compartir → Importar productos* se carga un **Excel (.xlsx/.xls) o CSV** con columnas `Codigo` y `Nombre` (opcionales: `Cantidad`, `Fecha`, `Vencimiento`, `Destino` = pedidos / a vencer). Los nombres se suman al catálogo; las filas con vencimiento van a *A vencer*. El botón *Descargar plantilla CSV* trae un ejemplo.
+
 ## APK de Android
 
 El instalador está en [`descargas/Belgrano.apk`](descargas/Belgrano.apk) (si la web está publicada, también se baja desde `https://<tu-sitio>/descargas/Belgrano.apk`). Cómo se compila: `../la-esquina-android/README.md`.

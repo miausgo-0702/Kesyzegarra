@@ -151,6 +151,9 @@
         <label class="fld only-pedidos"><span>Cantidad a pedir <em>(opcional)</em></span>
           <input id="fCantPedido" type="number" min="1" step="1" inputmode="numeric" placeholder="—">
         </label>
+        <label class="fld"><span>Fecha del producto <em>(opcional, por defecto hoy)</em></span>
+          <input id="fFecha" type="date">
+        </label>
         <button class="btn primary big" type="submit" id="btnGuardar">Guardar en Pedidos</button>
       </form>
     </section>
@@ -168,7 +171,7 @@
       </div>
       <div class="sheet card">
         <table class="tbl">
-          <thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th></th></tr></thead>
+          <thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th>Fecha</th><th></th></tr></thead>
           <tbody id="tbPedidos"></tbody>
         </table>
         <p class="empty" id="emptyPedidos">La planilla de pedidos está vacía.</p>
@@ -231,6 +234,15 @@
           <button class="btn gm" data-direct="gmail">Gmail</button>
         </div>
       </div>
+      <div class="card">
+        <div class="card-h"><h3>Importar productos (Excel / CSV)</h3></div>
+        <p class="muted small">Cargá un archivo con columnas <b>Codigo</b> y <b>Nombre</b> (y opcionalmente <b>Cantidad</b>, <b>Fecha</b>, <b>Vencimiento</b>). Se suman al catálogo y, si tienen vencimiento, a la planilla A vencer.</p>
+        <div class="share-actions">
+          <label class="btn primary">Elegir archivo<input type="file" id="importFile" accept=".csv,.xlsx,.xls,.txt" hidden></label>
+          <button class="btn ghost" id="btnPlantilla" type="button">Descargar plantilla CSV</button>
+        </div>
+        <p class="status" id="importStatus"></p>
+      </div>
       <div class="card danger-zone">
         <div class="card-h"><h3>Después de enviar</h3></div>
         <div class="share-actions">
@@ -262,6 +274,7 @@
       <div class="row">
         <label class="fld"><span>Cantidad</span><input id="eCantidad" type="number" min="1"></label>
         <label class="fld e-venc"><span>Vencimiento</span><input id="eVence" type="date"></label>
+        <label class="fld"><span>Fecha del producto</span><input id="eFecha" type="date"></label>
       </div>
       <div class="dlg-actions">
         <button class="btn ghost" value="cancel" formnovalidate>Cancelar</button>
@@ -296,6 +309,7 @@
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="vendor/jspdf.autotable.min.js"></script>
   <script src="vendor/JsBarcode.all.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

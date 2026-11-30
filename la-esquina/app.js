@@ -610,15 +610,18 @@
     if (!codigo || !nombre) return;
     S.catalogo[codigo] = nombre;
 
+    const fechaProd = $('#fFecha').value || isoHoy();
+
     if (S.dest === 'pedidos') {
       const cant = parseInt($('#fCantPedido').value, 10) || null;
       const ya = S.pedidos.find(p => p.codigo === codigo);
       if (ya) {
         ya.nombre = nombre;
         if (cant) ya.cantidad = (ya.cantidad || 0) + cant;
+        ya.fecha = fechaProd;
         toast('Ya estaba en Pedidos: se actualizó');
       } else {
-        S.pedidos.unshift({ id: uid(), codigo, nombre, cantidad: cant, fecha: isoHoy() });
+        S.pedidos.unshift({ id: uid(), codigo, nombre, cantidad: cant, fecha: fechaProd });
         toast('Guardado en Pedidos ✓', { label: 'Ver planilla', fn: () => ir('pedidos') });
       }
       guardar();
@@ -627,8 +630,8 @@
       const vence = $('#fVence').value;
       if (!vence) { $('#fVence').focus(); return; }
       let item = S.vencidos.find(v => v.codigo === codigo && v.vence === vence);
-      if (item) { item.cantidad += cantidad; item.nombre = nombre; }
-      else { item = { id: uid(), codigo, nombre, cantidad, vence, fecha: isoHoy(), cal: false }; S.vencidos.push(item); }
+      if (item) { item.cantidad += cantidad; item.nombre = nombre; item.fecha = fechaProd; }
+      else { item = { id: uid(), codigo, nombre, cantidad, vence, fecha: fechaProd, cal: false }; S.vencidos.push(item); }
       guardar();
       if (S.cfg.autoCal && !item.cal) recordatorio(item, true);
       else toast('Guardado en A vencer ✓', { label: 'Ver planilla', fn: () => ir('vencidos') });
@@ -647,6 +650,7 @@
     $('#fCantidad').value = 1;
     $('#fCantPedido').value = '';
     $('#fVence').value = '';
+    $('#fFecha').value = isoHoy();
     $('#nombreHint').textContent = '';
     $('#scanStatus').textContent = 'Guardado ✓ Apuntá al próximo código.';
     $('#scanStatus').className = 'status ok';
@@ -700,6 +704,7 @@
         <td class="code">${barraSVG(p.codigo)}${esc(p.codigo)}</td>
         <td class="name">${esc(p.nombre)}</td>
         <td class="num" data-l="Cant.">${p.cantidad || '—'}</td>
+        <td class="fecha">${fmt(p.fecha)}</td>
         <td class="acts"><button class="mini" data-act="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-act="del" aria-label="Borrar">${ICO.del}</button></td>
       </tr>`).join('');
     $('#emptyPedidos').hidden = ped.length > 0;
@@ -710,7 +715,7 @@
       return `
       <tr data-id="${v.id}" data-k="vencidos">
         <td class="code">${barraSVG(v.codigo)}${esc(v.codigo)}</td>
-        <td class="name">${esc(v.nombre)}</td>
+        <td class="name">${esc(v.nombre)}${v.fecha ? `<div class="muted small">Fecha ${fmt(v.fecha)}</div>` : ''}</td>
         <td class="num" data-l="Cant.">${v.cantidad}</td>
         <td class="venc"><span>${fmt(v.vence)}</span> <span class="badge ${e.cls}">${e.txt}</span></td>
         <td class="acts"><button class="mini cal ${v.cal ? 'done' : ''}" data-act="cal" aria-label="Recordatorio en Google Calendar" title="${v.cal ? 'Recordatorio creado' : 'Crear recordatorio'}">${ICO.cal}</button><button class="mini" data-act="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-act="del" aria-label="Borrar">${ICO.del}</button></td>
@@ -761,6 +766,7 @@
     $('#eNombre').value = item.nombre;
     $('#eCantidad').value = item.cantidad || '';
     $('#eVence').value = item.vence || '';
+    $('#eFecha').value = item.fecha || isoHoy();
     $('.e-venc', dlg).style.display = k === 'vencidos' ? '' : 'none';
     $('#eVence').required = k === 'vencidos';
     dlg.onclose = () => {
@@ -773,6 +779,7 @@
         item.cantidad = Math.max(1, c || 1);
         if ($('#eVence').value !== item.vence) { item.vence = $('#eVence').value; item.cal = false; }
       }
+      if ($('#eFecha').value) item.fecha = $('#eFecha').value;
       S.catalogo[item.codigo] = item.nombre;
       guardar(); render();
       if (k === 'vencidos' && !item.cal) toast('Cambió la fecha', { label: 'Nuevo recordatorio', fn: () => recordatorio(item, false) });
@@ -918,13 +925,13 @@
     const barras = items.map(it => barraPNG(it.codigo));
     if (tipo === 'pedidos') {
       const conCant = items.some(p => p.cantidad);
-      columnas = ['#', 'Código de barras', 'Producto', ...(conCant ? ['Cant.'] : [])];
-      filas = items.map((p, i) => [i + 1, '', p.nombre, ...(conCant ? [p.cantidad || ''] : [])]);
-      estilosCol = { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 58 }, 3: { cellWidth: 18, halign: 'center' } };
+      columnas = ['#', 'Código de barras', 'Producto', ...(conCant ? ['Cant.'] : []), 'Fecha'];
+      filas = items.map((p, i) => [i + 1, '', p.nombre, ...(conCant ? [p.cantidad || ''] : []), fmt(p.fecha)]);
+      estilosCol = { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 52 }, 3: { cellWidth: 18, halign: 'center' }, 4: { cellWidth: 22, halign: 'center' } };
     } else {
-      columnas = ['#', 'Código de barras', 'Producto', 'Cant.', 'Vencimiento', 'Estado'];
-      filas = items.map((v, i) => [i + 1, '', v.nombre, v.cantidad, fmt(v.vence), estado(v).pdf]);
-      estilosCol = { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 52 }, 3: { cellWidth: 14, halign: 'center' }, 4: { cellWidth: 26, halign: 'center' }, 5: { cellWidth: 24, halign: 'center', fontStyle: 'bold' } };
+      columnas = ['#', 'Código de barras', 'Producto', 'Cant.', 'Vencimiento', 'Fecha', 'Estado'];
+      filas = items.map((v, i) => [i + 1, '', v.nombre, v.cantidad, fmt(v.vence), fmt(v.fecha), estado(v).pdf]);
+      estilosCol = { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 42 }, 3: { cellWidth: 14, halign: 'center' }, 4: { cellWidth: 25, halign: 'center' }, 5: { cellWidth: 22, halign: 'center' }, 6: { cellWidth: 20, halign: 'center', fontStyle: 'bold' } };
     }
 
     doc.autoTable({
@@ -932,11 +939,11 @@
       startY: 38, margin: { top: 38, left: 12, right: 12, bottom: 18 },
       theme: 'grid',
       styles: { font: 'helvetica', fontSize: 10, textColor: tinta, lineColor: [225, 230, 205], lineWidth: .2, valign: 'middle', cellPadding: 2.4, minCellHeight: 19 },
-      headStyles: { fillColor: [61, 79, 11], textColor: 255, fontStyle: 'bold', minCellHeight: 9 },
+      headStyles: { fillColor: [61, 79, 11], textColor: 255, fontStyle: 'bold', minCellHeight: 9, fontSize: 9, overflow: 'visible' },
       alternateRowStyles: { fillColor: [247, 249, 238] },
       columnStyles: estilosCol,
       didParseCell: d => {
-        if (tipo === 'vencidos' && d.section === 'body' && d.column.index === 5) d.cell.styles.textColor = estado(items[d.row.index]).col;
+        if (tipo === 'vencidos' && d.section === 'body' && d.column.index === 6) d.cell.styles.textColor = estado(items[d.row.index]).col;
       },
       didDrawCell: d => {
         if (d.section !== 'body' || d.column.index !== 1) return;
@@ -1066,10 +1073,135 @@
     d.showModal();
   });
 
+  // ---------- Importar productos (Excel/CSV) ----------
+  function normHeader(h) { return String(h || '').replace(/^\uFEFF/, '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function mapearFila(obj) {
+    const get = (...keys) => {
+      for (const k of Object.keys(obj)) {
+        const nk = normHeader(k);
+        if (keys.includes(nk)) return obj[k];
+      }
+      return undefined;
+    };
+    const codigo = String(get('codigo', 'código', 'cod', 'barcode', 'ean', 'barras') ?? '').trim();
+    const nombre = String(get('nombre', 'producto', 'name', 'descripcion', 'descripción', 'articulo', 'artículo') ?? '').trim();
+    const cantRaw = get('cantidad', 'cant', 'qty', 'unidades');
+    const fechaRaw = get('fecha', 'date', 'fecha producto', 'fechaprod');
+    const venceRaw = get('vencimiento', 'vence', 'expiry', 'expira', 'vto', 'venc');
+    const destRaw = get('destino', 'planilla', 'tipo');
+    if (!codigo) return null;
+    return { codigo, nombre: nombre || (S.catalogo[codigo] || codigo), cantidad: cantRaw ? (parseInt(cantRaw, 10) || null) : null, fecha: fechaRaw === undefined ? '' : fechaRaw, vence: venceRaw === undefined ? '' : venceRaw, destino: destRaw ? String(destRaw).trim().toLowerCase() : '' };
+  }
+
+  function normalizarFecha(v) {
+    if (v === '' || v === null || v === undefined) return '';
+    if (v instanceof Date && !isNaN(v)) return toISO(v);
+    if (typeof v === 'string' && /^\d{5}(\.\d+)?$/.test(v.trim())) v = parseFloat(v); // número de fecha de Excel guardado como texto
+    // soporta DD/MM/YYYY, YYYY-MM-DD, serial Excel
+    if (typeof v === 'number') {
+      // Excel serial
+      const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; // en UTC: evita que quede un día antes
+    }
+    const s = String(v).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if (m) {
+      let [_, d, mo, y] = m;
+      if (y.length === 2) y = '20' + y;
+      return `${y}-${pad(+mo)}-${pad(+d)}`;
+    }
+    const dt = new Date(s);
+    if (!isNaN(dt)) return toISO(dt);
+    return '';
+  }
+
+  async function procesarImport(file) {
+    const st = $('#importStatus');
+    st.className = 'status';
+    st.textContent = 'Leyendo archivo...';
+    try {
+      let rows = [];
+      const name = file.name.toLowerCase();
+      if (name.endsWith('.csv') || name.endsWith('.txt')) {
+        const text = await file.text();
+        rows = parseCSV(text);
+      } else {
+        if (!window.XLSX) throw new Error('Librería XLSX no disponible');
+        const buf = await file.arrayBuffer();
+        const wb = window.XLSX.read(buf, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        rows = window.XLSX.utils.sheet_to_json(ws, { defval: '' });
+      }
+      if (!rows.length) throw new Error('El archivo está vacío');
+      let nCat = 0, nPed = 0, nVen = 0;
+      for (const r of rows) {
+        const f = mapearFila(r);
+        if (!f || !f.codigo) continue;
+        S.catalogo[f.codigo] = f.nombre;
+        nCat++;
+        const fecha = normalizarFecha(f.fecha) || isoHoy();
+        const vence = normalizarFecha(f.vence);
+        const dest = f.destino || (vence ? 'vencidos' : 'pedidos');
+        if (vence && ['vencidos', 'vencido', 'v', 'a vencer', 'avencer', 'vence'].includes(dest)) {
+          const cant = f.cantidad || 1;
+          const ya = S.vencidos.find(v => v.codigo === f.codigo && v.vence === vence);
+          if (ya) { ya.cantidad += cant; ya.nombre = f.nombre; ya.fecha = fecha; }
+          else { S.vencidos.push({ id: uid(), codigo: f.codigo, nombre: f.nombre, cantidad: cant, vence, fecha, cal: false }); }
+          nVen++;
+        } else if (dest === 'pedidos' || dest === 'pedido' || dest === 'p') {
+          const ya = S.pedidos.find(p => p.codigo === f.codigo);
+          if (ya) { ya.nombre = f.nombre; if (f.cantidad) ya.cantidad = (ya.cantidad || 0) + f.cantidad; ya.fecha = fecha; }
+          else { S.pedidos.unshift({ id: uid(), codigo: f.codigo, nombre: f.nombre, cantidad: f.cantidad, fecha }); }
+          nPed++;
+        }
+      }
+      guardar();
+      render();
+      st.className = 'status ok';
+      st.textContent = `Importados: ${nCat} al catálogo, ${nPed} a Pedidos y ${nVen} a A vencer.`;
+      toast('Importación lista ✓');
+    } catch (e) {
+      console.error(e);
+      st.className = 'status err';
+      st.textContent = 'No se pudo importar: ' + (e.message || e);
+    }
+  }
+
+  function parseCSV(text) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+    if (!lines.length) return [];
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const headers = lines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
+    const out = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+      const obj = {};
+      headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ''; });
+      out.push(obj);
+    }
+    return out;
+  }
+
+  $('#btnPlantilla').addEventListener('click', () => {
+    const csv = '\uFEFFCodigo;Nombre;Cantidad;Fecha;Vencimiento;Destino\r\n' +
+      '779000100001;Leche entera 1L;12;' + fmt(isoHoy()) + ';;pedidos\r\n' +
+      '779000100002;Yogur 170g;24;' + fmt(isoHoy()) + ';' + fmt(addDays(isoHoy(), 30)) + ';a vencer\r\n';
+    const blob = new Blob([csv], { type: 'text/csv' });
+    descargar(blob, 'plantilla_productos.csv');
+  });
+
+  $('#importFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) procesarImport(f);
+  });
+
   // ---------- Inicio ----------
   const hoyTxt = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#hoyTxt').textContent = hoyTxt;
   setDest('pedidos');
+  $('#fFecha').value = isoHoy();
   render();
   const inicial = location.hash.slice(1);
   // Pantalla de inicio: se muestra al abrir y se cierra sola (o tocándola)
