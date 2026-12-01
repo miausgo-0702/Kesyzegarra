@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aura Bar · Vianda Martes</title>
+<style>
+@font-face{font-family:Mont;font-weight:700;src:url(fonts/mont-700.ttf)}
+@font-face{font-family:Mont;font-weight:800;src:url(fonts/mont-800.ttf)}
+@font-face{font-family:Fira;font-weight:800;src:url(fonts/fira-800.ttf)}
+@font-face{font-family:Fira;font-weight:900;src:url(fonts/fira-900.ttf)}
+@font-face{font-family:Kalam;font-weight:700;src:url(fonts/kalam-700.ttf)}
+:root{--y:#f7c64b;--w:#fff;--p1:#5b23b4;--p2:#2c0b66;--leaf:#6a34d0}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#14052f}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;transform-origin:center;
+  background:radial-gradient(120% 80% at 50% 38%,#5c26b8 0%,#43169a 45%,#2b0a63 100%)}
+.abs{position:absolute}
+.c{left:0;right:0;text-align:center}
+#wave{left:-200px;top:1250px;width:1500px;height:900px;border-radius:50%;
+  background:radial-gradient(closest-side,#33107a,#2a0a62 70%,transparent 100%);opacity:.9}
+.dots{width:420px;height:420px;background-image:radial-gradient(#8a5ae6 1.6px,transparent 2px);background-size:14px 14px;
+  -webkit-mask-image:radial-gradient(closest-side,#000,transparent);opacity:.35}
+svg.leaf{overflow:visible}
+#logo .aura{font:800 136px/1 Mont;color:#fff;letter-spacing:-2px}
+#logo .aura span{display:inline-block}
+#barrow{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:2px}
+#barrow i{display:block;height:3px;width:110px;background:#fff;border-radius:2px}
+#barrow b{font:800 50px/1 Mont;color:#fff;letter-spacing:10px;margin-right:-10px}
+#tag{font:700 22px/1 Mont;color:#fff;letter-spacing:.5px;margin-top:16px}
+.h{font-family:Fira;font-weight:900;text-transform:uppercase;line-height:1;white-space:nowrap}
+.h span{display:inline-block;will-change:transform}
+#l1{top:408px;font-size:118px;color:#fff;letter-spacing:1px}
+#l2{top:544px;font-size:104px;color:var(--y);
+  background:linear-gradient(100deg,var(--y) 0%,var(--y) 40%,#fff6d6 50%,var(--y) 60%,var(--y) 100%);
+  background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
+#l2 span{color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text}
+#l3{top:655px;height:100px;display:flex;justify-content:center;align-items:center;gap:18px}
+#l3 .t{font:800 92px/1 Fira;color:#fff;transform:skewX(-10deg);white-space:nowrap}
+#blob{left:40px;top:818px;width:1000px;height:780px}
+#trayWrap{left:150px;top:790px;width:781px;height:715px}
+#tray{width:100%;height:100%;filter:drop-shadow(0 26px 30px rgba(25,5,60,.6))}
+#price{top:1592px;font-size:86px;color:#fff;letter-spacing:.5px}
+#price em{font-style:normal;color:var(--y);display:inline-block}
+#ribbon{left:50%;top:1705px;width:560px;height:118px;margin-left:-280px}
+#ribbon .rtxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:900 84px/1 Fira;color:#2f0c72;padding-top:4px}
+#foot{top:1850px;font:700 36px/1 Mont;color:#fff}
+.spark{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wave" class="abs"></div>
+  <div class="dots abs" style="left:-120px;top:1300px"></div>
+  <div class="dots abs" style="left:820px;top:60px;width:360px;height:360px"></div>
+  <div class="dots abs" style="left:840px;top:1600px;width:300px;height:300px"></div>
+  <div id="leaves"></div>
+
+  <div id="logo" class="abs c" style="top:118px">
+    <div class="aura" id="aura"><span>A</span><span>U</span><span>R</span><span>A</span></div>
+    <div id="barrow"><i id="bl"></i><b id="bar">BAR</b><i id="br"></i></div>
+    <div id="tag">COMIDA, TRAGOS, AMIGOS Y BUENA VIBRA</div>
+  </div>
+
+  <div id="l1" class="abs c h"></div>
+  <div id="l2" class="abs c h"></div>
+  <div id="l3" class="abs c">
+    <svg id="swL" width="150" height="60" viewBox="0 0 150 60"><path d="M146 32 C120 32 110 18 92 18 C72 18 64 42 42 42 C24 42 12 34 14 24 C16 14 30 12 34 22 C37 30 28 34 24 29" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+    <div class="t" id="ens">CON SALSA MIXTA</div>
+    <svg id="swR" width="150" height="60" viewBox="0 0 150 60" style="transform:scaleX(-1)"><path d="M146 32 C120 32 110 18 92 18 C72 18 64 42 42 42 C24 42 12 34 14 24 C16 14 30 12 34 22 C37 30 28 34 24 29" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+  </div>
+
+  <svg id="blob" class="abs" viewBox="-500 -390 1000 780"><path id="blobPath" fill="#f7c64b"/></svg>
+  <div id="trayWrap" class="abs"><img id="tray" src="dish.png" alt=""></div>
+  <div id="sparks"></div>
+
+  <div id="price" class="abs c h">VALOR DE LA VIANDA <em id="amt">$7.000</em></div>
+  <div id="ribbon" class="abs">
+    <svg width="560" height="118" viewBox="0 0 560 118"><path d="M0 8 H560 L528 59 L560 110 H0 L32 59 Z" fill="#f7c64b"/></svg>
+    <div class="rtxt" id="rtxt">PARA LLEVAR</div>
+  </div>
+  <div id="foot" class="abs c">Hacé tu pedido • ¡Pedí la tuya!</div>
+</div>
+
+<script>
+const DUR = 10;               // segundos (loop)
+const $ = id => document.getElementById(id);
+const clamp = (v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const p = (t,s,d)=>clamp((t-s)/d);                 // progreso 0..1
+const eOut = x=>1-Math.pow(1-x,3);
+const eIO = x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack = x=>{const c=1.9,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const eElastic = x=>x===0||x===1?x:Math.pow(2,-10*x)*Math.sin((x*10-.75)*2*Math.PI/3)+1;
+const lerp=(a,b,x)=>a+(b-a)*x;
+
+/* letras partidas */
+function split(el,txt){el.innerHTML=[...txt].map(ch=>`<span>${ch===' '?'&nbsp;':ch}</span>`).join('');return [...el.children];}
+const L1=split($('l1'),'VIANDA MARTES');
+const L2=split($('l2'),'RAVIOLES DE VERDURA');
+const AURA=[...$('aura').children];
+
+/* hojas decorativas */
+const LEAF='M0 0 C28 -34 86 -36 120 0 C86 36 28 34 0 0Z';
+function branch(x,y,rot,scale,n,op){
+  let g=`<g>`;
+  g+=`<path d="M0 0 L${n*70} 0" stroke="#6a34d0" stroke-width="10" stroke-linecap="round"/>`;
+  for(let i=0;i<n;i++){const px=i*70+40;
+    g+=`<path class="lf" data-i="${i}" d="${LEAF}" transform="translate(${px},0) rotate(-48)" fill="#6a34d0"/>`;
+    g+=`<path class="lf" data-i="${i}" d="${LEAF}" transform="translate(${px+20},0) rotate(48)" fill="#6a34d0"/>`;}
+  g+=`<path class="lf" data-i="${n}" d="${LEAF}" transform="translate(${n*70},0)" fill="#6a34d0"/></g>`;
+  return `<svg class="leaf abs" data-rot="${rot}" style="left:${x}px;top:${y}px;opacity:${op}" width="10" height="10">
+    <g class="sway" transform="rotate(${rot}) scale(${scale})">${g}</g></svg>`;
+}
+function flower(x,y,r,op){
+  let g='';for(let i=0;i<5;i++)g+=`<path d="M0 0 C30 -40 100 -40 130 0 C100 40 30 40 0 0Z" transform="rotate(${i*72})" fill="#6a34d0"/>`;
+  return `<svg class="leaf abs flower" style="left:${x}px;top:${y}px;opacity:${op}" width="10" height="10"><g class="sway" data-r="${r}">${g}</g></svg>`;
+}
+$('leaves').innerHTML =
+  branch(-40,330,-48,1.35,4,.75) + branch(-30,520,-10,1.0,2,.55) +
+  flower(980,170,1,.55) + branch(1120,1640,200,1.2,3,.6) + flower(150,1900,1,.4) + branch(-60,1100,-20,.8,2,.35);
+const SW=[...document.querySelectorAll('#leaves .sway')];
+const LEAVES=[...document.querySelectorAll('#leaves svg')];
+
+/* blob de 4 pétalos */
+function blobPath(t,wob){
+  const pts=[];const N=200;
+  for(let i=0;i<N;i++){const a=i/N*Math.PI*2;
+    const k=Math.pow(Math.abs(Math.cos(2*a-Math.PI/2)),0.55);
+    let r=215+215*k + wob*Math.sin(a*3+t*2.1)*10 + wob*Math.sin(a*5-t*1.7)*6;
+    const sx=1.08, sy=.9;
+    pts.push([Math.cos(a)*r*sx, Math.sin(a)*r*sy]);}
+  return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+}
+
+/* swirls */
+const swPaths=[...document.querySelectorAll('#l3 svg path')];
+const swLen=swPaths[0].getTotalLength();
+swPaths.forEach(pth=>{pth.style.strokeDasharray=swLen});
+
+/* destellos */
+const SP=[[150,880],[930,960],[890,1470],[230,1420],[560,800]];
+$('sparks').innerHTML=SP.map(([x,y])=>`<svg class="spark" style="left:${x}px;top:${y}px" viewBox="-22 -22 44 44"><path d="M0 -22 C3 -4 4 -3 22 0 C4 3 3 4 0 22 C-3 4 -4 3 -22 0 C-4 -3 -3 -4 0 -22Z" fill="#fff"/></svg>`).join('');
+const SPK=[...document.querySelectorAll('.spark')];
+
+function render(t){
+  /* fondo / hojas */
+  LEAVES.forEach((el,i)=>{const k=eBack(p(t,.05+i*.08,.7));el.style.transform=`scale(${k})`;});
+  SW.forEach((g,i)=>{
+    const sw=Math.sin(t*1.3+i*1.7)*4;
+    if(g.dataset.r){g.setAttribute('transform',`rotate(${t*8+i*20+sw})`);}
+    else{const base=g.getAttribute('transform').replace(/rotate\([^)]*\)/,'');
+      const rot=+g.closest('svg').dataset.rot;g.setAttribute('transform',`rotate(${rot+sw}) ${base.trim()}`);}
+  });
+
+  /* logo */
+  AURA.forEach((s,i)=>{const k=p(t,.25+i*.09,.6);const e=eBack(k);
+    s.style.opacity=clamp(k*3);s.style.transform=`translateY(${lerp(-140,0,e)}px) rotate(${lerp(-25,0,eOut(k))}deg)`;});
+  const kb=eOut(p(t,.75,.5));$('bl').style.width=$('br').style.width=(110*kb)+'px';
+  $('bar').style.opacity=kb;$('bar').style.letterSpacing=lerp(40,10,kb)+'px';
+  const kt=p(t,1.0,.5);$('tag').style.opacity=kt;$('tag').style.transform=`translateY(${lerp(14,0,eOut(kt))}px)`;
+
+  /* VIANDA MARTES: entra por la izquierda con rebote */
+  L1.forEach((s,i)=>{const k=p(t,1.0+i*.035,.55);const e=eBack(k);
+    s.style.opacity=clamp(k*4);s.style.transform=`translateX(${lerp(-700,0,e)}px) skewX(${lerp(-20,0,eOut(k))}deg)`;});
+  $('l1').style.transform=`rotate(-2deg) translateY(${Math.sin(t*2)*2*p(t,2,1)}px)`;
+
+  /* RAVIOLES DE VERDURA: pop letra por letra + brillo */
+  L2.forEach((s,i)=>{const k=p(t,1.45+i*.045,.5);const e=eElastic(k);
+    s.style.opacity=clamp(k*5);s.style.transform=`scale(${e}) translateY(${lerp(60,0,eOut(k))}px)`;});
+  const sh=((t-3.2)%3.5)/3.5; $('l2').style.backgroundPosition=`${t<3.2?100:lerp(100,-50,eIO(clamp(sh*1.6)))}% 0`;
+
+  /* CON SALSA MIXTA: barrido + swirls dibujados */
+  const ke=p(t,2.15,.6);$('ens').style.clipPath=`inset(0 ${100-eIO(ke)*100}% 0 0)`;
+  const ksw=eOut(p(t,2.4,.7));swPaths.forEach(pth=>pth.style.strokeDashoffset=swLen*(1-ksw));
+  $('ens').style.transform=`skewX(-10deg) rotate(${Math.sin(t*2.4)*1.2*p(t,3,1)}deg)`;
+
+  /* blob amarillo */
+  const kbl=p(t,2.3,.8);
+  $('blobPath').setAttribute('d',blobPath(t,p(t,3,1)));
+  $('blob').style.transform=`scale(${eBack(kbl)}) rotate(${lerp(-90,0,eOut(kbl))+Math.sin(t*.6)*4}deg)`;
+
+  /* vianda: cae girando y rebota, luego flota */
+  const kv=p(t,2.65,.9);const ev=eBack(kv);
+  const flo=p(t,3.6,.8);
+  $('trayWrap').style.opacity=clamp(kv*4);
+  $('trayWrap').style.transform=`translateY(${lerp(160,0,eOut(kv))+Math.sin((t-3.6)*1.8)*10*flo}px) rotate(${lerp(-200,0,eOut(kv))+Math.sin((t-3.6)*1.2)*1.5*flo}deg) scale(${ev*(1+Math.sin((t-3.6)*1.8+1.6)*.012*flo)})`;
+
+  /* destellos */
+  SPK.forEach((s,i)=>{const ph=((t-3.6+i*.55)%1.6)/1.6;const on=t>3.6?Math.sin(ph*Math.PI):0;
+    s.style.opacity=on;s.style.transform=`scale(${on*1.1}) rotate(${ph*90}deg)`;});
+
+  /* precio con contador */
+  const kp=p(t,3.5,.6);$('price').style.opacity=clamp(kp*2);
+  $('price').style.transform=`translateY(${lerp(80,0,eBack(kp))}px)`;
+  const kc=eOut(p(t,3.7,1.0));const v=Math.round(7000*kc/50)*50;$('amt').textContent='$'+String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const pu=t>5?Math.max(0,Math.sin((t-5)*Math.PI/1.2))**6:0;
+  $('amt').style.transform=`scale(${1+(eElastic(p(t,4.7,.6))-1)*.0+pu*.14}) rotate(${pu*-4}deg)`;
+
+  /* cinta PARA LLEVAR */
+  const kr=p(t,4.3,.6);$('ribbon').style.transform=`scaleX(${eBack(kr)}) rotate(${Math.sin(t*2.2)*1.2*p(t,5,1)}deg)`;
+  $('ribbon').style.opacity=clamp(kr*4);
+  $('rtxt').style.opacity=p(t,4.6,.3);$('rtxt').style.letterSpacing=lerp(18,0,eOut(p(t,4.6,.5)))+'px';
+
+  /* pie */
+  const kf=p(t,4.9,.6);$('foot').style.opacity=kf;$('foot').style.transform=`translateY(${lerp(20,0,eOut(kf))}px)`;
+
+  /* fundido final para loop */
+  $('stage').style.filter=`brightness(${1-p(t,DUR-.35,.35)})`;
+  $('stage').style.opacity=1;
+}
+window.render=render;
+
+/* modo preview: corre en loop y escala a la ventana */
+if(!location.search.includes('capture')){
+  const fit=()=>{const s=Math.min(innerWidth/1080,innerHeight/1920);$('stage').style.transform=`scale(${s})`;
+    $('stage').style.margin=`${(1920*s-1920)/2}px ${(1080*s-1080)/2}px`;};
+  addEventListener('resize',fit);fit();
+  const t0=performance.now();
+  (function loop(){render(((performance.now()-t0)/1000)%DUR);requestAnimationFrame(loop);})();
+}
+</script>
+</body>
+</html>
