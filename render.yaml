@@ -32,7 +32,7 @@ services:
     runtime: node
     plan: starter            # plan pago: siempre encendido y con disco persistente
     region: virginia
-    buildCommand: node --version
+    buildCommand: cd belgrano-server && npm ci
     startCommand: node belgrano-server/server.js
     healthCheckPath: /api/health
     autoDeploy: true
@@ -43,6 +43,10 @@ services:
         value: /var/data
       - key: BELGRANO_CLAVE
         generateValue: true  # clave de la farmacia: copiala desde Environment en Render
+      - key: ANTHROPIC_API_KEY
+        sync: false          # asistente IA: pegá tu clave de https://console.anthropic.com
+      - key: BRAVE_API_KEY
+        sync: false          # opcional, fotos de productos: https://api-dashboard.search.brave.com
     disk:
       name: belgrano-data
       mountPath: /var/data

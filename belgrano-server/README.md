@@ -3,7 +3,7 @@
 Hace que **todos los celulares compartan lo mismo**: artículos (con unidades en stock),
 la planilla de Pedidos y la planilla A vencer. Los cambios llegan a los demás en unos segundos.
 
-- Sin dependencias: solo Node 18 o superior.
+- Node 18 o superior. Única dependencia: `@anthropic-ai/sdk`, para el asistente (`npm ci` en esta carpeta).
 - También sirve la app web (`../la-esquina`), así se puede usar desde el navegador en la misma dirección.
 - Los datos quedan en `BELGRANO_DATA_DIR/belgrano.json`.
 
@@ -19,10 +19,28 @@ la planilla de Pedidos y la planilla A vencer. Los cambios llegan a los demás e
 La clave es la llave de los datos de la farmacia: compartila solo con el personal. Para cambiarla,
 editá `BELGRANO_CLAVE` en Render y cargá la nueva en cada celular.
 
+## Asistente de IA (Claude)
+
+La app tiene un asistente (botón ✨ arriba) que entiende pedidos en lenguaje natural y trabaja directo sobre los
+datos compartidos: cargar o cambiar vencimientos (de a uno o en bloque), consultar qué vence, ajustar stock,
+agregar/editar/borrar ítems de Pedidos y A vencer, y buscar y guardar fotos de productos. Lo que cambia queda
+registrado como "nombre (IA)" y llega a todos los celulares.
+
+- Corre en este servidor (`ia.js`): la clave de Anthropic nunca llega a los celulares.
+- Modelo: Claude Opus 5.5, con respaldo automático si un pedido es rechazado.
+- **Activarlo:** en Render → *Environment* → `ANTHROPIC_API_KEY` (se crea en https://console.anthropic.com).
+  Se paga por uso en la cuenta de Anthropic; hay un freno de 30 consultas cada 10 minutos por conexión.
+- **Fotos de productos (opcional):** `BRAVE_API_KEY` de https://api-dashboard.search.brave.com (tiene plan gratis).
+  Se usa Brave porque la búsqueda de imágenes de Google (Custom Search) ya no acepta clientes nuevos y se apaga el
+  1/1/2027. Las fotos se guardan en `BELGRANO_DATA_DIR/imagenes` (máximo 5 por pedido, solo imágenes de sitios
+  públicos y hasta 8 MB). La búsqueda no informa licencias: para uso comercial, verificala en la página de origen.
+- Para pedidos grandes (más de 20 ítems) o para borrar, el asistente primero dice qué va a hacer y pide confirmación.
+
 ## Probarlo en una computadora
 
 ```bash
-node belgrano-server/server.js        # muestra la dirección y la clave
+cd belgrano-server && npm ci && cd ..
+node belgrano-server/server.js        # muestra la dirección, la clave y si la IA está activa
 ```
 
 Desde el navegador de la misma computadora funciona con `http://localhost:8080`. El **APK** necesita una

@@ -6,6 +6,8 @@
    - GET  /api/health          → diagnóstico (sin clave)
    - GET  /api/sync?desde=N    → cambios posteriores a N          (requiere clave)
    - POST /api/sync            → { desde, ops:[…] } aplica y devuelve cambios
+   - POST /api/ia              → { mensajes:[…] } asistente Claude (ia.js, requiere clave)
+   - GET  /imagenes/…          → fotos de productos que descargó el asistente
    - El resto: sirve la app web (carpeta ../la-esquina)
 
    Operaciones (ops), en orden:
@@ -16,7 +18,8 @@
 
    Clave: cabecera X-Clave. Se toma de BELGRANO_CLAVE; si no hay, se genera una
    y se guarda en la carpeta de datos (se muestra al iniciar).
-   Sin dependencias externas.
+   Única dependencia: @anthropic-ai/sdk (solo para el asistente; sin ella, la
+   sincronización funciona igual).
    ========================================================================== */
 'use strict';
 
@@ -130,7 +133,7 @@ function cambiosDesde(desde) {
 }
 
 // ---------- HTTP ----------
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.apk': 'application/vnd.android.package-archive', '.md': 'text/plain; charset=utf-8' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.apk': 'application/vnd.android.package-archive', '.md': 'text/plain; charset=utf-8' };
 
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -181,20 +184,56 @@ function servirArchivo(req, res, url) {
   });
 }
 
+// ---------- Asistente de IA (opcional: necesita ANTHROPIC_API_KEY) ----------
+let IA = null;
+try { IA = require('./ia').crearIA({ db: () => db, aplicar, guardar, dataDir: DATA_DIR }); }
+catch (e) { console.warn('  Asistente IA deshabilitado:', e.code === 'MODULE_NOT_FOUND' ? 'falta instalar dependencias (npm install en belgrano-server)' : e.message); }
+const usosIA = new Map(); // freno de gasto: consultas por IP cada 10 minutos
+function cupoIA(ip) {
+  const ahora = Date.now(), u = (usosIA.get(ip) || []).filter(t => ahora - t < 10 * 60 * 1000);
+  if (u.length >= 30) return false;
+  u.push(ahora); usosIA.set(ip, u); return true;
+}
+
+function servirImagen(req, res, url) {
+  const nombre = path.basename(decodeURIComponent(url.pathname));
+  if (!IA || !/^[a-z0-9_]+\.(jpg|png|webp|gif)$/.test(nombre)) { res.writeHead(404); return res.end(); }
+  const archivo = path.join(IA.dirImg, nombre);
+  fs.stat(archivo, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(nombre)] || 'image/' + path.extname(nombre).slice(1), 'Content-Length': st.size, 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*' });
+    fs.createReadStream(archivo).pipe(res);
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (url.pathname.startsWith('/api/')) {
     cors(res);
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(req, res, 200, { ok: true, app: 'belgrano', seq: db.seq, desde: STARTED });
-    if (url.pathname !== '/api/sync') return json(req, res, 404, { error: 'no existe' });
+    if (url.pathname === '/api/health') return json(req, res, 200, { ok: true, app: 'belgrano', seq: db.seq, desde: STARTED, ia: !!(IA && IA.activa()), fotos: !!(IA && IA.fotos()) });
+    if (url.pathname !== '/api/sync' && url.pathname !== '/api/ia') return json(req, res, 404, { error: 'no existe' });
     if (bloqueado(ip)) return json(req, res, 429, { error: 'demasiados intentos, esperá 10 minutos' });
     if (!claveOk(req)) { fallo(ip); return json(req, res, 401, { error: 'clave incorrecta' }); }
     let quien = String(req.headers['x-quien'] || '');
     try { quien = decodeURIComponent(quien); } catch {}
     quien = quien.replace(/[\u0000-\u001f<>]/g, '').slice(0, 30);
     if (url.pathname === '/api/sync' && url.searchParams.has('ping')) return json(req, res, 200, { ok: true, seq: db.seq });
+    if (url.pathname === '/api/ia') {
+      if (req.method !== 'POST') return json(req, res, 405, { error: 'método' });
+      if (!IA || !IA.activa()) return json(req, res, 503, { error: 'La IA no está configurada en el servidor (falta ANTHROPIC_API_KEY).' });
+      if (!cupoIA(ip)) return json(req, res, 429, { error: 'Muchas consultas seguidas: esperá unos minutos.' });
+      try {
+        const body = await leerCuerpo(req);
+        return json(req, res, 200, await IA.consultar(Array.isArray(body.mensajes) ? body.mensajes : [], quien));
+      } catch (e) {
+        console.error('IA:', e.status || '', e.message);
+        const st = e.status === 400 && /falta el mensaje/.test(e.message) ? 400 : e.status === 429 ? 429 : e.status === 503 ? 503 : 502;
+        const msg = st === 429 ? 'La IA está muy ocupada: probá de nuevo en un minuto.' : st === 400 ? e.message : st === 503 ? e.message : 'La IA no respondió. Probá de nuevo en un rato.';
+        return json(req, res, st, { error: msg });
+      }
+    }
     try {
       let desde = Number(url.searchParams.get('desde')) || 0;
       let aplicados = 0;
@@ -211,6 +250,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  if (url.pathname.startsWith('/imagenes/')) return servirImagen(req, res, url);
   servirArchivo(req, res, url);
 });
 
@@ -221,4 +261,5 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`  App web: ${WEB_DIR}`);
   if (ips.length) console.log(`  En la red local: ${ips.map(i => `http://${i}:${PORT}`).join('  ')}`);
   console.log(process.env.BELGRANO_CLAVE ? '  Clave: la de BELGRANO_CLAVE' : `  Clave de la farmacia: ${CLAVE}`);
+  console.log(`  Asistente IA: ${IA && IA.activa() ? 'activo' : 'apagado (falta ANTHROPIC_API_KEY)'} · Fotos: ${IA && IA.fotos() ? 'activas' : 'apagadas (falta BRAVE_API_KEY)'}`);
 });

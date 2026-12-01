@@ -30,10 +30,13 @@
     vencidos: store.get('le_vencidos', []),
     catalogo: store.get('le_catalogo', {}),
     stock: store.get('le_stock', {}),
+    vtos: store.get('le_vtos', {}),   // código → vencimiento del artículo (AAAA-MM-DD)
+    imgs: store.get('le_imgs', {}),   // código → foto del artículo (ruta en el servidor)
     cfg: Object.assign({ sucursal: '', dias: 3, autoCal: true, wa: '', mail: '', clientId: '' }, store.get('le_cfg', {})),
     dest: 'pedidos',
     filtro: { pedidos: '', vencidos: '' }
   };
+  let servidorPropio = false; // la app se abrió desde el servidor de Belgrano
   const guardar = () => {
     store.set('le_pedidos', S.pedidos);
     store.set('le_vencidos', S.vencidos);
@@ -60,8 +63,8 @@
     clearTimeout(catT);
     if (!catSucio) return;
     catSucio = false;
-    try { if (!catIdb) throw 0; await IDB.set('catalogo', S.catalogo); await IDB.set('stock', S.stock); try { localStorage.removeItem('le_catalogo'); localStorage.removeItem('le_stock'); } catch {} }
-    catch { catIdb = false; store.set('le_catalogo', S.catalogo); store.set('le_stock', S.stock); }
+    try { if (!catIdb) throw 0; await IDB.set('catalogo', S.catalogo); await IDB.set('stock', S.stock); await IDB.set('vtos', S.vtos); await IDB.set('imgs', S.imgs); try { ['le_catalogo', 'le_stock', 'le_vtos', 'le_imgs'].forEach(k => localStorage.removeItem(k)); } catch {} }
+    catch { catIdb = false; store.set('le_catalogo', S.catalogo); store.set('le_stock', S.stock); store.set('le_vtos', S.vtos); store.set('le_imgs', S.imgs); }
   }
   function guardarCatalogo() { clearTimeout(catT); catT = setTimeout(guardarCatalogoYa, 400); }
   // Lista para búsquedas (se rearma solo cuando cambia el catálogo)
@@ -1225,7 +1228,9 @@
     }
     const s = String(v).trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-    const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    const mes = s.match(/^(\d{1,2})[\/\-.](\d{4}|\d{2})$/); // 06/2027 o 06/27: vence el último día del mes
+    if (mes && +mes[1] >= 1 && +mes[1] <= 12) { const y = mes[2].length === 2 ? 2000 + +mes[2] : +mes[2]; return toISO(new Date(y, +mes[1], 0)); }
+    const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
     if (m) {
       let [_, d, mo, y] = m;
       if (y.length === 2) y = '20' + y;
@@ -1381,6 +1386,7 @@
   const CLAVES_COD = [['barra', 5], ['ean', 5], ['gtin', 5], ['upc', 4], ['codigo', 2], ['cod', 1], ['troquel', 1]];
   const CLAVES_NOM = [['descripcion', 5], ['nombre', 5], ['producto', 4], ['articulo', 4], ['denominacion', 4], ['detalle', 3], ['desc', 3], ['medicamento', 4]];
   const CLAVES_EXTRA = [['presentacion', 3]];
+  const CLAVES_VENCE = [['vencimiento', 6], ['vence', 5], ['vto', 5], ['venc', 4], ['caducidad', 5], ['expira', 4], ['expiry', 4]];
   const CLAVES_STOCK = [['stock', 5], ['existencia', 5], ['saldo', 3], ['unidades', 3], ['cantidad', 2], ['cant', 1]];
   const puntaje = (txt, claves) => claves.reduce((m, [k, p]) => nrm(txt).includes(k) ? Math.max(m, p) : m, 0);
   const letraCol = i => { let s = ''; i++; while (i) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -1399,7 +1405,7 @@
     });
     const datos = filas.slice(fe + 1);
     const muestra = datos.slice(0, 300);
-    const pc = [], pn = [], px = [], ps = [];
+    const pc = [], pn = [], px = [], ps = [], pv = [];
     for (let i = 0; i < ncol; i++) {
       const vals = muestra.map(f => f[i]).filter(v => v !== '' && v !== null && v !== undefined);
       const n = Math.max(1, vals.length);
@@ -1412,6 +1418,7 @@
       pn.push(puntaje(h, CLAVES_NOM) + (textos.length / n) * 3 + largo / 8 + unicos);
       px.push(puntaje(h, CLAVES_EXTRA));
       ps.push(puntaje(h, CLAVES_STOCK));
+      pv.push(puntaje(h, CLAVES_VENCE));
     }
     const max = arr => arr.reduce((b, v, i) => v > arr[b] ? i : b, 0);
     const colCod = ncol ? max(pc) : 0;
@@ -1420,7 +1427,9 @@
     const colExtra = px.some(v => v > 0) ? max(px) : -1;
     let colStock = ps.some(v => v > 0) ? max(ps) : -1;
     if ([colCod, colNom].includes(colStock)) colStock = -1;
-    return { cab, datos, colCod, colNom, colStock, colExtra: colExtra === colCod || colExtra === colNom ? -1 : colExtra };
+    let colVence = pv.some(v => v > 0) ? max(pv) : -1;
+    if ([colCod, colNom, colStock].includes(colVence)) colVence = -1;
+    return { cab, datos, colCod, colNom, colStock, colVence, colExtra: colExtra === colCod || colExtra === colNom ? -1 : colExtra };
   }
 
   const Imp = { hojas: [], hoja: 0, an: null };
@@ -1436,13 +1445,18 @@
     opciones($('#mapNombre'), a.cab, a.colNom);
     opciones($('#mapExtra'), a.cab, a.colExtra, true);
     opciones($('#mapStock'), a.cab, a.colStock, true);
+    opciones($('#mapVence'), a.cab, a.colVence, true);
+    $('#mapAVencer').checked = a.colVence >= 0;
+    $('#mapAVencerWrap').hidden = a.colVence < 0;
     vistaPrevia();
   }
   function filaArticulo(f, cc, cn, cx) {
     const codigos = codigosDeCelda(f[cc]);
     let nombre = String(f[cn] ?? '').replace(/\s+/g, ' ').trim();
     if (cx >= 0) { const ex = String(f[cx] ?? '').replace(/\s+/g, ' ').trim(); if (ex && !nombre.toLowerCase().includes(ex.toLowerCase())) nombre = `${nombre} ${ex}`.trim(); }
-    return { codigos, nombre, cientifica: limpiarCodigo(f[cc]) === '!' };
+    const cv = +($('#mapVence') ? $('#mapVence').value : -1);
+    const vence = cv >= 0 ? normalizarFecha(f[cv]) : '';
+    return { codigos, nombre, vence, cientifica: limpiarCodigo(f[cc]) === '!' };
   }
   function vistaPrevia() {
     const a = Imp.an, cc = +$('#mapCodigo').value, cn = +$('#mapNombre').value, cx = +$('#mapExtra').value;
@@ -1454,11 +1468,13 @@
     $('#mapImportar').disabled = !ok;
     const ej = [];
     for (const f of a.datos) { const r = filaArticulo(f, cc, cn, cx); if (r.codigos.length && r.nombre) ej.push(r); if (ej.length >= 6) break; }
-    $('#mapPrev').innerHTML = '<thead><tr><th>Código de barras</th><th>Nombre</th></tr></thead><tbody>' +
-      (ej.length ? ej.map(r => `<tr><td class="code">${esc(r.codigos.join(', '))}</td><td>${esc(r.nombre)}</td></tr>`).join('')
-        : '<tr><td colspan="2" class="muted">Con estas columnas no encuentro códigos válidos. Probá elegir otra.</td></tr>') + '</tbody>';
+    const conV = +$('#mapVence').value >= 0;
+    $('#mapPrev').innerHTML = `<thead><tr><th>Código de barras</th><th>Nombre</th>${conV ? '<th>Vence</th>' : ''}</tr></thead><tbody>` +
+      (ej.length ? ej.map(r => `<tr><td class="code">${esc(r.codigos.join(', '))}</td><td>${esc(r.nombre)}</td>${conV ? `<td class="code">${r.vence ? fmt(r.vence) : '—'}</td>` : ''}</tr>`).join('')
+        : '<tr><td colspan="3" class="muted">Con estas columnas no encuentro códigos válidos. Probá elegir otra.</td></tr>') + '</tbody>';
   }
-  ['#mapCodigo', '#mapNombre', '#mapExtra', '#mapStock'].forEach(s => $(s).addEventListener('change', vistaPrevia));
+  $('#mapVence').addEventListener('change', () => { $('#mapAVencerWrap').hidden = +$('#mapVence').value < 0; });
+  ['#mapCodigo', '#mapNombre', '#mapExtra', '#mapStock', '#mapVence'].forEach(s => $(s).addEventListener('change', vistaPrevia));
   $('#mapHoja').addEventListener('change', e => elegirHoja(+e.target.value));
 
   $('#artFile').addEventListener('change', async e => {
@@ -1495,7 +1511,9 @@
     const cs = +$('#mapStock').value;
     const nuevo = reemplazar ? {} : S.catalogo;
     const nuevoStock = reemplazar ? {} : S.stock;
-    let nuevos = 0, actualizados = 0, sinCodigo = 0, cientificos = 0;
+    const nuevoVtos = reemplazar ? {} : S.vtos;
+    const aVencer = +$('#mapVence').value >= 0 && $('#mapAVencer').checked;
+    let nuevos = 0, actualizados = 0, sinCodigo = 0, cientificos = 0, conFecha = 0, filasAV = 0;
     for (const f of a.datos) {
       const r = filaArticulo(f, cc, cn, cx);
       if (!r.codigos.length || !r.nombre) { if (r.cientifica) cientificos++; else if (String(f[cn] ?? '').trim()) sinCodigo++; continue; }
@@ -1503,10 +1521,21 @@
         if (nuevo[c] === undefined) nuevos++; else if (nuevo[c] !== r.nombre) actualizados++;
         nuevo[c] = r.nombre;
         if (cs >= 0) { const u = parseFloat(String(f[cs] ?? '').replace(',', '.')); if (Number.isFinite(u)) { if (Math.round(u)) nuevoStock[c] = Math.round(u); else delete nuevoStock[c]; } }
+        if (r.vence) { nuevoVtos[c] = r.vence; conFecha++; }
+      }
+      if (r.vence && aVencer) {
+        const c = r.codigos[0];
+        const cant = Math.max(1, Number(nuevoStock[c]) || 1);
+        const ya = S.vencidos.find(x => x.codigo === c && x.vence === r.vence);
+        if (ya) ya.cantidad = Math.max(ya.cantidad, cant);
+        else S.vencidos.push({ id: uid(), codigo: c, nombre: r.nombre, cantidad: cant, vence: r.vence, fecha: isoHoy(), cal: false });
+        filasAV++;
       }
     }
     S.catalogo = nuevo;
     S.stock = nuevoStock;
+    S.vtos = nuevoVtos;
+    if (reemplazar) S.imgs = {};
     catCambio();
     // completa nombres pendientes en las planillas
     [...S.pedidos, ...S.vencidos].forEach(x => {
@@ -1519,6 +1548,7 @@
     const st = $('#artStatus');
     st.className = 'status ok';
     st.innerHTML = `✓ Listo: <b>${miles(nuevos)}</b> nuevos y <b>${miles(actualizados)}</b> actualizados. Total en el catálogo: <b>${miles(Object.keys(S.catalogo).length)}</b>.` +
+      (conFecha ? `<br>📅 <b>${miles(conFecha)}</b> con fecha de vencimiento${filasAV ? `; ${miles(filasAV)} pasaron a la planilla A vencer` : ''}.` : '') +
       (sinCodigo ? `<br><span class="muted">${miles(sinCodigo)} filas sin código de barras válido se saltearon.</span>` : '') +
       (cientificos ? `<br><span class="err-txt">${miles(cientificos)} códigos vinieron como “7,79E+12” (Excel los recortó). En Excel, formateá esa columna como Número sin decimales o Texto y volvé a exportar.</span>` : '');
     toast(`${miles(Object.keys(S.catalogo).length)} artículos en el catálogo ✓`);
@@ -1533,13 +1563,33 @@
     const q = nrm($('#artBuscar').value);
     const res = buscarArticulos(q, 60);
     $('#artLista').innerHTML = res.map(([c, n]) => `
-      <li data-cod="${esc(c)}"><div class="f-n"><b>${esc(n)}</b><small>${esc(c)}</small></div>
-      <button class="mini" data-art="menos" aria-label="Restar uno">−</button><span class="stock-n ${(S.stock[c] || 0) < 0 ? 'neg' : !S.stock[c] ? 'cero' : ''}" title="Unidades en stock">${S.stock[c] || 0}</span><button class="mini" data-art="mas" aria-label="Sumar uno">+</button>
-      <button class="mini" data-art="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-art="del" aria-label="Borrar">${ICO.del}</button></li>`).join('');
+      <li data-cod="${esc(c)}">${S.imgs[c] && urlServidor(S.imgs[c]) ? `<img class="art-foto" src="${esc(urlServidor(S.imgs[c]))}" alt="" loading="lazy">` : ''}<div class="f-n"><b>${esc(n)}</b><small>${esc(c)}${S.vtos[c] ? ` · <span class="badge ${estado({ vence: S.vtos[c] }).cls}">vence ${fmt(S.vtos[c])}</span>` : ''}</small></div>
+      <div class="art-ctl"><button class="mini" data-art="menos" aria-label="Restar uno">−</button><span class="stock-n ${(S.stock[c] || 0) < 0 ? 'neg' : !S.stock[c] ? 'cero' : ''}" title="Unidades en stock">${S.stock[c] || 0}</span><button class="mini" data-art="mas" aria-label="Sumar uno">+</button>
+      <button class="mini" data-art="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-art="del" aria-label="Borrar">${ICO.del}</button></div></li>`).join('');
     const hay = q ? contarArticulos(q) : total;
     $('#artMas').hidden = hay <= res.length;
     $('#artMas').textContent = q ? `Mostrando ${res.length} de ${miles(hay)} resultados. Escribí más para afinar.` : `Mostrando ${res.length} de ${miles(total)}. Usá el buscador.`;
     if (total && q && !res.length) $('#artMas').hidden = false, $('#artMas').textContent = 'Sin resultados.';
+    // Cambio de vencimiento en bloque para lo que se está buscando
+    $('#artBulk').hidden = !q || !hay;
+    $('#artBulkTxt').textContent = `Vencimiento para ${hay === 1 ? 'este artículo' : `los ${miles(hay)} resultados`}`;
+  }
+  $('#artBulkAplicar').addEventListener('click', () => {
+    const q = nrm($('#artBuscar').value), f = $('#artBulkFecha').value;
+    if (!q) return;
+    const lista = buscarArticulos(q, 1e9);
+    if (!f && !confirm(`¿Borrar el vencimiento de ${miles(lista.length)} artículos?`)) return;
+    if (f && lista.length > 1 && !confirm(`¿Poner vencimiento ${fmt(f)} a ${miles(lista.length)} artículos?`)) return;
+    const antes = lista.map(([c]) => [c, S.vtos[c]]);
+    for (const [c] of lista) { if (f) S.vtos[c] = f; else delete S.vtos[c]; }
+    catCambio(); guardar(); pintarArticulos();
+    toast(`${miles(lista.length)} artículo${lista.length === 1 ? '' : 's'} actualizado${lista.length === 1 ? '' : 's'} ✓`, { label: 'Deshacer', fn: () => { for (const [c, v] of antes) { if (v) S.vtos[c] = v; else delete S.vtos[c]; } catCambio(); guardar(); pintarArticulos(); } });
+  });
+  // Foto de artículo: la ruta es del servidor compartido
+  function urlServidor(ruta) {
+    if (/^https?:\/\//.test(ruta)) return ruta;
+    const base = S.cfg.servidor ? normUrl(S.cfg.servidor) : (servidorPropio ? location.origin : '');
+    return base ? base + ruta : '';
   }
   $('#artBuscar').addEventListener('input', () => { clearTimeout(artT); artT = setTimeout(pintarArticulos, 150); });
 
@@ -1548,15 +1598,24 @@
     $('#editTitulo').textContent = codigo ? 'Editar artículo' : 'Nuevo artículo';
     $('#eCodigo').value = codigo || '';
     $('#eNombre').value = codigo ? S.catalogo[codigo] : '';
-    $$('.row, #eFecha', dlg).forEach(el => el.closest('.fld, .row').style.display = 'none');
+    $('#eVence').value = (codigo && S.vtos[codigo]) || '';
+    const ocultos = [$('#eCantidad').closest('.fld'), $('#eFecha').closest('.fld')];
+    ocultos.forEach(el => el.style.display = 'none');
+    $('.e-venc', dlg).style.display = '';
     $('#eVence').required = false;
     dlg.onclose = () => {
-      $$('.row, #eFecha', dlg).forEach(el => el.closest('.fld, .row').style.display = '');
+      ocultos.forEach(el => el.style.display = '');
       if (dlg.returnValue !== 'ok') return;
       const c = limpiarCodigo($('#eCodigo').value), n = $('#eNombre').value.trim();
       if (!c || c === '!' || !n) return toast('Código o nombre inválido');
-      if (codigo && codigo !== c) delete S.catalogo[codigo];
-      S.catalogo[c] = n; catCambio(); guardar(); pintarArticulos(); render();
+      if (codigo && codigo !== c) {
+        delete S.catalogo[codigo];
+        for (const m of [S.stock, S.imgs]) if (m[codigo] !== undefined) { m[c] = m[codigo]; delete m[codigo]; }
+        delete S.vtos[codigo];
+      }
+      S.catalogo[c] = n;
+      if ($('#eVence').value) S.vtos[c] = $('#eVence').value; else delete S.vtos[c];
+      catCambio(); guardar(); pintarArticulos(); render();
       toast('Artículo guardado ✓');
     };
     dlg.returnValue = '';
@@ -1584,22 +1643,22 @@
     const total = Object.keys(S.catalogo).length;
     if (!total) return toast('El catálogo ya está vacío');
     if (!confirm(`¿Borrar los ${miles(total)} artículos del catálogo? Las planillas no se tocan.`)) return;
-    const copia = S.catalogo, copiaS = S.stock; S.catalogo = {}; S.stock = {}; catCambio(); guardar(); pintarArticulos(); render();
-    toast('Catálogo borrado', { label: 'Deshacer', fn: () => { S.catalogo = copia; S.stock = copiaS; catCambio(); guardar(); pintarArticulos(); render(); } });
+    const copia = S.catalogo, copiaS = S.stock, copiaV = S.vtos, copiaI = S.imgs; S.catalogo = {}; S.stock = {}; S.vtos = {}; S.imgs = {}; catCambio(); guardar(); pintarArticulos(); render();
+    toast('Catálogo borrado', { label: 'Deshacer', fn: () => { S.catalogo = copia; S.stock = copiaS; S.vtos = copiaV; S.imgs = copiaI; catCambio(); guardar(); pintarArticulos(); render(); } });
   });
   function libroExcel(filas, hoja) {
     const ws = window.XLSX.utils.aoa_to_sheet(filas);
-    ws['!cols'] = [{ wch: 16 }, { wch: 48 }, { wch: 8 }];
+    ws['!cols'] = [{ wch: 16 }, { wch: 48 }, { wch: 8 }, { wch: 12 }];
     const wb = window.XLSX.utils.book_new(); window.XLSX.utils.book_append_sheet(wb, ws, hoja);
     return new Blob([window.XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
   $('#artExportar').addEventListener('click', () => {
-    const filas = [['Codigo de barras', 'Nombre', 'Stock'], ...Object.entries(S.catalogo).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([c, n]) => [c, n, Number(S.stock[c]) || 0])];
+    const filas = [['Codigo de barras', 'Nombre', 'Stock', 'Vencimiento'], ...Object.entries(S.catalogo).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([c, n]) => [c, n, Number(S.stock[c]) || 0, S.vtos[c] ? fmt(S.vtos[c]) : ''])];
     if (filas.length < 2) return toast('El catálogo está vacío');
     descargar(libroExcel(filas, 'Articulos'), `Articulos_Belgrano_${isoHoy()}.xlsx`);
   });
   $('#artPlantilla').addEventListener('click', () => {
-    descargar(libroExcel([['Codigo de barras', 'Descripcion', 'Presentacion', 'Stock'], ['7795306000011', 'Ibuprofeno 400 mg', 'x 10 comp.', 24], ['7790375000020', 'Alcohol en gel', '250 ml', 6]], 'Articulos'), 'plantilla_articulos.xlsx');
+    descargar(libroExcel([['Codigo de barras', 'Descripcion', 'Presentacion', 'Stock', 'Vencimiento'], ['7795306000011', 'Ibuprofeno 400 mg', 'x 10 comp.', 24, '30/06/2027'], ['7790375000020', 'Alcohol en gel', '250 ml', 6, '11/2026']], 'Articulos'), 'plantilla_articulos.xlsx');
   });
   pintarArticulos();
 
@@ -1611,7 +1670,7 @@
   const SIN_SYNC = new Set(['cal', 'mod', 'modPor']); // "cal" es de cada celular (su propio Calendar)
   const Sync = { seq: 0, base: { pedidos: {}, vencidos: {}, catalogo: {} }, cola: [], url: '', clave: '', listo: false, enCurso: false, otraVez: false, estado: 'off', msg: '', t: null };
   const recItem = it => { const r = {}; for (const k in it) if (!SIN_SYNC.has(k) && it[k] !== undefined) r[k] = it[k]; return r; };
-  const recCat = c => ({ nombre: S.catalogo[c] ?? '', stock: Number(S.stock[c]) || 0 });
+  const recCat = c => { const r = { nombre: S.catalogo[c] ?? '', stock: Number(S.stock[c]) || 0 }; if (S.vtos[c]) r.vence = S.vtos[c]; if (S.imgs[c]) r.img = S.imgs[c]; return r; };
   const syncActivo = () => !!(S.cfg.servidor && S.cfg.clave);
   function normUrl(u) {
     u = String(u || '').trim().replace(/\/+$/, '');
@@ -1627,11 +1686,13 @@
   // Escribe un registro (o lo borra con null) en los datos del celular
   function ponerRec(col, key, v) {
     if (col === 'catalogo') {
-      if (!v) { delete S.catalogo[key]; delete S.stock[key]; }
+      if (!v) { delete S.catalogo[key]; delete S.stock[key]; delete S.vtos[key]; delete S.imgs[key]; }
       else {
         if (v.nombre) S.catalogo[key] = String(v.nombre); else delete S.catalogo[key];
         const n = Number(v.stock) || 0;
         if (n) S.stock[key] = n; else delete S.stock[key];
+        if (v.vence) S.vtos[key] = v.vence; else delete S.vtos[key];
+        if (v.img) S.imgs[key] = v.img; else delete S.imgs[key];
       }
       catCambio(true);
       return;
@@ -1688,11 +1749,11 @@
       for (const k of Object.keys(b)) if (!vistos.has(k)) { ops.push({ t: 'del', col, key: k }); delete b[k]; }
     }
     const b = Sync.base.catalogo;
-    const claves = new Set(Object.keys(S.catalogo)); for (const k in S.stock) claves.add(k);
+    const claves = new Set(Object.keys(S.catalogo)); for (const m of [S.stock, S.vtos, S.imgs]) for (const k in m) claves.add(k);
     for (const k of claves) {
       const r = recCat(k), o = b[k];
       if (!o) { ops.push({ t: 'set', col: 'catalogo', key: k, val: r }); b[k] = r; continue; }
-      if (o.nombre === r.nombre && o.stock === r.stock) continue;
+      if (o.nombre === r.nombre && o.stock === r.stock && o.vence === r.vence && o.img === r.img) continue;
       const p = parche(o, r, ['stock']);
       if (p) { ops.push({ t: 'patch', col: 'catalogo', key: k, ...p, base: r }); b[k] = r; }
     }
@@ -1751,7 +1812,7 @@
     }
     return true;
   }
-  const recItemServidor = (col, v) => col === 'catalogo' ? { nombre: v.nombre ?? '', stock: Number(v.stock) || 0 } : recItem(v);
+  const recItemServidor = (col, v) => { if (col !== 'catalogo') return recItem(v); const r = { nombre: v.nombre ?? '', stock: Number(v.stock) || 0 }; if (v.vence) r.vence = v.vence; if (v.img) r.img = v.img; return r; };
 
   async function ciclo() {
     clearTimeout(Sync.t);
@@ -1853,9 +1914,81 @@
     }
   });
 
+  // ======================================================================
+  //  ASISTENTE IA: el chat corre en el servidor compartido (Claude)
+  // ======================================================================
+  const Chat = { msgs: store.get('le_chat', []), enCurso: false };
+  // Texto de la IA → HTML seguro (negritas, listas y saltos de línea)
+  function formatoIA(t) {
+    const lineas = esc(t).split('\n');
+    let html = '', enLista = false;
+    for (const l of lineas) {
+      const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (m) { if (!enLista) { html += '<ul>'; enLista = true; } html += `<li>${m[1]}</li>`; continue; }
+      if (enLista) { html += '</ul>'; enLista = false; }
+      html += l.trim() ? `<p>${l}</p>` : '';
+    }
+    if (enLista) html += '</ul>';
+    return html.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  const ICONO_ACC = { vencimiento: '📅', stock: '📦', pedidos: '🧾', a_vencer: '⏳', imagen: '🖼️', busqueda: '🔎' };
+  function pintarChat() {
+    const log = $('#chatLog');
+    log.innerHTML = Chat.msgs.length ? Chat.msgs.map(m => `
+      <div class="burbuja ${m.role === 'user' ? 'yo' : 'ia'}${m.error ? ' err' : ''}">
+        ${m.role === 'user' ? `<p>${esc(m.content)}</p>` : formatoIA(m.content)}
+        ${m.acciones && m.acciones.length ? `<div class="acciones">${m.acciones.map(a => `<span class="acc">${ICONO_ACC[a.tipo] || '✓'} ${esc(a.detalle)}</span>`).join('')}</div>` : ''}
+      </div>`).join('') + (Chat.enCurso ? '<div class="burbuja ia pensando"><span></span><span></span><span></span></div>' : '')
+      : '<p class="muted small center chat-vacio">Hola 👋 Soy el asistente de Belgrano. Puedo cargar y cambiar vencimientos, ajustar stock, armar las planillas y buscar fotos de productos. Todo lo que cambio se ve en todos los celulares.</p>';
+    $('#chatSug').hidden = Chat.msgs.length > 0;
+    log.scrollTop = log.scrollHeight;
+    $('#chatEnviar').disabled = Chat.enCurso;
+  }
+  function notaChat() {
+    const n = $('#chatNota');
+    if (!syncActivo()) { n.innerHTML = 'Para usar el asistente hay que conectar el <b>servidor compartido</b> en Ajustes.'; return; }
+    n.textContent = Chat.msgs.length ? '' : 'Las respuestas pueden tardar unos segundos. Revisá los cambios importantes.';
+  }
+  async function enviarChat(texto) {
+    texto = texto.trim();
+    if (!texto || Chat.enCurso) return;
+    if (!syncActivo()) { notaChat(); toast('Conectá el servidor en Ajustes para usar el asistente', { label: 'Ajustes', fn: () => $('#btnAjustes').click() }); return; }
+    Chat.msgs.push({ role: 'user', content: texto });
+    Chat.enCurso = true; pintarChat();
+    $('#chatTxt').value = ''; ajustarAltoChat();
+    try {
+      try { await ciclo(); } catch {} // que el servidor tenga lo último de este celular
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 180000);
+      const r = await fetch(normUrl(S.cfg.servidor) + '/api/ia', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', 'X-Clave': S.cfg.clave, 'X-Quien': encodeURIComponent(S.cfg.quien || '') },
+        body: JSON.stringify({ mensajes: Chat.msgs.filter(m => !m.error).map(m => ({ role: m.role, content: m.content })) })
+      }).finally(() => clearTimeout(to));
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || (r.status === 401 ? 'Clave incorrecta' : 'Error ' + r.status));
+      Chat.msgs.push({ role: 'assistant', content: j.texto || 'Listo.', acciones: j.acciones || [] });
+      if (j.cambios) { Sync.otraVez = true; setTimeout(ciclo, 100); }
+    } catch (e) {
+      Chat.msgs.push({ role: 'assistant', content: e.name === 'AbortError' ? 'Tardó demasiado. Probá con un pedido más chico.' : (e.name === 'TypeError' ? 'No se pudo conectar con el servidor. Revisá internet.' : e.message), error: true });
+    } finally {
+      Chat.enCurso = false;
+      Chat.msgs = Chat.msgs.slice(-40);
+      store.set('le_chat', Chat.msgs);
+      pintarChat(); notaChat();
+    }
+  }
+  function ajustarAltoChat() { const t = $('#chatTxt'); t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight) + 'px'; }
+  $('#chatTxt').addEventListener('input', ajustarAltoChat);
+  $('#chatTxt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviarChat($('#chatTxt').value); } });
+  $('#chatForm').addEventListener('submit', e => { e.preventDefault(); enviarChat($('#chatTxt').value); });
+  $('#chatSug').addEventListener('click', e => { const b = e.target.closest('.chip-s'); if (b) { $('#chatTxt').value = b.textContent; ajustarAltoChat(); $('#chatTxt').focus(); } });
+  document.addEventListener('click', e => { if (e.target.closest('[data-go="asistente"]')) { pintarChat(); notaChat(); } });
+  pintarChat();
+
   // Carga el catálogo guardado (y pasa el viejo de localStorage a IndexedDB)
-  let servidorPropio = false;
-  Promise.all([IDB.get('catalogo'), IDB.get('stock')]).then(([c, st]) => {
+  Promise.all([IDB.get('catalogo'), IDB.get('stock'), IDB.get('vtos'), IDB.get('imgs')]).then(([c, st, vt, im]) => {
+    if (vt && typeof vt === 'object') S.vtos = Object.assign(vt, S.vtos);
+    if (im && typeof im === 'object') S.imgs = Object.assign(im, S.imgs);
     if (c && typeof c === 'object') { S.catalogo = Object.assign(c, S.catalogo); }
     if (st && typeof st === 'object') { S.stock = Object.assign(st, S.stock); }
     if ((Object.keys(S.catalogo).length && (!c || localStorage.getItem('le_catalogo'))) || localStorage.getItem('le_stock')) { catCambio(); guardarCatalogoYa(); }

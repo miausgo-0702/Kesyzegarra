@@ -15,6 +15,16 @@ App para el celular (se instala como aplicación, funciona sin internet) que:
 
 El nombre del producto se completa solo si ya se cargó antes o si figura en Open Food Facts; si no, se escribe una vez y la app lo recuerda.
 
+## Vencimientos de artículos y asistente IA
+
+- El Excel de artículos puede traer una columna de **vencimiento** (acepta `30/06/2027`, `06/2027` = último día del
+  mes, `2027-06-30` o fechas de Excel). Al importar se puede pasar todo lo que tiene fecha a la planilla *A vencer*.
+- Cada artículo muestra su vencimiento; se cambia con ✎, o **en bloque**: buscá (ej. "ibuprofeno") y aplicá una fecha
+  a todos los resultados.
+- **Asistente ✨** (necesita el servidor compartido con la IA activada, ver `../belgrano-server/README.md`): pedidos
+  como "poné vencimiento 06/2027 a todos los ibuprofeno 400", "¿qué vence este mes?", "pasá a A vencer lo que vence
+  en diciembre" o "buscá una foto del alcohol en gel 250 ml y guardala en el artículo".
+
 ## Stock compartido entre celulares
 
 Con el servidor de `../belgrano-server` (ver su README), todos los celulares comparten **artículos, stock,
