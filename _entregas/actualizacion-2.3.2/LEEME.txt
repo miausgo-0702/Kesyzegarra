@@ -24,5 +24,8 @@ Como instalarlo (igual que siempre):
  Entra con el usuario maestro > Configuracion > Actualizar VendiX >
  Elegir archivo de actualizacion > VendiX-Actualizacion-2.3.2.vxu
 
-No hace falta un instalador .exe nuevo: el VendiX-Setup.exe que ya tenes sirve para
-instalaciones nuevas, y despues se actualiza con este .vxu.
+Tambien esta VendiX-Setup-2.3.2.exe (instalador completo, no necesita firma):
+ - En una PC que ya tiene VendiX: ejecutalo y se actualiza a 2.3.2. Los datos se conservan
+   (dice "VendiX se actualizo correctamente. Tus datos se conservaron.").
+ - En una PC nueva: instala VendiX desde cero.
+ - Copia el programa sin tocar la carpeta "datos"; solo pone datos de ejemplo si no habia nada.
