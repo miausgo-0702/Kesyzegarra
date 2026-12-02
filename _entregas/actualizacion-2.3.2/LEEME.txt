@@ -1,0 +1,28 @@
+﻿VendiX 2.3.2 - Actualizacion
+=============================
+
+Que trae:
+ - Despues de cobrar, el medio de pago vuelve solo a Efectivo.
+ - Vencimientos: hasta 2 fechas por producto al recibir compras, y pantalla de Vencimientos.
+ - Finanzas: gastos, ganancias y todo el movimiento de dinero, con grafico.
+
+Tus datos NO se tocan:
+ - La actualizacion solo reemplaza archivos del programa. No borra ningun archivo
+   y no puede escribir en la carpeta "datos" (VendiX lo rechaza).
+ - Productos, ventas, clientes, cajas, usuarios: todo queda igual.
+   Lo nuevo (vencimientos y gastos) arranca vacio.
+
+Como generar el .vxu (una sola vez, 1 minuto):
+ 1. Descomprimi esta carpeta dentro de tu carpeta de desarrollo de VendiX
+    (la que tiene la carpeta _build con clave-privada.xml).
+ 2. Doble clic en FIRMAR.bat.
+    Si no encuentra la clave solo, te pide que la elijas (_build\clave-privada.xml).
+ 3. Aparece VendiX-Actualizacion-2.3.2.vxu en esta misma carpeta.
+    El script ya comprobo que tus VendiX lo van a aceptar.
+
+Como instalarlo (igual que siempre):
+ Entra con el usuario maestro > Configuracion > Actualizar VendiX >
+ Elegir archivo de actualizacion > VendiX-Actualizacion-2.3.2.vxu
+
+No hace falta un instalador .exe nuevo: el VendiX-Setup.exe que ya tenes sirve para
+instalaciones nuevas, y despues se actualiza con este .vxu.
