@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura Bar · Vianda Miércoles</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --p0:#2a0560; --p1:#3d0b8c; --p2:#5216b8; --p3:#6a2ad6; --leaf:#6b2ee0;
+  --y:#ffc531; --y2:#ffde6b; --w:#ffffff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#12002b;overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;transform-origin:center center;background:var(--p1)}
+body.render #wrap{place-items:start}
+#cam{position:absolute;inset:0;transform-origin:540px 1000px}
+.abs{position:absolute}
+
+/* ---------- fondo ---------- */
+#bg{inset:0;background:
+  radial-gradient(1200px 900px at 50% 40%, #5a1bc4 0%, #43109c 45%, #2c0668 100%)}
+#glow{width:1500px;height:1500px;left:-210px;top:300px;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(150,90,255,.55), rgba(150,90,255,0) 70%);mix-blend-mode:screen}
+#sweep{inset:-200px;background:linear-gradient(115deg, transparent 40%, rgba(170,120,255,.18) 50%, transparent 60%);mix-blend-mode:screen}
+.half{width:620px;height:620px;border-radius:50%;
+  background-image:radial-gradient(rgba(140,90,255,.35) 2.2px, transparent 2.6px);background-size:14px 14px;
+  -webkit-mask-image:radial-gradient(closest-side, #000, transparent);mask-image:radial-gradient(closest-side, #000, transparent)}
+#h1{left:-230px;top:1150px}
+#h2{right:-260px;top:-180px}
+#h3{right:-180px;top:1580px;opacity:.7}
+.leaf{fill:var(--leaf);opacity:.55}
+#fx{left:0;top:0;width:1080px;height:1920px}
+#vig{inset:0;pointer-events:none;background:radial-gradient(1100px 1500px at 50% 50%, transparent 55%, rgba(10,0,30,.55) 100%)}
+
+/* ---------- logo ---------- */
+#logo{left:0;width:1080px;top:92px;text-align:center;color:#fff;font:800 150px/1 Montserrat,sans-serif;letter-spacing:4px}
+#logo span{display:inline-block;transform-origin:50% 100%}
+#barrow{left:0;width:1080px;top:232px;display:flex;align-items:center;justify-content:center;gap:22px}
+#barrow i{display:block;height:4px;width:190px;background:#fff;border-radius:2px}
+#barrow i:first-child{transform-origin:100% 50%}
+#barrow i:last-child{transform-origin:0 50%}
+#bar{color:#fff;font:800 50px/1 Montserrat,sans-serif;letter-spacing:12px;margin-right:-12px}
+#tag{left:0;width:1080px;top:298px;text-align:center;color:#fff;font:700 21px/1 Montserrat,sans-serif;letter-spacing:.6px}
+
+/* ---------- titulares ---------- */
+.ttl{left:0;width:1080px;text-align:center;font-family:'Barlow Condensed',sans-serif;line-height:1;white-space:nowrap}
+#t1{top:395px;font-weight:800;font-size:128px;color:#fff;letter-spacing:1px;
+  text-shadow:0 6px 0 rgba(30,0,80,.35), 0 18px 40px rgba(20,0,60,.45)}
+#t1 span{display:inline-block}
+#t2{top:530px;font-weight:800;font-size:122px;color:var(--y);
+  text-shadow:0 6px 0 rgba(120,50,0,.25), 0 18px 40px rgba(20,0,60,.5), 0 0 40px rgba(255,197,49,.25)}
+#t2 span{display:inline-block}
+#t3{top:652px;font-style:italic;font-weight:800;font-size:104px;color:#fff;
+  text-shadow:0 5px 0 rgba(30,0,80,.35), 0 16px 34px rgba(20,0,60,.45)}
+#t3 .word{display:inline-block}
+.swirl{top:672px;width:170px;height:60px;overflow:visible}
+.swirl path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round}
+#swL{left:72px}
+#swR{left:838px;transform:scaleX(-1)}
+
+/* ---------- plato ---------- */
+#rays{width:1700px;height:1700px;left:-310px;top:305px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, rgba(255,214,90,.20) 0deg 6deg, rgba(255,214,90,0) 6deg 18deg);
+  -webkit-mask-image:radial-gradient(closest-side, #000 25%, transparent 78%);mask-image:radial-gradient(closest-side, #000 25%, transparent 78%);mix-blend-mode:screen}
+#star{left:105px;top:745px;width:870px;height:870px;overflow:visible}
+#star path{fill:var(--y)}
+#shadow{left:190px;top:1370px;width:700px;height:150px;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(40,0,80,.55), rgba(40,0,80,0));filter:blur(6px)}
+#plateW{left:143px;top:802px;width:794px;height:706px}
+#plate{width:100%;height:100%;display:block;filter:drop-shadow(0 26px 30px rgba(25,0,60,.45))}
+#steam{left:290px;top:600px;width:500px;height:520px;overflow:visible;pointer-events:none}
+#steam path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:26;stroke-linecap:round;filter:url(#blur)}
+
+/* ---------- precio ---------- */
+#price{left:0;width:1080px;top:1555px;text-align:center;font:800 96px/1 'Barlow Condensed',sans-serif;color:#fff;white-space:nowrap;
+  text-shadow:0 6px 0 rgba(30,0,80,.35), 0 16px 34px rgba(20,0,60,.45)}
+#price .w{display:inline-block}
+#amt{display:inline-block;color:var(--y);min-width:205px;text-align:left;transform-origin:30% 60%}
+#ribbon{left:270px;top:1690px;width:540px;height:96px}
+#ribbon svg{position:absolute;inset:0;overflow:visible}
+#ribbon .rt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 82px/1 'Barlow Condensed',sans-serif;color:#3a0a86;letter-spacing:.5px;padding-top:4px}
+#ribbon .rt span{display:inline-block;white-space:pre}
+#cta{left:0;width:1080px;top:1818px;text-align:center;color:#fff;font:600 31px/1 Montserrat,sans-serif}
+
+/* brillo que barre el texto */
+.shine{position:absolute;inset:0;color:transparent!important;text-shadow:none!important;pointer-events:none;
+  background:linear-gradient(105deg, transparent 0%, transparent 42%, rgba(255,255,255,.95) 50%, transparent 58%, transparent 100%);
+  background-size:300% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text}
+
+#flash{inset:0;background:#fff;opacity:0;mix-blend-mode:screen;pointer-events:none}
+#fadein{inset:0;background:#0b0020;pointer-events:none}
+#replay{position:fixed;right:14px;bottom:14px;z-index:9;font:700 14px Montserrat,sans-serif;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(6px)}
+body.render #replay{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="stage">
+ <div id="cam">
+  <div id="bg" class="abs"></div>
+  <div id="glow" class="abs"></div>
+  <div id="sweep" class="abs"></div>
+  <div id="h1" class="abs half"></div><div id="h2" class="abs half"></div><div id="h3" class="abs half"></div>
+
+  <!-- hojas decorativas -->
+  <svg class="abs" width="1080" height="1920" viewBox="0 0 1080 1920" style="left:0;top:0;overflow:visible">
+   <defs>
+    <g id="sprig">
+     <path d="M0 0 C 40 -120, 120 -230, 230 -320" stroke="#6b2ee0" stroke-width="10" fill="none" opacity=".55" stroke-linecap="round"/>
+     <ellipse class="leaf" cx="60" cy="-95" rx="22" ry="62" transform="rotate(-55 60 -95)"/>
+     <ellipse class="leaf" cx="25" cy="-150" rx="22" ry="62" transform="rotate(20 25 -150)"/>
+     <ellipse class="leaf" cx="128" cy="-180" rx="22" ry="62" transform="rotate(-60 128 -180)"/>
+     <ellipse class="leaf" cx="95" cy="-235" rx="22" ry="62" transform="rotate(15 95 -235)"/>
+     <ellipse class="leaf" cx="195" cy="-262" rx="22" ry="62" transform="rotate(-62 195 -262)"/>
+     <ellipse class="leaf" cx="172" cy="-318" rx="22" ry="62" transform="rotate(12 172 -318)"/>
+     <ellipse class="leaf" cx="250" cy="-345" rx="20" ry="56" transform="rotate(40 250 -345)"/>
+    </g>
+    <g id="flower">
+     <ellipse class="leaf" cx="0" cy="-90" rx="48" ry="95"/>
+     <ellipse class="leaf" cx="0" cy="-90" rx="48" ry="95" transform="rotate(72)"/>
+     <ellipse class="leaf" cx="0" cy="-90" rx="48" ry="95" transform="rotate(144)"/>
+     <ellipse class="leaf" cx="0" cy="-90" rx="48" ry="95" transform="rotate(216)"/>
+     <ellipse class="leaf" cx="0" cy="-90" rx="48" ry="95" transform="rotate(288)"/>
+    </g>
+   </defs>
+   <g id="lf1"><use href="#sprig" transform="translate(-20 330) scale(1.15)"/></g>
+   <g id="lf2"><use href="#flower" transform="translate(1000 170) scale(1.05)"/></g>
+   <g id="lf3"><use href="#flower" transform="translate(-10 440) scale(.75)"/></g>
+   <g id="lf4"><use href="#sprig" transform="translate(1160 1920) scale(-1.2 1.2)"/></g>
+   <g id="lf5"><use href="#sprig" transform="translate(30 1960) scale(.95) rotate(12)"/></g>
+   <g id="lf6"><use href="#flower" transform="translate(1060 1720) scale(.85)"/></g>
+  </svg>
+
+  <canvas id="fxBack" class="abs" width="1080" height="1920" style="left:0;top:0"></canvas>
+
+  <!-- logo -->
+  <div id="logo" class="abs"><span>A</span><span>U</span><span>R</span><span>A</span></div>
+  <div id="barrow" class="abs"><i></i><div id="bar">BAR</div><i></i></div>
+  <div id="tag" class="abs">COMIDA, TRAGOS, AMIGOS Y BUENA VIBRA</div>
+
+  <!-- titulares -->
+  <div id="t1" class="abs ttl"><span>VIANDA</span> <span>MIÉRCOLES</span></div>
+  <div id="t2" class="abs ttl"></div>
+  <div id="t3" class="abs ttl"><span class="word">DE ALBÓNDIGAS</span></div>
+  <svg id="swL" class="abs swirl" viewBox="0 0 170 60"><path d="M168 30 C 140 30, 125 16, 100 22 C 78 27, 66 44, 42 42 C 18 40, 10 18, 26 12 C 40 7, 50 22, 38 30"/></svg>
+  <svg id="swR" class="abs swirl" viewBox="0 0 170 60"><path d="M168 30 C 140 30, 125 16, 100 22 C 78 27, 66 44, 42 42 C 18 40, 10 18, 26 12 C 40 7, 50 22, 38 30"/></svg>
+
+  <!-- plato -->
+  <div id="rays" class="abs"></div>
+  <svg id="star" class="abs" viewBox="-450 -450 900 900"><path id="starPath"/></svg>
+  <div id="shadow" class="abs"></div>
+  <div id="plateW" class="abs"><img id="plate" src="plato.png" alt="Puré con albóndigas"></div>
+  <svg id="steam" class="abs" viewBox="0 0 500 520">
+   <defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>
+   <path id="st0" d="M150 470 C 110 400, 190 350, 150 280 C 110 210, 190 160, 150 90"/>
+   <path id="st1" d="M250 480 C 210 410, 290 360, 250 290 C 210 220, 290 170, 250 100"/>
+   <path id="st2" d="M350 470 C 310 400, 390 350, 350 280 C 310 210, 390 160, 350 90"/>
+  </svg>
+
+  <canvas id="fxFront" class="abs" width="1080" height="1920" style="left:0;top:0;pointer-events:none"></canvas>
+
+  <!-- precio -->
+  <div id="price" class="abs"><span class="w">VALOR</span> <span class="w">DE</span> <span class="w">LA</span> <span class="w">VIANDA</span> <span id="amt">$7.000</span></div>
+  <div id="ribbon" class="abs">
+   <svg viewBox="0 0 540 96" preserveAspectRatio="none"><polygon points="0,0 540,0 512,48 540,96 0,96 28,48" fill="#ffc531"/><polygon points="0,90 540,90 537,96 3,96" fill="rgba(160,80,0,.25)"/></svg>
+   <div class="rt"></div>
+  </div>
+  <div id="cta" class="abs">Hacé tu pedido • ¡Pedí la tuya!</div>
+
+  <div id="vig" class="abs"></div>
+ </div>
+ <div id="flash" class="abs"></div>
+ <div id="fadein" class="abs"></div>
+</div>
+</div>
+<button id="replay">↻ Repetir</button>
+
+<script src="gsap.min.js"></script>
+<script>
+const DUR = 12;                       // duración total (s)
+const IMPACTS = [[1.38,14],[1.66,16],[3.32,26],[4.82,12]];  // [tiempo, fuerza] sacudones de cámara
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* --- texto partido en letras --- */
+function split(el, text){ el.innerHTML = [...text].map(c => `<span>${c===' '?'&nbsp;':c}</span>`).join(''); return [...el.children]; }
+const t2L = split($('#t2'), 'PURÉ CON SALSA');
+const rbL = split($('#ribbon .rt'), 'PARA LLEVAR');
+
+/* --- capas de brillo (clon del texto con degradado) --- */
+function addShine(el){ const s=document.createElement('div'); s.className='shine'; s.innerHTML=el.innerHTML; s.style.font='inherit'; s.style.letterSpacing='inherit'; s.style.textAlign='inherit';
+  if(getComputedStyle(el).display.includes('flex')){s.style.display='flex';s.style.alignItems='center';s.style.justifyContent='center';s.style.paddingTop='4px'}
+  s.querySelectorAll('*').forEach(n=>{n.removeAttribute('id');n.style.color='transparent';}); el.appendChild(s); return s; }
+
+/* --- estrella amarilla (8 puntas redondeadas) --- */
+(function(){ let d=''; for(let i=0;i<=720;i++){ const a=i/720*Math.PI*2 - Math.PI/2; const k=Math.pow((1+Math.cos(8*(a+Math.PI/2)))/2,1.4);
+  const r=318+132*k; d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1); } $('#starPath').setAttribute('d',d+'Z'); })();
+
+/* --- generador pseudoaleatorio determinista --- */
+function rng(seed){ return ()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }; }
+const R = rng(7);
+const BOKEH = Array.from({length:26},()=>({x:R()*1080,y:R()*1920,r:10+R()*46,sp:12+R()*30,ph:R()*6.28,a:.05+R()*.12}));
+const SPARK = Array.from({length:70},()=>({x:120+R()*840,y:R()*1920,s:2+R()*4.5,sp:40+R()*90,ph:R()*6.28,tw:2+R()*4,gold:R()>.35}));
+const BURST = Array.from({length:60},()=>({a:R()*Math.PI*2,v:380+R()*900,s:3+R()*7,gold:R()>.3,life:.7+R()*.7}));
+const BURST2 = Array.from({length:34},()=>({a:R()*Math.PI*2,v:260+R()*520,s:2+R()*5,life:.5+R()*.5}));
+
+/* ================= TIMELINE PRINCIPAL ================= */
+const tl = gsap.timeline({paused:true});
+tl.set('#fadein',{opacity:1}).to('#fadein',{opacity:0,duration:.7,ease:'power2.out'},0)
+  .fromTo('#cam',{scale:1.12},{scale:1,duration:1.6,ease:'expo.out'},0)
+  .fromTo('#glow',{opacity:0,scale:.6},{opacity:1,scale:1,duration:2,ease:'power2.out'},0)
+  .fromTo('.half',{opacity:0},{opacity:1,duration:1.5,stagger:.2},.1)
+  .fromTo(['#lf1','#lf2','#lf3','#lf4','#lf5','#lf6'],{opacity:0,scale:.4,transformOrigin:'50% 50%'},{opacity:1,scale:1,duration:1.2,stagger:.08,ease:'back.out(1.6)'},.15);
+
+/* logo */
+tl.fromTo('#logo span',{y:-140,opacity:0,filter:'blur(18px)',scaleY:1.6},{y:0,opacity:1,filter:'blur(0px)',scaleY:1,duration:.7,stagger:.07,ease:'back.out(2.4)'},.3)
+  .fromTo('#barrow i',{scaleX:0},{scaleX:1,duration:.6,ease:'expo.out'},.78)
+  .fromTo('#bar',{letterSpacing:'46px',opacity:0},{letterSpacing:'12px',opacity:1,duration:.7,ease:'expo.out'},.74)
+  .fromTo('#tag',{clipPath:'inset(0 50% 0 50%)',opacity:0},{clipPath:'inset(0 0% 0 0%)',opacity:1,duration:.7,ease:'power3.out'},.95);
+
+/* titulares */
+const [w1,w2] = $$('#t1 span');
+tl.fromTo(w1,{scale:2.6,opacity:0,filter:'blur(16px)'},{scale:1,opacity:1,filter:'blur(0px)',duration:.28,ease:'power4.in'},1.1)
+  .fromTo(w2,{scale:2.6,opacity:0,filter:'blur(16px)'},{scale:1,opacity:1,filter:'blur(0px)',duration:.28,ease:'power4.in'},1.38)
+  .fromTo(t2L,{y:110,scale:.2,opacity:0,rotation:()=>gsap.utils.random(-30,30)},{y:0,scale:1,opacity:1,rotation:0,duration:.75,stagger:.035,ease:'elastic.out(1,.55)'},1.8)
+  .fromTo('#t3 .word',{x:-120,skewX:-25,opacity:0,filter:'blur(10px)'},{x:0,skewX:0,opacity:1,filter:'blur(0px)',duration:.6,ease:'expo.out'},2.3)
+  .fromTo('.swirl path',{strokeDasharray:330,strokeDashoffset:330},{strokeDashoffset:0,duration:.8,ease:'power2.inOut'},2.42)
+  .fromTo('.swirl',{opacity:0},{opacity:1,duration:.2},2.42);
+
+/* plato */
+tl.fromTo('#rays',{opacity:0,scale:.5},{opacity:1,scale:1,duration:1.2,ease:'expo.out'},2.55)
+  .fromTo('#star',{scale:0,rotation:-200,transformOrigin:'50% 50%'},{scale:1,rotation:0,duration:1.05,ease:'back.out(1.6)'},2.6)
+  .set('#plateW',{autoAlpha:0},0).set('#plateW',{autoAlpha:1},2.77)
+  .fromTo('#plateW',{y:-1700,rotation:-38,scale:1.35,transformOrigin:'50% 50%'},{y:0,rotation:0,scale:1,duration:.55,ease:'power3.in'},2.77)
+  .to('#plateW',{scaleX:1.07,scaleY:.9,duration:.08,ease:'power1.out'},3.32)
+  .to('#plateW',{scaleX:1,scaleY:1,duration:.7,ease:'elastic.out(1.1,.35)'},3.40)
+  .fromTo('#shadow',{opacity:0,scale:.3},{opacity:1,scale:1,duration:.55,ease:'power3.in'},2.77)
+  .fromTo('#flash',{opacity:.55},{opacity:0,duration:.5,ease:'power2.out',immediateRender:false},3.32)
+  .fromTo('#steam',{opacity:0},{opacity:1,duration:1.2},3.6);
+
+/* precio */
+tl.fromTo('#price .w',{y:90,opacity:0},{y:0,opacity:1,duration:.55,stagger:.07,ease:'back.out(2)'},3.7)
+  .fromTo('#amt',{scale:0,opacity:0,rotation:-14},{scale:1,opacity:1,rotation:0,duration:.45,ease:'back.out(3)'},4.05);
+const cnt={v:0};
+tl.fromTo(cnt,{v:0},{v:7000,duration:.75,ease:'power2.out',onUpdate:()=>{ $('#amt').firstChild.nodeValue='$'+String(Math.round(cnt.v/50)*50).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }},4.05)
+  .to('#amt',{scale:1.32,duration:.1,ease:'power2.out'},4.8)
+  .to('#amt',{scale:1,duration:.6,ease:'elastic.out(1.2,.4)'},4.9)
+  .fromTo('#ribbon',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.5,ease:'expo.inOut'},4.95)
+  .fromTo(rbL,{y:60,opacity:0},{y:0,opacity:1,duration:.5,stagger:.03,ease:'back.out(3)'},5.2)
+  .fromTo('#cta',{y:30,opacity:0,letterSpacing:'8px'},{y:0,opacity:1,letterSpacing:'0px',duration:.8,ease:'expo.out'},5.5);
+
+/* latidos del sello */
+[7.3,9.9].forEach(t=>tl.to('#ribbon',{scale:1.1,duration:.12,ease:'power2.out'},t).to('#ribbon',{scale:1,duration:.6,ease:'elastic.out(1.2,.35)'},t+.12));
+/* pulso del precio */
+[8.6,11.0].forEach(t=>tl.to('#amt',{scale:1.18,duration:.12},t).to('#amt',{scale:1,duration:.55,ease:'elastic.out(1.2,.4)'},t+.12));
+
+/* brillos */
+const shines = [['#t1',6.0],['#t2',6.25],['#t3',6.5],['#logo',7.8],['#price',8.4],['#t1',10.0],['#t2',10.25],['#ribbon',9.4]];
+const shineEls = {};
+shines.forEach(([sel,t])=>{ const s = shineEls[sel] || (shineEls[sel]=addShine($(sel==='#ribbon'?'#ribbon .rt':sel)));
+  tl.fromTo(s,{backgroundPosition:'120% 0'},{backgroundPosition:'-20% 0',duration:.9,ease:'power2.inOut',immediateRender:false},t); });
+tl.set({}, {}, DUR);
+
+/* ================= EFECTOS CONTINUOS (función del tiempo) ================= */
+const bctx=$('#fxBack').getContext('2d'), fctx=$('#fxFront').getContext('2d');
+const lfs=['#lf1','#lf2','#lf3','#lf4','#lf5','#lf6'].map(s=>$(s));
+const steam=[0,1,2].map(i=>$('#st'+i));
+const PLATE_T=3.32;
+function envelope(t,a,b){ return Math.max(0,Math.min(1,(t-a)/b)); }
+
+function ambient(t){
+  // sacudón de cámara
+  let sx=0, sy=0, sr=0;
+  IMPACTS.forEach(([ti,f])=>{ const d=t-ti; if(d>=0&&d<.6){ const e=Math.exp(-d*9)*f; sx+=Math.sin(d*90)*e; sy+=Math.cos(d*73)*e*.8; sr+=Math.sin(d*60)*e*.025; } });
+  const c=$('#cam'); c.style.translate=`${sx}px ${sy}px`; c.style.rotate=`${sr}deg`;
+
+  // fondo vivo
+  $('#glow').style.translate=`${Math.sin(t*.5)*90}px ${Math.cos(t*.37)*70}px`;
+  $('#sweep').style.translate=`${((t*180)%2400)-1200}px 0`;
+  lfs.forEach((l,i)=>{ l.style.rotate=`${Math.sin(t*.9+i*1.7)*3.2}deg`; l.style.translate=`${Math.sin(t*.6+i)*8}px ${Math.cos(t*.7+i*2)*10}px`; l.style.transformBox='fill-box'; });
+
+  // estrella y rayos giran; plato flota
+  const after=envelope(t,3.9,1);
+  $('#star').style.rotate = `${(t>3.65? (t-3.65)*7 : 0)}deg`;
+  $('#rays').style.rotate = `${t*10}deg`;
+  const fl = Math.sin((t-3.9)*2.2)*9*after;
+  $('#plateW').style.translate = `0 ${fl}px`;
+  $('#plateW').style.rotate = `${Math.sin((t-3.9)*1.4)*1.1*after}deg`;
+  $('#shadow').style.scale = `${1 - fl/240}`;
+
+  // vapor
+  steam.forEach((p,i)=>{ const ph=((t*.42+i*.33)%1); p.style.opacity=(Math.sin(ph*Math.PI)*.55).toFixed(3);
+    p.style.translate=`${Math.sin(t*1.3+i*2)*14}px ${-ph*170}px`; p.style.scale=`${.8+ph*.4} ${.7+ph*.5}`; });
+
+  // partículas de fondo (bokeh)
+  bctx.clearRect(0,0,1080,1920);
+  const vis=envelope(t,.2,1.5);
+  BOKEH.forEach(b=>{ const y=((b.y - t*b.sp)%1920+1920)%1920, x=b.x+Math.sin(t*.6+b.ph)*30;
+    const g=bctx.createRadialGradient(x,y,0,x,y,b.r); g.addColorStop(0,`rgba(190,150,255,${b.a*vis})`); g.addColorStop(1,'rgba(190,150,255,0)');
+    bctx.fillStyle=g; bctx.beginPath(); bctx.arc(x,y,b.r,0,7); bctx.fill(); });
+
+  // chispas doradas + explosión al caer el plato
+  fctx.clearRect(0,0,1080,1920);
+  fctx.globalCompositeOperation='lighter';
+  const sv=envelope(t,3.3,1.2);
+  SPARK.forEach(s=>{ const y=((s.y - t*s.sp)%1920+1920)%1920, x=s.x+Math.sin(t*1.1+s.ph)*24;
+    const tw=(.5+.5*Math.sin(t*s.tw+s.ph)); const a=tw*sv*.85; if(a<.02) return;
+    star4(fctx,x,y,s.s*(.6+tw*.8),s.gold?`rgba(255,214,90,${a})`:`rgba(255,255,255,${a})`); });
+  burst(BURST,PLATE_T,540,1160,true);
+  burst(BURST2,4.82,800,1605,false);
+  // anillo de choque
+  const d=t-PLATE_T; if(d>0&&d<.7){ const r=300+d*900, a=(1-d/.7)*.6; fctx.strokeStyle=`rgba(255,220,120,${a})`; fctx.lineWidth=18*(1-d/.7)+2;
+    fctx.beginPath(); fctx.ellipse(540,1180,r,r*.75,0,0,7); fctx.stroke(); }
+  fctx.globalCompositeOperation='source-over';
+}
+function burst(arr,t0,cx,cy,big){ const t=cur-t0; arr.forEach(p=>{ if(t<0||t>p.life) return; const k=t/p.life, dist=p.v*(1-Math.pow(1-k,3))*.55;
+  const x=cx+Math.cos(p.a)*dist*(big?1.15:1), y=cy+Math.sin(p.a)*dist*(big?.85:.6)+k*k*120; const a=(1-k);
+  star4(fctx,x,y,p.s*(1.4-k),p.gold===false?`rgba(255,255,255,${a})`:`rgba(255,210,80,${a})`); }); }
+function star4(ctx,x,y,s,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x,y-s*3); ctx.quadraticCurveTo(x,y,x+s*3,y); ctx.quadraticCurveTo(x,y,x,y+s*3);
+  ctx.quadraticCurveTo(x,y,x-s*3,y); ctx.quadraticCurveTo(x,y,x,y-s*3); ctx.fill(); ctx.beginPath(); ctx.arc(x,y,s*.9,0,7); ctx.fill(); }
+
+let cur=0;
+function seek(t){ cur=t; tl.seek(t,false); ambient(t); }
+window.seek=seek; window.DUR=DUR;
+
+/* ================= reproducción en vivo / modo render ================= */
+const RENDER = new URLSearchParams(location.search).has('render');
+function fit(){ if(RENDER) return; const s=Math.min(innerWidth/1080, innerHeight/1920); $('#stage').style.transform=`scale(${s})`; }
+addEventListener('resize',fit); fit();
+if(RENDER){ document.body.classList.add('render'); }
+document.fonts.ready.then(()=>{
+  window.READY=true;
+  if(RENDER){ seek(0); return; }
+  let t0=performance.now();
+  $('#replay').onclick=()=>{t0=performance.now()};
+  (function loop(now){ const t=((now-t0)/1000)%DUR; seek(t); requestAnimationFrame(loop); })(performance.now());
+});
+</script>
+</body>
+</html>
