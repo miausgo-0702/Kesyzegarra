@@ -13,8 +13,11 @@ las cargas por día y la planilla A vencer. Los cambios llegan a los demás en u
    (plan *Starter*, unos US$ 7/mes: siempre encendido y con disco para no perder datos).
 2. Cuando termine, copiá la **dirección** (por ejemplo `https://belgrano-stock.onrender.com`) y la **clave**:
    *Environment → BELGRANO_CLAVE*.
-3. En cada celular: **Ajustes → Stock compartido entre celulares** → pegar servidor y clave, poner el nombre
-   de la persona → *Probar conexión* → *Guardar*.
+3. En **el primer celular**: **Ajustes → Stock compartido entre celulares** → pegar servidor y clave, poner el
+   nombre de la persona → *Probar conexión* → *Guardar*.
+4. **Los demás celulares se suman con un QR**: en el primero, *Ajustes → Mostrar QR para sumar otro teléfono*;
+   en el nuevo, *Ajustes → Conectarme escaneando un QR* y apuntar al código (o escanearlo con la cámara común del
+   teléfono: abre la versión web ya conectada). Después solo se escribe el nombre y se toca *Guardar*.
 
 La clave es la llave de los datos de la farmacia: compartila solo con el personal. Para cambiarla,
 editá `BELGRANO_CLAVE` en Render y cargá la nueva en cada celular.

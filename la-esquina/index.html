@@ -428,6 +428,10 @@
         <label class="fld"><span>Clave de la farmacia</span><input id="aClave" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="La clave que te dio el encargado"></label>
         <label class="fld"><span>Tu nombre <em>(para saber quién cargó cada cosa)</em></span><input id="aQuien" placeholder="Ej: Caro"></label>
         <div class="share-actions"><button class="btn ghost" type="button" id="aProbar">Probar conexión</button></div>
+        <div class="qr-acc">
+          <button class="btn primary" type="button" id="aQR"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 20h4v-3"/></svg> Mostrar QR para sumar otro teléfono</button>
+          <button class="btn ghost" type="button" id="aUnirQR"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 12h8"/></svg> Conectarme escaneando un QR</button>
+        </div>
         <p class="status" id="aSyncEst"></p>
       </fieldset>
       <label class="fld"><span>Sucursal / Local (sale en el PDF)</span><input id="aSucursal" placeholder="Ej: Belgrano · Sucursal Centro"></label>
@@ -447,12 +451,24 @@
     </form>
   </dialog>
 
+  <dialog id="dlgQR" class="sheet-dlg qr-dlg">
+    <form method="dialog">
+      <h3>Sumar otro teléfono</h3>
+      <p class="muted small">En el otro teléfono: abrí Belgrano → Ajustes → <b>Conectarme escaneando un QR</b> y apuntá a este código. También sirve la cámara común del teléfono: abre la versión web ya conectada.</p>
+      <div class="qr-box" id="qrBox"></div>
+      <p class="qr-srv" id="qrSrv"></p>
+      <p class="qr-aviso">🔒 El QR lleva la clave de la farmacia: mostralo solo al personal.</p>
+      <div class="dlg-actions"><button class="btn primary" value="ok">Listo</button></div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="vendor/zxing.min.js"></script>
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="vendor/jspdf.autotable.min.js"></script>
   <script src="vendor/JsBarcode.all.min.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
   <script src="vendor/xlsx.full.min.js"></script>
   <script src="app.js"></script>
 </body>

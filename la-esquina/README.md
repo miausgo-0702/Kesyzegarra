@@ -45,6 +45,10 @@ cargas por día y A vencer** en vivo. Se configura en *Ajustes → Stock compart
 nombre de la persona). Arriba se ve el estado: *Compartido*, *Sincronizando…* o *Sin conexión* (los cambios se
 guardan y se mandan al volver internet). En las planillas figura quién cargó cada cosa.
 
+**Sumar teléfonos con un QR:** en un teléfono ya conectado, *Ajustes → Mostrar QR para sumar otro teléfono*. En el
+nuevo, *Ajustes → Conectarme escaneando un QR* (o la cámara común del teléfono, que abre la versión web conectada).
+El QR lleva la clave de la farmacia: mostralo solo al personal.
+
 **Stock:** al escanear, el destino *Stock* suma unidades al artículo (en *Ráfaga*, cada lectura suma 1).
 En *Artículos* cada uno muestra sus unidades con botones − / +. El Excel de artículos puede traer una columna
 de stock, y *Exportar a Excel* la incluye.

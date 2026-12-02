@@ -125,7 +125,7 @@
     $$('.tab').forEach(t => t.classList.toggle('active', t === tab));
     moverBurbuja(tab);
     if (vista === 'escanear') { $('#fFecha').value = dia || isoHoy(); textoGuardar(); }
-    if (vista !== 'escanear') pararVivo();
+    if (vista !== 'escanear') { pararVivo(); Cam.unir = false; }
     else setTimeout(iniciarCamara, 50);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try { history.replaceState(null, '', '#' + vista); } catch {}
@@ -503,6 +503,9 @@
   function detectado(code) {
     code = String(code).trim();
     if (!code || !Cam.activa || Cam.pausada) return;
+    const union = leerLinkUnir(code);
+    if (union) { Cam.unir = false; bip(); pausar('✓ QR de conexión leído'); unirCon(union); return; }
+    if (Cam.unir) { pill('Ese no es el QR de conexión: apuntá al QR de Ajustes del otro teléfono', 'err'); return; }
     const ahora = Date.now();
     const visto = Cam.ultimo[code] || 0;
     Cam.ultimo[code] = ahora;
@@ -1317,6 +1320,7 @@
     $('#aClave').value = S.cfg.clave || '';
     $('#aQuien').value = S.cfg.quien || '';
     $('#aSyncEst').textContent = syncActivo() ? ($('#syncTxt').textContent) : '';
+    $('#aQR').hidden = !syncActivo();
     $('#aSyncEst').className = 'status';
     const d = $('#dlgAjustes');
     d.returnValue = '';
@@ -2129,6 +2133,80 @@
   $('#chatSug').addEventListener('click', e => { const b = e.target.closest('.chip-s'); if (b) { $('#chatTxt').value = b.textContent; ajustarAltoChat(); $('#chatTxt').focus(); } });
   document.addEventListener('click', e => { if (e.target.closest('[data-go="asistente"]')) { pintarChat(); notaChat(); } });
   pintarChat();
+
+
+  // ======================================================================
+  //  CONECTAR OTROS TELÉFONOS CON UN QR
+  //  El QR es una dirección: https://<servidor>/#unir?c=<clave>
+  //  · con la app: Ajustes → "Conectarme escaneando un QR"
+  //  · con la cámara común: abre la versión web y se conecta sola
+  //  (la clave va después de "#", así que no viaja al servidor al abrir el link)
+  // ======================================================================
+  function linkUnir() {
+    if (!S.cfg.servidor || !S.cfg.clave) return '';
+    return `${normUrl(S.cfg.servidor)}/#unir?c=${encodeURIComponent(S.cfg.clave)}`;
+  }
+  function leerLinkUnir(texto) {
+    try {
+      const u = new URL(String(texto).trim());
+      if (!/^https?:$/.test(u.protocol) || !u.hash.startsWith('#unir?')) return null;
+      const clave = new URLSearchParams(u.hash.slice(6)).get('c');
+      if (!clave) return null;
+      const servidor = normUrl(u.origin + u.pathname.replace(/\/+$/, ''));
+      return { servidor, clave };
+    } catch { return null; }
+  }
+  function mostrarQR() {
+    const link = linkUnir();
+    if (!link) return toast('Primero conectá este teléfono al servidor (servidor y clave)');
+    const qr = qrcode(0, 'M');
+    qr.addData(link); qr.make();
+    $('#qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true });
+    $('#qrBox').dataset.link = link;
+    $('#qrSrv').textContent = normUrl(S.cfg.servidor).replace(/^https?:\/\//, '');
+    $('#dlgQR').showModal();
+  }
+  // Conecta este teléfono con lo leído del QR (y pide el nombre de la persona)
+  function unirCon(datos) {
+    const mismo = normUrl(S.cfg.servidor) === datos.servidor && S.cfg.clave === datos.clave;
+    if (mismo) { toast('Este teléfono ya está conectado a ese servidor ✓'); return true; }
+    if (syncActivo() && !confirm(`Este teléfono ya está conectado a otro servidor. ¿Cambiarlo por ${datos.servidor.replace(/^https?:\/\//, '')}?`)) return false;
+    S.cfg = Object.assign({}, S.cfg, { servidor: datos.servidor, clave: datos.clave });
+    store.set('le_cfg', S.cfg);
+    Sync.listo = false;
+    conectarSync();
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    toast('Conectando al stock compartido…');
+    // pedir el nombre para saber quién carga cada cosa
+    setTimeout(() => {
+      $('#btnAjustes').click();
+      const q = $('#aQuien');
+      if (!q.value) { q.focus(); $('#aSyncEst').className = 'status ok'; $('#aSyncEst').textContent = '✓ Conectado con QR. Escribí tu nombre y tocá Guardar.'; }
+    }, 600);
+    return true;
+  }
+  $('#aQR').addEventListener('click', () => {
+    // si recién escribió servidor/clave sin guardar, se usan esos
+    const srv = normUrl($('#aServidor').value), cl = $('#aClave').value.trim();
+    if (srv && cl && (srv !== normUrl(S.cfg.servidor) || cl !== S.cfg.clave)) return toast('Tocá Guardar primero, después mostrá el QR');
+    mostrarQR();
+  });
+  $('#aUnirQR').addEventListener('click', () => {
+    $('#dlgAjustes').close();
+    Cam.unir = true;
+    setDest(S.dest);
+    ir('escanear');
+    setTimeout(() => { pill('Apuntá al QR del otro teléfono', 'ok'); $('#scanStatus').className = 'status'; $('#scanStatus').textContent = 'Modo conectar: apuntá la cámara al QR que muestra el otro teléfono en Ajustes.'; }, 400);
+  });
+  // Abrir el link del QR con la cámara común (versión web)
+  (() => {
+    const datos = leerLinkUnir(location.href);
+    if (!datos) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    setTimeout(() => {
+      if (confirm(`¿Conectar este teléfono al stock compartido de la farmacia (${datos.servidor.replace(/^https?:\/\//, '')})?`)) unirCon(datos);
+    }, 900);
+  })();
 
   // Carga el catálogo guardado (y pasa el viejo de localStorage a IndexedDB)
   Promise.all([IDB.get('catalogo'), IDB.get('stock'), IDB.get('vtos'), IDB.get('imgs')]).then(([c, st, vt, im]) => {
