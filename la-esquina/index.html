@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Belgrano · Planillas</title>
   <meta name="theme-color" content="#98B828">
-  <meta name="description" content="Escaneo de códigos de barra, planillas de pedidos y vencidos, recordatorios y PDF para compartir.">
+  <meta name="description" content="Escaneo de códigos de barra, cargas por día, productos a vencer, stock compartido y PDF para compartir.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icono.png">
   <link rel="apple-touch-icon" href="img/icon-192.png">
@@ -21,7 +21,7 @@
     <div class="sp-center">
       <div class="sp-icon"><img src="img/icono.png" alt=""></div>
       <div class="sp-logo"><img src="img/logo-blanco.png" alt="Belgrano"></div>
-      <p class="sp-app">Planillas · Pedidos y A vencer</p>
+      <p class="sp-app">Cargas por día · A vencer · Stock</p>
     </div>
     <div class="sp-bottom">
       <div class="sp-bar"><span></span></div>
@@ -58,10 +58,10 @@
       </div>
       <button class="cta" data-go="escanear">
         <span class="cta-ico"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span>
-        <span><b>Escanear en vivo</b><small>Apuntá y se lee solo · Pedidos o a vencer</small></span>
+        <span><b>Escanear en vivo</b><small>Apuntá y se lee solo · va a la carga de hoy</small></span>
       </button>
       <div class="stats">
-        <button class="stat" data-go="pedidos"><span class="stat-n" id="stPedidos">0</span><span class="stat-l">Pedidos</span></button>
+        <button class="stat" data-go="pedidos" data-hoy="1"><span class="stat-n" id="stPedidos">0</span><span class="stat-l">En la carga de hoy</span></button>
         <button class="stat" data-go="vencidos"><span class="stat-n" id="stVencidos">0</span><span class="stat-l">A vencer</span></button>
         <button class="stat warn" data-go="vencidos"><span class="stat-n" id="stSemana">0</span><span class="stat-l">Vencen en 7 días</span></button>
         <button class="stat bad" data-go="vencidos"><span class="stat-n" id="stYa">0</span><span class="stat-l">Ya vencidos</span></button>
@@ -153,6 +153,7 @@
           <button class="chip-s" type="button">¿Qué vence en los próximos 30 días?</button>
           <button class="chip-s" type="button">Poné vencimiento 06/2027 a todos los ibuprofeno 400</button>
           <button class="chip-s" type="button">¿Qué artículos no tienen fecha de vencimiento?</button>
+          <button class="chip-s" type="button">¿Qué se cargó hoy y quién lo cargó?</button>
           <button class="chip-s" type="button">Pasá a A vencer lo que vence este mes</button>
           <button class="chip-s" type="button">Buscá una foto para el alcohol en gel 250 ml</button>
         </div>
@@ -173,7 +174,7 @@
       </div>
 
       <div class="dest-toggle" role="tablist" aria-label="Planilla destino">
-        <button class="seg on" data-dest="pedidos" role="tab">Pedidos</button>
+        <button class="seg on" data-dest="pedidos" role="tab">Carga del día</button>
         <button class="seg" data-dest="vencidos" role="tab">A vencer</button>
         <button class="seg" data-dest="stock" role="tab">Stock</button>
         <span class="seg-bg"></span>
@@ -243,37 +244,70 @@
             <input id="fVence" type="date">
           </label>
         </div>
-        <label class="fld only-pedidos"><span>Cantidad a pedir <em>(opcional)</em></span>
-          <input id="fCantPedido" type="number" min="1" step="1" inputmode="numeric" placeholder="—">
+        <label class="fld only-pedidos"><span>Cantidad</span>
+          <input id="fCantPedido" type="number" min="1" step="1" value="1" inputmode="numeric">
         </label>
         <label class="fld only-stock"><span>Unidades a sumar al stock <em>(negativo para descontar)</em></span>
           <input id="fStock" type="number" step="1" value="1" inputmode="numeric">
         </label>
         <p class="muted small only-stock" id="stockActual"></p>
-        <label class="fld not-stock"><span>Fecha del producto <em>(opcional, por defecto hoy)</em></span>
+        <label class="fld not-stock"><span id="fFechaLbl">Fecha del producto <em>(opcional, por defecto hoy)</em></span>
           <input id="fFecha" type="date">
         </label>
         <button class="btn primary big" type="submit" id="btnGuardar">Guardar en Pedidos</button>
       </form>
     </section>
 
-    <!-- PEDIDOS -->
-    <section class="view" id="view-pedidos" data-title="Pedidos">
+    <!-- CARGAS POR DÍA (internamente: "pedidos", cada ítem tiene la fecha del día de la carga) -->
+    <section class="view" id="view-pedidos" data-title="Cargas">
       <div class="hero">
-        <p class="eyebrow"><span class="dot"></span><span id="cntPedidos">0 productos</span></p>
-        <h1>Pedidos</h1>
-        <p class="sub">Código de barras y nombre del producto.</p>
+        <p class="eyebrow"><span class="dot"></span><span id="cntPedidos">0 cargas</span></p>
+        <h1>Cargas</h1>
+        <p class="sub">Todo lo que se escanea queda en la carga de su día. Cada día tiene su propio PDF.</p>
       </div>
-      <div class="toolbar">
-        <input class="search" placeholder="Buscar…" data-search="pedidos">
-        <button class="btn ghost sm" data-pdf="pedidos">PDF</button>
+
+      <div id="cargasLista">
+        <div class="toolbar">
+          <input class="search" type="date" id="cargaIr" aria-label="Ir a un día">
+          <button class="btn ghost sm" id="cargaIrBtn" type="button">Ver día</button>
+          <button class="btn primary sm" id="cargaHoyBtn" type="button">Hoy</button>
+        </div>
+        <ul class="dias" id="diasLista"></ul>
+        <p class="empty card" id="emptyPedidos">Todavía no hay cargas. Escaneá un producto y se arma la carga de hoy.</p>
       </div>
-      <div class="sheet card">
-        <table class="tbl">
-          <thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th>Fecha</th><th></th></tr></thead>
-          <tbody id="tbPedidos"></tbody>
-        </table>
-        <p class="empty" id="emptyPedidos">La planilla de pedidos está vacía.</p>
+
+      <div id="cargaDia" hidden>
+        <button class="link volver" id="cargaVolver" type="button">← Todas las cargas</button>
+        <div class="card dia-head">
+          <div>
+            <p class="dia-rel" id="diaRel">Hoy</p>
+            <h2 id="diaTitulo">Carga</h2>
+            <p class="muted small" id="diaResumen"></p>
+          </div>
+          <div class="dia-nav">
+            <button class="mini" id="diaAnt" type="button" aria-label="Día anterior">‹</button>
+            <button class="mini" id="diaSig" type="button" aria-label="Día siguiente">›</button>
+          </div>
+        </div>
+        <div class="share-actions dia-acc">
+          <button class="btn primary" id="diaCompartir" type="button">Compartir PDF</button>
+          <button class="btn ghost" id="diaPdf" type="button">PDF</button>
+          <button class="btn ghost" id="diaExcel" type="button">Excel</button>
+          <button class="btn ghost" id="diaEscanear" type="button">+ Escanear</button>
+        </div>
+        <div class="toolbar">
+          <input class="search" placeholder="Buscar en esta carga…" data-search="pedidos">
+        </div>
+        <div class="sheet card">
+          <table class="tbl">
+            <thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th>Hora</th><th></th></tr></thead>
+            <tbody id="tbPedidos"></tbody>
+          </table>
+          <p class="empty" id="emptyDia">Esta carga está vacía.</p>
+        </div>
+        <div class="share-actions">
+          <button class="btn ghost" id="diaBorrar" type="button">Borrar esta carga</button>
+        </div>
       </div>
     </section>
 
@@ -308,11 +342,13 @@
       <div class="share-grid">
         <div class="card share-card">
           <div class="share-ico pedidos"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></div>
-          <h3>Planilla de Pedidos</h3>
-          <p class="muted" id="shPedidos">0 productos</p>
+          <h3>Cargas por día</h3>
+          <p class="muted small">Elegí los días: se arma <b>un PDF por cada día</b>.</p>
+          <ul class="dias-sel" id="shDias"></ul>
+          <p class="muted" id="shPedidos">0 días elegidos</p>
           <div class="share-actions">
-            <button class="btn primary" data-share="pedidos">Compartir PDF</button>
-            <button class="btn ghost" data-pdf="pedidos">Descargar</button>
+            <button class="btn primary" id="shDiasCompartir" type="button">Compartir PDFs</button>
+            <button class="btn ghost" id="shDiasDescargar" type="button">Descargar</button>
           </div>
         </div>
         <div class="card share-card">
@@ -327,7 +363,7 @@
       </div>
       <div class="card">
         <div class="card-h"><h3>Enviar directo</h3></div>
-        <p class="muted small">En el celular, “Compartir PDF” abre el menú del teléfono con WhatsApp y Gmail y adjunta el archivo. Si tu navegador no lo permite, el PDF se descarga y se abre la app para que lo adjuntes.</p>
+        <p class="muted small">Manda los PDF de los días elegidos arriba, uno por día. En el celular abre el menú del teléfono con WhatsApp y Gmail y adjunta los archivos. Si tu navegador no lo permite, el PDF se descarga y se abre la app para que lo adjuntes.</p>
         <div class="share-actions">
           <button class="btn wa" data-direct="whatsapp">WhatsApp</button>
           <button class="btn gm" data-direct="gmail">Gmail</button>
@@ -336,7 +372,7 @@
       <div class="card">
         <div class="card-h"><h3>Importar a las planillas (Excel / CSV)</h3></div>
         <p class="muted small">¿Querés cargar <b>todos los artículos de la farmacia</b>? Usá <button class="link inline" data-go="articulos" type="button">Artículos</button>: no llena las planillas.</p>
-        <p class="muted small">Cargá un archivo con columnas <b>Codigo</b> y <b>Nombre</b> (y opcionalmente <b>Cantidad</b>, <b>Fecha</b>, <b>Vencimiento</b>). Se suman al catálogo y, si tienen vencimiento, a la planilla A vencer.</p>
+        <p class="muted small">Cargá un archivo con columnas <b>Codigo</b> y <b>Nombre</b> (y opcionalmente <b>Cantidad</b>, <b>Fecha</b>, <b>Vencimiento</b>). Las filas con vencimiento van a A vencer; las demás, a la carga del día de su <b>Fecha</b> (o de hoy).</p>
         <div class="share-actions">
           <label class="btn primary">Elegir archivo<input type="file" id="importFile" accept=".csv,.xlsx,.xls,.txt" hidden></label>
           <button class="btn ghost" id="btnPlantilla" type="button">Descargar plantilla CSV</button>
@@ -346,7 +382,6 @@
       <div class="card danger-zone">
         <div class="card-h"><h3>Después de enviar</h3></div>
         <div class="share-actions">
-          <button class="btn ghost" data-clear="pedidos">Vaciar Pedidos</button>
           <button class="btn ghost" data-clear="vencidos">Vaciar A vencer</button>
         </div>
       </div>
@@ -358,7 +393,7 @@
     <div class="dock-goo" aria-hidden="true"><span class="dock-bar"></span><span class="bead" id="bead"></span></div>
     <div class="dock-items">
       <button class="tab active" data-go="inicio" data-color="#98B828"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2v-8Z"/></svg><span>Inicio</span></button>
-      <button class="tab" data-go="pedidos" data-color="#B3BB06"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>Pedidos</span></button>
+      <button class="tab" data-go="pedidos" data-color="#B3BB06"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>Cargas</span></button>
       <button class="tab" data-go="escanear" data-color="#7FA019"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Escanear</span></button>
       <button class="tab" data-go="vencidos" data-color="#E0B81A"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v3"/></svg><span>A vencer</span></button>
       <button class="tab" data-go="compartir" data-color="#5E7A12"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Compartir</span></button>
@@ -388,7 +423,7 @@
       <h3>Ajustes</h3>
       <fieldset class="sync-box">
         <legend>Stock compartido entre celulares</legend>
-        <p class="muted small">Con el mismo servidor y la misma clave, todos ven los mismos artículos, stock, pedidos y productos a vencer, en vivo.</p>
+        <p class="muted small">Con el mismo servidor y la misma clave, todos ven los mismos artículos, stock, cargas y productos a vencer, en vivo.</p>
         <label class="fld"><span>Servidor</span><input id="aServidor" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://belgrano-stock.onrender.com"></label>
         <label class="fld"><span>Clave de la farmacia</span><input id="aClave" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="La clave que te dio el encargado"></label>
         <label class="fld"><span>Tu nombre <em>(para saber quién cargó cada cosa)</em></span><input id="aQuien" placeholder="Ej: Caro"></label>

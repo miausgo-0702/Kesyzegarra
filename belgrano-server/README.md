@@ -1,7 +1,7 @@
 # Belgrano · Servidor de stock compartido
 
 Hace que **todos los celulares compartan lo mismo**: artículos (con unidades en stock),
-la planilla de Pedidos y la planilla A vencer. Los cambios llegan a los demás en unos segundos.
+las cargas por día y la planilla A vencer. Los cambios llegan a los demás en unos segundos.
 
 - Node 18 o superior. Única dependencia: `@anthropic-ai/sdk`, para el asistente (`npm ci` en esta carpeta).
 - También sirve la app web (`../la-esquina`), así se puede usar desde el navegador en la misma dirección.
@@ -23,7 +23,7 @@ editá `BELGRANO_CLAVE` en Render y cargá la nueva en cada celular.
 
 La app tiene un asistente (botón ✨ arriba) que entiende pedidos en lenguaje natural y trabaja directo sobre los
 datos compartidos: cargar o cambiar vencimientos (de a uno o en bloque), consultar qué vence, ajustar stock,
-agregar/editar/borrar ítems de Pedidos y A vencer, y buscar y guardar fotos de productos. Lo que cambia queda
+agregar/editar/borrar productos de las cargas por día y de A vencer, consultar qué se cargó cada día, y buscar y guardar fotos de productos. Lo que cambia queda
 registrado como "nombre (IA)" y llega a todos los celulares.
 
 - Corre en este servidor (`ia.js`): la clave de Anthropic nunca llega a los celulares.

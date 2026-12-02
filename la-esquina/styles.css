@@ -382,3 +382,36 @@ body.splash-on{overflow:hidden}
 .art-list li .f-n{flex:1 1 0;min-width:0}
 .art-ctl{flex:1 1 100%;display:flex;align-items:center;gap:6px}
 .art-ctl .mini{margin:0}
+
+/* ---------- Cargas por día ---------- */
+.dias{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dia{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;cursor:pointer;transition:transform .15s}
+.dia:active{transform:scale(.99)}
+.dia.hoy{border:1.5px solid rgba(152,184,40,.7);box-shadow:0 0 0 3px rgba(152,184,40,.15),var(--shadow)}
+.dia-cal{width:52px;height:56px;border-radius:14px;background:#F2F7DF;color:var(--verde-osc);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.dia.hoy .dia-cal{background:var(--verde);color:#fff}
+.dia-cal b{font-size:22px;font-weight:900}
+.dia-cal small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.dia-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dia-info b{font-size:15px}
+.dia-info small{color:var(--muted);font-weight:700;font-size:12.5px}
+.mini.txt{width:auto;padding:0 10px;font-weight:900;font-size:12px}
+.volver{margin:0 0 10px;padding:0;font-size:15px}
+.dia-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dia-rel{margin:0;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--verde-osc)}
+.dia-head h2{margin:2px 0 4px;font-size:20px;line-height:1.2;color:var(--verde-tinta)}
+.dia-head p{margin:0}
+.dia-nav{display:flex;gap:6px;flex:none}
+.dia-nav .mini{width:40px;height:40px;font-size:22px;font-weight:900;margin:0}
+.dia-nav .mini:disabled{opacity:.35}
+.dia-acc{margin:0 0 14px}
+.dia-acc .btn{flex:1 1 40%}
+.tbl td.hora{font-variant-numeric:tabular-nums;font-weight:800;color:var(--verde-osc)}
+@media (max-width:560px){ .tbl td.hora::before{content:"Hora "} }
+.dias-sel{list-style:none;margin:8px 0;padding:0;max-height:260px;overflow-y:auto;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.dias-sel li{padding:2px 12px;border-top:1px solid var(--line)}
+.dias-sel li:first-child{border-top:0}
+.dias-sel .chk{margin:8px 0;align-items:flex-start}
+.dias-sel .chk span{display:flex;flex-direction:column;font-weight:700}
+.dias-sel .chk small{color:var(--muted);font-size:12px}
+#cargasLista[hidden],#cargaDia[hidden]{display:none}

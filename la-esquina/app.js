@@ -18,6 +18,9 @@
   const fmt = iso => iso ? iso.split('-').reverse().join('/') : '—';
   const diasHasta = iso => Math.round((parseISO(iso) - parseISO(isoHoy())) / 86400000);
   const compact = iso => iso.replace(/-/g, '');
+  const horaAhora = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const fechaLarga = iso => { const t = parseISO(iso).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const relDia = iso => { const d = diasHasta(iso); return d === 0 ? 'Hoy' : d === -1 ? 'Ayer' : d === 1 ? 'Mañana' : parseISO(iso).toLocaleDateString('es-AR', { weekday: 'long' }).replace(/^./, c => c.toUpperCase()); };
 
   const store = {
     get(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } },
@@ -34,6 +37,7 @@
     imgs: store.get('le_imgs', {}),   // código → foto del artículo (ruta en el servidor)
     cfg: Object.assign({ sucursal: '', dias: 3, autoCal: true, wa: '', mail: '', clientId: '' }, store.get('le_cfg', {})),
     dest: 'pedidos',
+    diaSel: null, // carga que se está viendo (AAAA-MM-DD)
     filtro: { pedidos: '', vencidos: '' }
   };
   let servidorPropio = false; // la app se abrió desde el servidor de Belgrano
@@ -114,11 +118,13 @@
   }
 
   // ---------- Navegación + burbuja ----------
-  function ir(vista) {
+  function ir(vista, dia) {
+    if (vista === 'pedidos') { S.diaSel = dia || null; S.filtro.pedidos = ''; const b = $('[data-search="pedidos"]'); if (b) b.value = ''; render(); }
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + vista));
     const tab = $(`.tab[data-go="${vista}"]`) || $('.tab[data-go="inicio"]'); // Artículos se abre desde Inicio
     $$('.tab').forEach(t => t.classList.toggle('active', t === tab));
     moverBurbuja(tab);
+    if (vista === 'escanear') { $('#fFecha').value = dia || isoHoy(); textoGuardar(); }
     if (vista !== 'escanear') pararVivo();
     else setTimeout(iniciarCamara, 50);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -137,7 +143,7 @@
   }
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-go]');
-    if (g) ir(g.dataset.go);
+    if (g) ir(g.dataset.go, g.dataset.hoy ? isoHoy() : undefined);
   });
   window.addEventListener('resize', () => moverBurbuja($('.tab.active')));
 
@@ -152,10 +158,16 @@
     f.classList.toggle('vencidos', d === 'vencidos');
     f.classList.toggle('stock', d === 'stock');
     $('#fVence').required = d === 'vencidos';
-    $('#btnGuardar').textContent = d === 'pedidos' ? 'Guardar en Pedidos' : d === 'vencidos' ? 'Guardar en A vencer' : 'Sumar al stock';
+    textoGuardar();
+    $('#fFechaLbl').innerHTML = d === 'pedidos' ? 'Día de la carga <em>(por defecto hoy)</em>' : 'Fecha del producto <em>(opcional, por defecto hoy)</em>';
     mostrarStockActual();
   }
   $$('.seg').forEach(s => s.addEventListener('click', () => setDest(s.dataset.dest)));
+  function textoGuardar() {
+    const f = $('#fFecha').value || isoHoy();
+    $('#btnGuardar').textContent = S.dest === 'pedidos' ? (f === isoHoy() ? 'Guardar en la carga de hoy' : `Guardar en la carga del ${fmt(f)}`) : S.dest === 'vencidos' ? 'Guardar en A vencer' : 'Sumar al stock';
+  }
+  $('#fFecha').addEventListener('change', textoGuardar);
   function mostrarStockActual() {
     const el = $('#stockActual'); if (!el) return;
     const c = $('#fCodigo').value.trim();
@@ -553,9 +565,10 @@
       if (item) item.cantidad += 1;
       else { item = { id: uid(), codigo: code, nombre: cat(code) || 'Buscando nombre…', cantidad: 1, vence, fecha: isoHoy(), cal: false }; S.vencidos.push(item); }
     } else {
-      item = S.pedidos.find(x => x.codigo === code);
-      if (item) item.cantidad = (item.cantidad || 0) + 1;
-      else { item = { id: uid(), codigo: code, nombre: cat(code) || 'Buscando nombre…', cantidad: 1, fecha: isoHoy() }; S.pedidos.unshift(item); }
+      const hoy = isoHoy();
+      item = S.pedidos.find(x => x.codigo === code && x.fecha === hoy);
+      if (item) { item.cantidad = (item.cantidad || 0) + 1; item.hora = horaAhora(); }
+      else { item = { id: uid(), codigo: code, nombre: cat(code) || 'Buscando nombre…', cantidad: 1, fecha: hoy, hora: horaAhora() }; S.pedidos.unshift(item); }
     }
     bip();
     guardar(); render();
@@ -604,7 +617,7 @@
     $('#rafagaPanel').hidden = m !== 'rafaga';
     $('#itemForm').hidden = m === 'rafaga';
     $('#rafagaPanel').classList.toggle('v', S.dest === 'vencidos');
-    $('#rafagaDest').textContent = S.dest === 'pedidos' ? 'Pedidos' : 'A vencer';
+    $('#rafagaDest').textContent = S.dest === 'pedidos' ? 'Carga de hoy' : S.dest === 'vencidos' ? 'A vencer' : 'Stock';
     if (Cam.activa && Cam.pausada) reanudar();
     else if (Cam.activa) pill(m === 'rafaga' ? 'Ráfaga: pasá los productos' : 'Apuntá al código de barras');
   }
@@ -669,7 +682,8 @@
     }
     hint.textContent = '· buscando…';
     const n = await consultarNombre(code);
-    if (id !== busqueda) return;
+    // si mientras tanto se guardó o se cambió el código, esta respuesta ya no sirve
+    if (id !== busqueda || $('#fCodigo').value.trim() !== code) { if (hint.textContent === '· buscando…') hint.textContent = ''; return; }
     if (n) {
       if (!nombre.value.trim()) nombre.value = n;
       hint.textContent = '· sugerido, revisalo';
@@ -724,16 +738,17 @@
       catCambio(); guardar();
       toast(`Stock de ${nombre}: ${S.stock[codigo] || 0} u. ✓`, { label: 'Ver artículos', fn: () => ir('articulos') });
     } else if (S.dest === 'pedidos') {
-      const cant = parseInt($('#fCantPedido').value, 10) || null;
-      const ya = S.pedidos.find(p => p.codigo === codigo);
+      const cant = Math.max(1, parseInt($('#fCantPedido').value, 10) || 1);
+      const ya = S.pedidos.find(p => p.codigo === codigo && p.fecha === fechaProd);
+      const dia = fechaProd === isoHoy() ? 'de hoy' : `del ${fmt(fechaProd)}`;
       if (ya) {
         ya.nombre = nombre;
-        if (cant) ya.cantidad = (ya.cantidad || 0) + cant;
-        ya.fecha = fechaProd;
-        toast('Ya estaba en Pedidos: se actualizó');
+        ya.cantidad = (ya.cantidad || 0) + cant;
+        ya.hora = horaAhora();
+        toast(`Ya estaba en la carga ${dia}: ahora ${ya.cantidad} u.`, { label: 'Ver carga', fn: () => ir('pedidos', fechaProd) });
       } else {
-        S.pedidos.unshift({ id: uid(), codigo, nombre, cantidad: cant, fecha: fechaProd });
-        toast('Guardado en Pedidos ✓', { label: 'Ver planilla', fn: () => ir('pedidos') });
+        S.pedidos.unshift({ id: uid(), codigo, nombre, cantidad: cant, fecha: fechaProd, hora: horaAhora() });
+        toast(`Guardado en la carga ${dia} ✓`, { label: 'Ver carga', fn: () => ir('pedidos', fechaProd) });
       }
       guardar();
     } else {
@@ -755,15 +770,21 @@
     if (Cam.activa) reanudar(); else if ($('#view-escanear').classList.contains('active')) iniciarCamara();
   });
 
+  // Si escribís a mano con la cámara prendida, se pausa para que una lectura no te pise el formulario
+  $('#itemForm').addEventListener('focusin', e => {
+    if (e.target.matches('input') && Cam.activa && !Cam.pausada) { pausar('En pausa mientras escribís · tocá para seguir'); }
+  });
+
   function limpiarForm() {
     $('#fCodigo').value = '';
     $('#fNombre').value = '';
     $('#fCantidad').value = 1;
-    $('#fCantPedido').value = '';
+    $('#fCantPedido').value = 1;
     $('#fStock').value = 1;
     mostrarStockActual();
     $('#fVence').value = '';
-    $('#fFecha').value = isoHoy();
+    // la fecha queda: si estás cargando otro día, el próximo producto va al mismo día
+    textoGuardar();
     $('#nombreHint').textContent = '';
     $('#scanStatus').textContent = 'Guardado ✓ Apuntá al próximo código.';
     $('#scanStatus').className = 'status ok';
@@ -810,17 +831,73 @@
   };
   const coincide = (it, q) => !q || (it.nombre + ' ' + it.codigo).toLowerCase().includes(q.toLowerCase());
 
-  function render() {
-    const ped = S.pedidos.filter(p => coincide(p, S.filtro.pedidos));
-    $('#tbPedidos').innerHTML = ped.map(p => `
+  // ---------- Cargas por día ----------
+  const diaDe = p => p.fecha || isoHoy();
+  const sinIA = q => String(q || '').replace(/ \(IA\)$/, '');
+  function diasDeCarga() {
+    const m = new Map();
+    for (const p of S.pedidos) { const f = diaDe(p); if (!m.has(f)) m.set(f, []); m.get(f).push(p); }
+    return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([dia, items]) => ({
+      dia, items,
+      unidades: items.reduce((a, x) => a + (Number(x.cantidad) || 1), 0),
+      personas: [...new Set(items.map(x => sinIA(x.modPor)).filter(Boolean))]
+    }));
+  }
+  const itemsDelDia = dia => S.pedidos.filter(p => diaDe(p) === dia).sort((a, b) => (b.hora || '').localeCompare(a.hora || ''));
+  const resumenDia = d => `${d.items.length} producto${d.items.length === 1 ? '' : 's'} · ${d.unidades} unidad${d.unidades === 1 ? '' : 'es'}${d.personas.length ? ' · ' + d.personas.join(', ') : ''}`;
+  const diasElegidos = new Set();
+  let diasElegidosIni = false;
+
+  function pintarCargas() {
+    const dias = diasDeCarga();
+    const np = S.pedidos.length;
+    $('#cntPedidos').textContent = `${dias.length} carga${dias.length === 1 ? '' : 's'} · ${np} producto${np === 1 ? '' : 's'}`;
+    const enDia = !!S.diaSel;
+    $('#cargasLista').hidden = enDia;
+    $('#cargaDia').hidden = !enDia;
+    $('#diasLista').innerHTML = dias.map(d => {
+      const f = parseISO(d.dia);
+      return `<li class="card dia${d.dia === isoHoy() ? ' hoy' : ''}" data-dia="${d.dia}">
+        <div class="dia-cal"><b>${f.getDate()}</b><small>${f.toLocaleDateString('es-AR', { month: 'short' }).replace('.', '')}</small></div>
+        <div class="dia-info"><b>${relDia(d.dia)} · ${fmt(d.dia)}</b><small>${esc(resumenDia(d))}</small></div>
+        <button class="mini txt" data-dia-pdf="${d.dia}" aria-label="PDF de este día">PDF</button>
+        <button class="mini" data-dia-share="${d.dia}" aria-label="Compartir este día"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      </li>`;
+    }).join('');
+    $('#emptyPedidos').hidden = dias.length > 0;
+
+    if (enDia) {
+      const d = dias.find(x => x.dia === S.diaSel) || { dia: S.diaSel, items: [], unidades: 0, personas: [] };
+      const vis = itemsDelDia(S.diaSel).filter(p => coincide(p, S.filtro.pedidos));
+      $('#diaRel').textContent = relDia(S.diaSel);
+      $('#diaTitulo').textContent = fechaLarga(S.diaSel);
+      $('#diaResumen').textContent = d.items.length ? resumenDia(d) : 'Sin productos todavía';
+      const i = dias.findIndex(x => x.dia === S.diaSel);
+      const ant = dias.filter(x => x.dia < S.diaSel)[0], sig = dias.filter(x => x.dia > S.diaSel).slice(-1)[0];
+      $('#diaAnt').disabled = !ant; $('#diaSig').disabled = !sig;
+      $('#diaAnt').dataset.ir = ant ? ant.dia : ''; $('#diaSig').dataset.ir = sig ? sig.dia : '';
+      $('#tbPedidos').innerHTML = vis.map(p => `
       <tr data-id="${p.id}" data-k="pedidos">
         <td class="code">${barraSVG(p.codigo)}${esc(p.codigo)}</td>
         <td class="name">${esc(p.nombre)}${p.modPor ? `<div class="por">por ${esc(p.modPor)}</div>` : ''}</td>
-        <td class="num" data-l="Cant.">${p.cantidad || '—'}</td>
-        <td class="fecha">${fmt(p.fecha)}</td>
+        <td class="num" data-l="Cant.">${p.cantidad || 1}</td>
+        <td class="fecha hora">${p.hora || '—'}</td>
         <td class="acts"><button class="mini" data-act="edit" aria-label="Editar">${ICO.edit}</button><button class="mini del" data-act="del" aria-label="Borrar">${ICO.del}</button></td>
       </tr>`).join('');
-    $('#emptyPedidos').hidden = ped.length > 0;
+      $('#emptyDia').hidden = vis.length > 0;
+      $('#emptyDia').textContent = d.items.length ? 'Sin resultados.' : 'Esta carga está vacía. Tocá “+ Escanear” para sumar productos a este día.';
+    }
+
+    // Selector de días en Compartir (uno o varios: un PDF por día)
+    if (!diasElegidosIni && dias.length) { diasElegidos.add(dias[0].dia); diasElegidosIni = true; }
+    for (const x of [...diasElegidos]) if (!dias.some(d => d.dia === x)) diasElegidos.delete(x);
+    $('#shDias').innerHTML = dias.slice(0, 31).map(d => `<li><label class="chk"><input type="checkbox" value="${d.dia}" ${diasElegidos.has(d.dia) ? 'checked' : ''}> <span><b>${relDia(d.dia)} · ${fmt(d.dia)}</b><small>${esc(resumenDia(d))}</small></span></label></li>`).join('') || '<li class="muted small">Todavía no hay cargas.</li>';
+    const n = diasElegidos.size;
+    $('#shPedidos').textContent = n ? `${n} día${n === 1 ? '' : 's'} elegido${n === 1 ? '' : 's'} → ${n} PDF` : 'Elegí al menos un día';
+  }
+
+  function render() {
+    pintarCargas();
 
     const ven = [...S.vencidos].sort((a, b) => a.vence.localeCompare(b.vence)).filter(v => coincide(v, S.filtro.vencidos));
     $('#tbVencidos').innerHTML = ven.map(v => {
@@ -837,13 +914,12 @@
     $('#emptyVencidos').hidden = ven.length > 0;
 
     // Contadores
-    const np = S.pedidos.length, nv = S.vencidos.length;
+    const nv = S.vencidos.length;
     const plural = n => `${n} producto${n === 1 ? '' : 's'}`;
-    $('#stPedidos').textContent = np;
+    $('#stPedidos').textContent = S.pedidos.filter(p => p.fecha === isoHoy()).length;
     $('#stVencidos').textContent = nv;
     $('#stSemana').textContent = S.vencidos.filter(v => { const d = diasHasta(v.vence); return d >= 0 && d <= 7; }).length;
     $('#stYa').textContent = S.vencidos.filter(v => diasHasta(v.vence) < 0).length;
-    $('#cntPedidos').textContent = $('#shPedidos').textContent = plural(np);
     $('#cntVencidos').textContent = $('#shVencidos').textContent = plural(nv);
 
     const prox = [...S.vencidos].sort((a, b) => a.vence.localeCompare(b.vence)).slice(0, 5);
@@ -874,7 +950,8 @@
 
   function editar(k, item) {
     const dlg = $('#dlgEditar');
-    $('#editTitulo').textContent = k === 'pedidos' ? 'Editar pedido' : 'Editar vencido';
+    $('#editTitulo').textContent = k === 'pedidos' ? 'Editar producto de la carga' : 'Editar vencido';
+    $('#eFecha').closest('.fld').querySelector('span').textContent = k === 'pedidos' ? 'Día de la carga' : 'Fecha del producto';
     $('#eCodigo').value = item.codigo;
     $('#eNombre').value = item.nombre;
     $('#eCantidad').value = item.cantidad || '';
@@ -887,7 +964,7 @@
       item.codigo = $('#eCodigo').value.trim();
       item.nombre = $('#eNombre').value.trim();
       const c = parseInt($('#eCantidad').value, 10);
-      if (k === 'pedidos') item.cantidad = c || null;
+      if (k === 'pedidos') item.cantidad = Math.max(1, c || 1);
       else {
         item.cantidad = Math.max(1, c || 1);
         if ($('#eVence').value !== item.vence) { item.vence = $('#eVence').value; item.cal = false; }
@@ -1013,14 +1090,14 @@
     return logoCache;
   }
 
-  async function armarPDF(tipo) {
+  async function armarPDF(tipo, dia) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = doc.internal.pageSize.getWidth();
     const verde = [152, 184, 40], tinta = [37, 48, 10];
     const logo = await logoData();
-    const titulo = tipo === 'pedidos' ? 'Planilla de Pedidos' : 'Planilla A vencer';
-    const hoy = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const titulo = tipo === 'pedidos' ? `Carga del ${fmt(dia)}` : 'Planilla A vencer';
+    const hoy = tipo === 'pedidos' ? fechaLarga(dia) : fechaLarga(isoHoy());
 
     const encabezado = () => {
       doc.setFillColor(...verde); doc.rect(0, 0, W, 30, 'F');
@@ -1034,13 +1111,13 @@
     };
 
     let filas, columnas, estilosCol;
-    const items = tipo === 'pedidos' ? S.pedidos : [...S.vencidos].sort((a, b) => a.vence.localeCompare(b.vence));
+    const items = tipo === 'pedidos' ? itemsDelDia(dia).reverse() : [...S.vencidos].sort((a, b) => a.vence.localeCompare(b.vence));
+    const conPor = tipo === 'pedidos' && items.some(p => p.modPor);
     const barras = items.map(it => barraPNG(it.codigo));
     if (tipo === 'pedidos') {
-      const conCant = items.some(p => p.cantidad);
-      columnas = ['#', 'Código de barras', 'Producto', ...(conCant ? ['Cant.'] : []), 'Fecha'];
-      filas = items.map((p, i) => [i + 1, '', p.nombre, ...(conCant ? [p.cantidad || ''] : []), fmt(p.fecha)]);
-      estilosCol = { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 52 }, 3: { cellWidth: 18, halign: 'center' }, 4: { cellWidth: 22, halign: 'center' } };
+      columnas = ['#', 'Código de barras', 'Producto', 'Cant.', 'Hora', ...(conPor ? ['Cargó'] : [])];
+      filas = items.map((p, i) => [i + 1, '', p.nombre, p.cantidad || 1, p.hora || '', ...(conPor ? [sinIA(p.modPor)] : [])]);
+      estilosCol = { 0: { cellWidth: 10, halign: 'center' }, 1: { cellWidth: 48 }, 3: { cellWidth: 14, halign: 'center' }, 4: { cellWidth: 15, halign: 'center' }, 5: { cellWidth: 26 } };
     } else {
       columnas = ['#', 'Código de barras', 'Producto', 'Cant.', 'Vencimiento', 'Fecha', 'Estado'];
       filas = items.map((v, i) => [i + 1, '', v.nombre, v.cantidad, fmt(v.vence), fmt(v.fecha), estado(v).pdf]);
@@ -1074,7 +1151,11 @@
     let y = doc.lastAutoTable.finalY + 8;
     doc.setFontSize(10); doc.setTextColor(...tinta); doc.setFont('helvetica', 'bold');
     if (y > doc.internal.pageSize.getHeight() - 24) { doc.addPage(); encabezado(); y = 40; }
-    if (tipo === 'pedidos') doc.text(`Total de productos: ${items.length}`, 12, y);
+    if (tipo === 'pedidos') {
+      const u = items.reduce((a, p) => a + (Number(p.cantidad) || 1), 0);
+      const quienes = [...new Set(items.map(p => sinIA(p.modPor)).filter(Boolean))];
+      doc.text(`Productos: ${items.length}   ·   Unidades: ${u}${quienes.length ? '   ·   Cargaron: ' + quienes.join(', ') : ''}`, 12, y);
+    }
     else {
       const unidades = items.reduce((a, v) => a + v.cantidad, 0);
       const ya = items.filter(v => diasHasta(v.vence) < 0).length;
@@ -1089,7 +1170,7 @@
       doc.text('Belgrano · siempre de tu lado', 12, H - 7);
       doc.text(`Página ${i} de ${n}`, W - 12, H - 7, { align: 'right' });
     }
-    const nombre = `${tipo === 'pedidos' ? 'Pedidos' : 'AVencer'}_Belgrano_${isoHoy()}.pdf`;
+    const nombre = tipo === 'pedidos' ? `Carga_Belgrano_${dia}.pdf` : `AVencer_Belgrano_${isoHoy()}.pdf`;
     return new File([doc.output('blob')], nombre, { type: 'application/pdf' });
   }
 
@@ -1106,16 +1187,25 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  const mensaje = tipos => `Hola! Te paso ${tipos.length > 1 ? 'las planillas' : 'la planilla'} de ${tipos.map(t => t === 'pedidos' ? 'Pedidos' : 'A vencer').join(' y ')} de ${S.cfg.sucursal || 'Belgrano'} (${fmt(isoHoy())}).`;
+  // Trabajos: { tipo: 'pedidos', dia } (una carga) o { tipo: 'vencidos' }
+  const nombreTrabajo = t => t.tipo === 'pedidos' ? `la carga del ${fmt(t.dia)}` : 'la planilla A vencer';
+  const mensaje = ts => {
+    const cargas = ts.filter(t => t.tipo === 'pedidos').map(t => fmt(t.dia));
+    const partes = [];
+    if (cargas.length) partes.push(cargas.length === 1 ? `la carga del ${cargas[0]}` : `las cargas de ${cargas.length} días (${cargas.join(', ')}), un PDF por día`);
+    if (ts.some(t => t.tipo === 'vencidos')) partes.push('la planilla A vencer');
+    return `Hola! Te paso ${partes.join(' y ')} de ${S.cfg.sucursal || 'Belgrano'}.`;
+  };
+  const vacio = t => t.tipo === 'pedidos' ? !itemsDelDia(t.dia).length : !S.vencidos.length;
 
-  async function compartir(tipos, via) {
-    tipos = tipos.filter(t => S[t].length);
-    if (!tipos.length) return toast('La planilla está vacía');
-    toast('Armando PDF…');
+  async function compartir(trabajos, via) {
+    trabajos = trabajos.map(t => typeof t === 'string' ? { tipo: t } : t).filter(t => !vacio(t));
+    if (!trabajos.length) return toast('No hay nada para enviar');
+    toast(trabajos.length > 1 ? `Armando ${trabajos.length} PDF…` : 'Armando PDF…');
     let files;
-    try { files = await Promise.all(tipos.map(armarPDF)); }
+    try { files = []; for (const t of trabajos) files.push(await armarPDF(t.tipo, t.dia)); }
     catch (e) { console.error(e); return toast('No se pudo armar el PDF'); }
-    const texto = mensaje(tipos);
+    const texto = mensaje(trabajos);
     if (NATIVO) {
       try { await compartirNativo(files, texto); } catch { toast('No se pudo compartir'); }
       return;
@@ -1131,7 +1221,7 @@
       const num = (S.cfg.wa || '').replace(/\D/g, '');
       abrirExterno(`https://wa.me/${num}?text=${encodeURIComponent(texto + ' (adjunto el PDF)')}`, '_blank');
     } else if (via === 'gmail') {
-      const p = new URLSearchParams({ view: 'cm', fs: '1', to: S.cfg.mail || '', su: `Belgrano · ${tipos.map(t => t === 'pedidos' ? 'Pedidos' : 'A vencer').join(' y ')} ${fmt(isoHoy())}`, body: texto + '\n\nAdjunto el PDF.' });
+      const p = new URLSearchParams({ view: 'cm', fs: '1', to: S.cfg.mail || '', su: `Belgrano · ${trabajos.map(nombreTrabajo).join(' y ')}`, body: texto + '\n\nAdjunto los PDF.' });
       abrirExterno('https://mail.google.com/mail/?' + p.toString());
     }
     toast('PDF descargado ✓ adjuntalo en el mensaje');
@@ -1142,22 +1232,77 @@
     if (pdf) {
       const t = pdf.dataset.pdf;
       if (!S[t].length) return toast('La planilla está vacía');
-      try { const f = await armarPDF(t); descargar(f, f.name); toast('PDF listo ✓'); }
+      try { const f = await armarPDF(t, pdf.dataset.dia); descargar(f, f.name); toast('PDF listo ✓'); }
       catch (err) { console.error(err); toast('No se pudo armar el PDF'); }
       return;
     }
     const sh = e.target.closest('[data-share]');
     if (sh) return compartir([sh.dataset.share]);
     const dr = e.target.closest('[data-direct]');
-    if (dr) return compartir(['pedidos', 'vencidos'], dr.dataset.direct);
+    if (dr) {
+      if (!diasElegidos.size) return toast('Elegí al menos un día en “Cargas por día”');
+      return compartir([...diasElegidos].sort().map(dia => ({ tipo: 'pedidos', dia })), dr.dataset.direct);
+    }
     const cl = e.target.closest('[data-clear]');
     if (cl) {
       const t = cl.dataset.clear;
       if (!S[t].length) return toast('Ya está vacía');
-      if (!confirm(`¿Vaciar la planilla de ${t === 'pedidos' ? 'Pedidos' : 'A vencer'}? (${S[t].length} productos)`)) return;
+      if (!confirm(`¿Vaciar la planilla A vencer? (${S[t].length} productos)`)) return;
       const copia = S[t]; S[t] = []; guardar(); render();
       toast('Planilla vaciada', { label: 'Deshacer', fn: () => { S[t] = copia; guardar(); render(); } });
     }
+  });
+
+  // ---------- Acciones de las cargas ----------
+  async function pdfDia(dia) {
+    if (!itemsDelDia(dia).length) return toast('Esa carga está vacía');
+    try { const f = await armarPDF('pedidos', dia); descargar(f, f.name); toast('PDF listo ✓'); }
+    catch (err) { console.error(err); toast('No se pudo armar el PDF'); }
+  }
+  function excelDia(dia) {
+    const items = itemsDelDia(dia).reverse();
+    if (!items.length) return toast('Esa carga está vacía');
+    const filas = [['Hora', 'Código de barras', 'Producto', 'Cantidad', 'Cargó'], ...items.map(p => [p.hora || '', p.codigo, p.nombre, Number(p.cantidad) || 1, sinIA(p.modPor)])];
+    const ws = window.XLSX.utils.aoa_to_sheet([[`Carga del día ${fmt(dia)} · ${S.cfg.sucursal || 'Belgrano'}`], [], ...filas]);
+    ws['!cols'] = [{ wch: 7 }, { wch: 16 }, { wch: 44 }, { wch: 9 }, { wch: 14 }];
+    const wb = window.XLSX.utils.book_new(); window.XLSX.utils.book_append_sheet(wb, ws, `Carga ${dia}`);
+    descargar(new Blob([window.XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Carga_Belgrano_${dia}.xlsx`);
+  }
+  $('#diasLista').addEventListener('click', e => {
+    const pdfB = e.target.closest('[data-dia-pdf]'); if (pdfB) return pdfDia(pdfB.dataset.diaPdf);
+    const shB = e.target.closest('[data-dia-share]'); if (shB) return compartir([{ tipo: 'pedidos', dia: shB.dataset.diaShare }]);
+    const li = e.target.closest('[data-dia]'); if (li) ir('pedidos', li.dataset.dia);
+  });
+  $('#cargaVolver').addEventListener('click', () => ir('pedidos'));
+  $('#diaAnt').addEventListener('click', e => { if (e.currentTarget.dataset.ir) ir('pedidos', e.currentTarget.dataset.ir); });
+  $('#diaSig').addEventListener('click', e => { if (e.currentTarget.dataset.ir) ir('pedidos', e.currentTarget.dataset.ir); });
+  $('#diaPdf').addEventListener('click', () => pdfDia(S.diaSel));
+  $('#diaExcel').addEventListener('click', () => excelDia(S.diaSel));
+  $('#diaCompartir').addEventListener('click', () => compartir([{ tipo: 'pedidos', dia: S.diaSel }]));
+  $('#diaEscanear').addEventListener('click', () => { const d = S.diaSel; setDest('pedidos'); ir('escanear', d); });
+  $('#diaBorrar').addEventListener('click', () => {
+    const dia = S.diaSel, items = itemsDelDia(dia);
+    if (!items.length) return toast('Esa carga ya está vacía');
+    if (!confirm(`¿Borrar la carga del ${fmt(dia)}? (${items.length} productos)`)) return;
+    const antes = S.pedidos.slice();
+    S.pedidos = S.pedidos.filter(p => diaDe(p) !== dia);
+    guardar(); ir('pedidos');
+    toast(`Carga del ${fmt(dia)} borrada`, { label: 'Deshacer', fn: () => { S.pedidos = antes; guardar(); ir('pedidos', dia); } });
+  });
+  $('#cargaIrBtn').addEventListener('click', () => { const d = $('#cargaIr').value; if (d) ir('pedidos', d); else $('#cargaIr').focus(); });
+  $('#cargaHoyBtn').addEventListener('click', () => ir('pedidos', isoHoy()));
+  $('#shDias').addEventListener('change', e => {
+    const c = e.target.closest('input[type=checkbox]'); if (!c) return;
+    if (c.checked) diasElegidos.add(c.value); else diasElegidos.delete(c.value);
+    pintarCargas();
+  });
+  $('#shDiasCompartir').addEventListener('click', () => {
+    if (!diasElegidos.size) return toast('Elegí al menos un día');
+    compartir([...diasElegidos].sort().map(dia => ({ tipo: 'pedidos', dia })));
+  });
+  $('#shDiasDescargar').addEventListener('click', async () => {
+    if (!diasElegidos.size) return toast('Elegí al menos un día');
+    for (const dia of [...diasElegidos].sort()) await pdfDia(dia);
   });
 
   // ---------- Ajustes ----------
@@ -1275,16 +1420,16 @@
           else { S.vencidos.push({ id: uid(), codigo: f.codigo, nombre: f.nombre, cantidad: cant, vence, fecha, cal: false }); }
           nVen++;
         } else if (dest === 'pedidos' || dest === 'pedido' || dest === 'p') {
-          const ya = S.pedidos.find(p => p.codigo === f.codigo);
-          if (ya) { ya.nombre = f.nombre; if (f.cantidad) ya.cantidad = (ya.cantidad || 0) + f.cantidad; ya.fecha = fecha; }
-          else { S.pedidos.unshift({ id: uid(), codigo: f.codigo, nombre: f.nombre, cantidad: f.cantidad, fecha }); }
+          const ya = S.pedidos.find(p => p.codigo === f.codigo && p.fecha === fecha);
+          if (ya) { ya.nombre = f.nombre; ya.cantidad = (ya.cantidad || 0) + (f.cantidad || 1); }
+          else { S.pedidos.unshift({ id: uid(), codigo: f.codigo, nombre: f.nombre, cantidad: f.cantidad || 1, fecha }); }
           nPed++;
         }
       }
       guardar();
       render();
       st.className = 'status ok';
-      st.textContent = `Importados: ${nCat} al catálogo, ${nPed} a Pedidos y ${nVen} a A vencer.`;
+      st.textContent = `Importados: ${nCat} al catálogo, ${nPed} a las cargas por día y ${nVen} a A vencer.`;
       toast('Importación lista ✓');
     } catch (e) {
       console.error(e);
@@ -1931,7 +2076,7 @@
     if (enLista) html += '</ul>';
     return html.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
   }
-  const ICONO_ACC = { vencimiento: '📅', stock: '📦', pedidos: '🧾', a_vencer: '⏳', imagen: '🖼️', busqueda: '🔎' };
+  const ICONO_ACC = { vencimiento: '📅', stock: '📦', pedidos: '🧾', cargas: '🧾', a_vencer: '⏳', imagen: '🖼️', busqueda: '🔎' };
   function pintarChat() {
     const log = $('#chatLog');
     log.innerHTML = Chat.msgs.length ? Chat.msgs.map(m => `

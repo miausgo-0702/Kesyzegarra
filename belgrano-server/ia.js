@@ -21,12 +21,12 @@ const MODELO = 'claude-opus-5-5';
 const MAX_IMAGENES = 5;
 const MAX_BYTES_IMAGEN = 8 * 1024 * 1024;
 
-const SISTEMA = `Sos el asistente de "Belgrano · Planillas", la app de una farmacia argentina para manejar artículos, stock, la planilla de Pedidos y la planilla "A vencer". Hablás en español rioplatense, claro y breve: lo usa personal de mostrador desde el celular.
+const SISTEMA = `Sos el asistente de "Belgrano · Planillas", la app de una farmacia argentina para manejar artículos, stock, las cargas por día (todo lo que se escanea queda en la carga del día en que se cargó, y cada día tiene su propio PDF) y la planilla "A vencer". Hablás en español rioplatense, claro y breve: lo usa personal de mostrador desde el celular.
 
 # Qué podés hacer
 - Buscar artículos del catálogo (código de barras, nombre, stock, vencimiento, foto).
 - Cargar o cambiar fechas de vencimiento de artículos, de a uno o muchos a la vez.
-- Ver, agregar, editar y borrar ítems de las planillas Pedidos y A vencer.
+- Ver, agregar, editar y borrar productos de las cargas por día y de la planilla A vencer. Cada producto de una carga tiene su día (AAAA-MM-DD), la hora y quién lo cargó.
 - Sumar, descontar o fijar unidades de stock.
 - Buscar fotos de productos y guardarlas en el artículo.
 Todo lo que cambiás se guarda en el servidor y aparece en todos los celulares de la farmacia.
@@ -52,7 +52,8 @@ const norm = t => String(t ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const fechaValida = f => FECHA.test(f) && !isNaN(new Date(f + 'T12:00:00Z'));
 const hoyAR = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
-const COL = { pedidos: 'pedidos', a_vencer: 'vencidos' };
+const COL = { cargas: 'pedidos', pedidos: 'pedidos', a_vencer: 'vencidos' };
+const horaAR = () => new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
 
 function crearIA({ db, aplicar, guardar, dataDir }) {
   const dirImg = path.join(dataDir, 'imagenes');
@@ -153,11 +154,12 @@ function crearIA({ db, aplicar, guardar, dataDir }) {
 
       betaTool({
         name: 'ver_planilla',
-        description: 'Lista ítems de la planilla "pedidos" o "a_vencer" con su id (necesario para editar o borrar). Se puede filtrar por texto y por rango de vencimiento.',
+        description: 'Lista productos de las "cargas" (por día) o de "a_vencer", con su id (necesario para editar o borrar). En cargas se puede filtrar por día; en a_vencer, por rango de vencimiento. Sin "dia", en cargas devuelve todos los días.',
         inputSchema: {
           type: 'object',
           properties: {
-            planilla: { type: 'string', enum: ['pedidos', 'a_vencer'] },
+            planilla: { type: 'string', enum: ['cargas', 'a_vencer'] },
+            dia: { type: 'string', description: 'AAAA-MM-DD: solo la carga de ese día (solo cargas).' },
             texto: { type: 'string', description: 'Filtro por nombre o código (opcional).' },
             vence_desde: { type: 'string', description: 'AAAA-MM-DD (solo a_vencer).' },
             vence_hasta: { type: 'string', description: 'AAAA-MM-DD (solo a_vencer).' },
@@ -166,25 +168,28 @@ function crearIA({ db, aplicar, guardar, dataDir }) {
           required: ['planilla'],
           additionalProperties: false
         },
-        run: async ({ planilla, texto, vence_desde, vence_hasta, limite }) => {
+        run: async ({ planilla, dia, texto, vence_desde, vence_hasta, limite }) => {
           const q = norm(texto || '').trim(), palabras = q.split(/\s+/).filter(Boolean);
           const max = Math.min(300, Math.max(1, limite || 100));
-          let items = vivos(COL[planilla]).map(([id, v]) => ({ id, codigo: v.codigo, nombre: v.nombre, cantidad: v.cantidad ?? null, vence: v.vence || undefined, fecha: v.fecha || undefined, cargado_por: v.modPor || undefined }));
+          let items = vivos(COL[planilla]).map(([id, v]) => ({ id, codigo: v.codigo, nombre: v.nombre, cantidad: v.cantidad ?? null, vence: v.vence || undefined, [COL[planilla] === 'pedidos' ? 'dia' : 'fecha']: v.fecha || undefined, hora: v.hora || undefined, cargado_por: v.modPor || undefined }));
+          if (dia && COL[planilla] === 'pedidos') items = items.filter(i => i.dia === dia);
           if (q) items = items.filter(i => String(i.codigo).includes(q) || palabras.every(p => norm(i.nombre).includes(p)));
           if (vence_desde) items = items.filter(i => i.vence && i.vence >= vence_desde);
           if (vence_hasta) items = items.filter(i => i.vence && i.vence <= vence_hasta);
-          items.sort((a, b) => (a.vence || '').localeCompare(b.vence || '') || a.nombre.localeCompare(b.nombre, 'es'));
-          return JSON.stringify({ total: items.length, items: items.slice(0, max) });
+          items.sort((a, b) => (a.vence || '').localeCompare(b.vence || '') || (b.dia || '').localeCompare(a.dia || '') || a.nombre.localeCompare(b.nombre, 'es'));
+          const resumen = COL[planilla] === 'pedidos' ? Object.entries(items.reduce((m, i) => { m[i.dia] = (m[i.dia] || 0) + 1; return m; }, {})).map(([d, n]) => ({ dia: d, productos: n })) : undefined;
+          return JSON.stringify({ total: items.length, dias: resumen, items: items.slice(0, max) });
         }
       }),
 
       betaTool({
         name: 'agregar_a_planilla',
-        description: 'Agrega un artículo a la planilla "pedidos" o "a_vencer". En a_vencer la fecha de vencimiento es obligatoria. Si en a_vencer ya existe el mismo código con la misma fecha, suma la cantidad; en pedidos, si ya existe el código, suma la cantidad.',
+        description: 'Agrega un artículo a la carga de un día ("cargas", por defecto la de hoy) o a "a_vencer" (fecha de vencimiento obligatoria). Si ya existe el mismo código en esa carga (o con el mismo vencimiento en a_vencer), suma la cantidad.',
         inputSchema: {
           type: 'object',
           properties: {
-            planilla: { type: 'string', enum: ['pedidos', 'a_vencer'] },
+            planilla: { type: 'string', enum: ['cargas', 'a_vencer'] },
+            dia: { type: 'string', description: 'AAAA-MM-DD, día de la carga (solo cargas; por defecto hoy).' },
             codigo: { type: 'string' },
             cantidad: { type: 'integer', description: 'Unidades (por defecto 1).' },
             vence: { type: 'string', description: 'AAAA-MM-DD (obligatoria en a_vencer).' },
@@ -193,34 +198,36 @@ function crearIA({ db, aplicar, guardar, dataDir }) {
           required: ['planilla', 'codigo'],
           additionalProperties: false
         },
-        run: async ({ planilla, codigo, cantidad, vence, nombre }) => {
+        run: async ({ planilla, dia, codigo, cantidad, vence, nombre }) => {
           const col = COL[planilla];
           const cat = db().cols.catalogo[codigo];
           const nom = (cat && cat.v && cat.v.nombre) || nombre;
           if (!nom) return `Error: el código ${codigo} no está en el catálogo; pasá también el nombre.`;
           const cant = Math.max(1, cantidad || 1);
           if (col === 'vencidos' && !(vence && fechaValida(vence))) return 'Error: en a_vencer hace falta "vence" en formato AAAA-MM-DD.';
-          const ya = vivos(col).find(([, v]) => v.codigo === codigo && (col === 'pedidos' || v.vence === vence));
-          if (ya) op({ t: 'patch', col, key: ya[0], inc: { cantidad: cant } });
+          if (dia && !fechaValida(dia)) return 'Error: "dia" tiene que ser AAAA-MM-DD.';
+          const diaCarga = dia || hoyAR();
+          const ya = vivos(col).find(([, v]) => v.codigo === codigo && (col === 'pedidos' ? (v.fecha || '') === diaCarga : v.vence === vence));
+          if (ya) op({ t: 'patch', col, key: ya[0], inc: { cantidad: cant }, set: { hora: horaAR() } });
           else {
             const id = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
-            const val = { codigo, nombre: nom, cantidad: cant, fecha: hoyAR() };
+            const val = { codigo, nombre: nom, cantidad: cant, fecha: col === 'pedidos' ? diaCarga : hoyAR(), hora: horaAR() };
             if (col === 'vencidos') val.vence = vence;
             op({ t: 'set', col, key: id, val });
           }
           guardar();
-          accion(planilla, `${nom} x${cant}${vence ? ' · vence ' + vence.split('-').reverse().join('/') : ''}`);
+          accion(planilla, `${nom} x${cant}${col === 'pedidos' ? ' · carga del ' + diaCarga.split('-').reverse().join('/') : ''}${vence ? ' · vence ' + vence.split('-').reverse().join('/') : ''}`);
           return ya ? `Ya estaba: se sumaron ${cant} unidades.` : 'Agregado.';
         }
       }),
 
       betaTool({
         name: 'editar_items_planilla',
-        description: 'Cambia campos de uno o varios ítems de una planilla por id (sacados de ver_planilla): vencimiento, fecha del producto, cantidad o nombre. Los mismos cambios se aplican a todos los ids indicados.',
+        description: 'Cambia campos de uno o varios productos por id (sacados de ver_planilla): vencimiento (a_vencer), "fecha" (en cargas es el día de la carga: cambiarla mueve el producto a otra carga), cantidad o nombre. Los mismos cambios se aplican a todos los ids indicados.',
         inputSchema: {
           type: 'object',
           properties: {
-            planilla: { type: 'string', enum: ['pedidos', 'a_vencer'] },
+            planilla: { type: 'string', enum: ['cargas', 'a_vencer'] },
             ids: { type: 'array', items: { type: 'string' } },
             cambios: {
               type: 'object',
@@ -253,7 +260,7 @@ function crearIA({ db, aplicar, guardar, dataDir }) {
         description: 'Borra ítems de una planilla por id. Pedí confirmación al usuario antes de borrar, salvo que lo haya pedido explícitamente.',
         inputSchema: {
           type: 'object',
-          properties: { planilla: { type: 'string', enum: ['pedidos', 'a_vencer'] }, ids: { type: 'array', items: { type: 'string' } } },
+          properties: { planilla: { type: 'string', enum: ['cargas', 'a_vencer'] }, ids: { type: 'array', items: { type: 'string' } } },
           required: ['planilla', 'ids'],
           additionalProperties: false
         },

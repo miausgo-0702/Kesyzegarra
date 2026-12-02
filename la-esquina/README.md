@@ -7,11 +7,24 @@ App para el celular (se instala como aplicación, funciona sin internet) que:
    - *Ráfaga*: cada lectura suma 1 unidad a la planilla (ideal para contar). En A vencer se elige antes el vencimiento del lote.
    - Linterna y zoom si el teléfono lo permite.
 2. **Reconoce el código de barras** (EAN-13, EAN-8, UPC, Code128, Code39, ITF, QR…).
-3. Lo pasa a una de **2 planillas**:
-   - **Pedidos**: código de barras + nombre del producto (cantidad opcional).
+3. Lo guarda en uno de estos destinos:
+   - **Carga del día** (por defecto): todo lo que se escanea queda en la carga de ese día, con cantidad, hora y
+     quién lo cargó. Si se escanea de nuevo el mismo producto el mismo día, se suma la cantidad.
    - **A vencer**: código de barras + nombre + cantidad + vencimiento.
+   - **Stock**: suma unidades al artículo.
 4. Por cada producto a vencer crea un **recordatorio en Google Calendar** (N días antes, configurable en Ajustes).
 5. Arma los **PDF** con el logo y los códigos de barra dibujados, listos para **WhatsApp o Gmail**.
+
+## Cargas por día
+
+- La pestaña **Cargas** lista los días (Hoy, Ayer, …) con cantidad de productos, unidades y quiénes cargaron.
+  Se abre un día para verlo, buscar, editar (con ✎ se puede mover un producto a otro día) o borrar la carga entera
+  (se puede deshacer). Las flechas ‹ › pasan a la carga anterior o siguiente; también se puede ir a una fecha.
+- Cada carga tiene **su propio PDF** (`Carga_Belgrano_AAAA-MM-DD.pdf`, con la fecha en el título) y su **Excel**.
+- En **Compartir** se eligen uno o varios días y se manda **un PDF por cada día**, así se distingue una carga de otra.
+- Para cargar productos en otro día: abrir ese día y tocar *+ Escanear*, o cambiar *Día de la carga* en el formulario
+  (queda elegido para los siguientes productos). La *Ráfaga* siempre suma a la carga de hoy.
+- Los pedidos de versiones anteriores quedan como cargas del día en que se habían cargado.
 
 El nombre del producto se completa solo si ya se cargó antes o si figura en Open Food Facts; si no, se escribe una vez y la app lo recuerda.
 
@@ -28,7 +41,7 @@ El nombre del producto se completa solo si ya se cargó antes o si figura en Ope
 ## Stock compartido entre celulares
 
 Con el servidor de `../belgrano-server` (ver su README), todos los celulares comparten **artículos, stock,
-Pedidos y A vencer** en vivo. Se configura en *Ajustes → Stock compartido entre celulares* (servidor, clave y
+cargas por día y A vencer** en vivo. Se configura en *Ajustes → Stock compartido entre celulares* (servidor, clave y
 nombre de la persona). Arriba se ve el estado: *Compartido*, *Sincronizando…* o *Sin conexión* (los cambios se
 guardan y se mandan al volver internet). En las planillas figura quién cargó cada cosa.
 
