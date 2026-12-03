@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peña Cena Show</title>
+<style>
+@font-face{font-family:'Archivo Black';src:url(fonts/archivo-black.woff2) format('woff2')}
+@font-face{font-family:'Anton';src:url(fonts/anton.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600 900;src:url(fonts/montserrat.woff2) format('woff2')}
+:root{--bg:#1a0436;--purple:#6a22c4;--card:#7b30d6;--deep:#330863;--gold:#f7c95a;--white:#fff}
+html,body{margin:0;height:100%;background:#0d021c;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#viewport{position:relative;width:1080px;height:1920px;transform-origin:center;overflow:hidden;background:var(--bg)}
+.abs{position:absolute;left:0;top:0}
+#cam{position:absolute;inset:0;transform-origin:50% 45%}
+#bgGrad{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 40%,#7a2cd0 0%,#5a1aa6 45%,#2c0760 100%)}
+.strip{position:absolute;top:0;width:200px;height:1920px;overflow:hidden}
+.strip svg{position:absolute;left:0;top:0}
+#card{position:absolute;left:182px;top:268px;width:726px;height:900px;transform-origin:50% 100%;
+ background:linear-gradient(180deg,#8a3ae6 0%,#7228d0 55%,#5f1cb6 100%);
+ box-shadow:0 30px 60px rgba(18,0,40,.55),0 0 0 2px rgba(255,255,255,.05) inset}
+#card .inner{position:absolute;inset:0;overflow:hidden}
+#topBand{position:absolute;left:130px;top:-48px;width:726px;height:70px}
+#sun{position:absolute;left:540px;top:640px;width:900px;height:900px;margin:-450px 0 0 -450px;mix-blend-mode:screen}
+.txt{position:absolute;left:0;width:1080px;text-align:center;color:#fff;white-space:nowrap;will-change:transform}
+.anton{font-family:'Anton',sans-serif;letter-spacing:1px;text-shadow:0 6px 16px rgba(25,0,55,.55)}
+.big{font-family:'Archivo Black',sans-serif;font-size:142px;line-height:1;letter-spacing:-1px;
+ background:linear-gradient(100deg,#fff 0%,#fff 40%,#ffe7a6 48%,#fff 56%,#fff 100%);background-size:300% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 10px 14px rgba(30,0,60,.6))}
+.name{font-family:'Anton',sans-serif;font-size:50px;line-height:1.02;color:#fff;text-align:center;position:absolute;width:360px;margin-left:-180px;
+ text-shadow:0 4px 14px rgba(0,0,0,.7)}
+.name .clip{display:block;overflow:hidden;padding-top:12px;margin-top:-12px}
+.name .clip span{display:block}
+#singers{position:absolute;left:0;top:1013px;width:1080px;height:571px}
+#singers img{position:absolute;left:0;top:0;width:1080px;height:571px}
+#floor{position:absolute;left:0;top:1380px;width:1080px;height:420px;background:linear-gradient(180deg,rgba(51,8,99,0) 0%,rgba(51,8,99,.75) 45%,#330863 85%)}
+.info{position:absolute;left:0;top:1716px;width:1080px;display:flex;justify-content:center;gap:26px}
+.pill{display:flex;align-items:center;gap:10px;padding:8px 20px 8px 12px;border-radius:40px;border:2px solid #f7c95a;
+ background:linear-gradient(90deg,rgba(26,4,54,.85),rgba(70,18,130,.85));box-shadow:0 6px 18px rgba(10,0,30,.5);
+ font-family:'Montserrat',sans-serif;font-weight:800;font-size:23px;color:#fff;white-space:nowrap;transform-origin:50% 50%}
+.pill small{font-size:15px;color:#f7c95a;letter-spacing:1.5px;margin-right:2px}
+.pill .ic{width:34px;height:34px;border-radius:50%;background:#f7c95a;display:flex;align-items:center;justify-content:center;flex:none}
+#band{position:absolute;left:0;top:1781px;width:1080px;height:139px;background:#330863}
+#band .logo{position:absolute;top:69px;transform-origin:50% 50%}
+#aura{position:absolute;left:540px;top:44px;width:300px;margin-left:-150px}
+#derecho{position:absolute;font-family:'Montserrat',sans-serif;font-weight:800;font-size:22px;letter-spacing:1px;top:1674px;text-shadow:0 3px 10px rgba(0,0,0,.6)}
+#cerros{position:absolute;left:0;top:880px;width:1080px;height:640px;overflow:visible}
+#cardTop{position:absolute;left:0;top:0;width:726px;height:44px;overflow:hidden}
+#stitch{position:absolute;inset:0;width:726px;height:900px}
+.gold{color:#ffe2a0}
+canvas{position:absolute;left:0;top:0;pointer-events:none}
+#grain{mix-blend-mode:overlay;opacity:.12}
+#leak{mix-blend-mode:screen}
+#vignette{position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 45%,rgba(0,0,0,0) 60%,rgba(8,0,20,.55) 100%);pointer-events:none}
+#fade{position:absolute;inset:0;background:#12022a;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="viewport">
+ <div id="cam">
+  <div id="bgGrad"></div>
+  <div class="strip" id="stripL" style="left:0;width:150px"></div>
+  <div class="strip" id="stripR" style="left:930px;width:150px"></div>
+  <div id="card"><div class="inner">
+    <div class="strip" id="cardL" style="left:0;top:44px;width:120px;height:856px"></div>
+    <div class="strip" id="cardR" style="left:606px;top:44px;width:120px;height:856px"></div>
+    <div class="strip" id="cardTop"></div>
+    <svg id="stitch" viewBox="0 0 726 900"><rect x="9" y="53" width="708" height="838" rx="8" fill="none" stroke="#f7c95a" stroke-width="3" stroke-dasharray="14 9" id="st1"/><rect x="2" y="2" width="722" height="896" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 6" id="st2"/></svg>
+  </div></div>
+  <div id="topBandWrap" class="abs" style="width:1080px;height:300px"></div>
+  <svg id="cerros" viewBox="0 0 1080 640"></svg>
+  <canvas id="fxBack" width="1080" height="1920"></canvas>
+  <svg id="sun" viewBox="-450 -450 900 900"></svg>
+  <canvas id="rings" width="1080" height="1920"></canvas>
+  <img id="aura" src="assets/logo-aura.png" alt="Aura Bar">
+  <div class="txt anton gold" id="viernes" style="top:330px;font-size:84px">VIERNES 18</div>
+  <div class="txt big" id="w1" style="top:478px">PEÑA</div>
+  <div class="txt big" id="w2" style="top:600px">CENA</div>
+  <div class="txt big" id="w3" style="top:722px">SHOW</div>
+  <div class="txt anton gold" id="hs" style="top:838px;font-size:70px">22 HS</div>
+  <div class="txt anton" id="bandas" style="top:936px;font-size:70px">3 BANDAS EN VIVO</div>
+  <div id="singers">
+   <img id="sI" src="assets/s-isaias.png" alt="">
+   <img id="sC" src="assets/s-cristian.png" alt="">
+   <img id="sR" src="assets/s-rosario.png" alt="">
+  </div>
+  <div id="floor"></div>
+  <div class="name" id="n1" style="top:1522px;left:211px"><span class="clip"><span>ISAÍAS</span></span><span class="clip"><span>ARANCIBIA</span></span></div>
+  <div class="name" id="n2" style="top:1522px;left:540px"><span class="clip"><span>ROSARIO</span></span><span class="clip"><span>CHÁVEZ</span></span></div>
+  <div class="name" id="n3" style="top:1522px;left:874px"><span class="clip"><span>CRISTIAN</span></span><span class="clip"><span>GÓMEZ</span></span></div>
+  <canvas id="fxFront" width="1080" height="1920"></canvas>
+ </div>
+  <div class="txt" id="derecho">DERECHO DE ESPECTÁCULO</div>
+  <div class="info">
+   <div class="pill" id="pAddr"><span class="ic" id="icPin"><svg width="20" height="22" viewBox="0 0 20 24"><path d="M10 0C4.5 0 0 4.4 0 9.8 0 17 10 24 10 24s10-7 10-14.2C20 4.4 15.5 0 10 0zm0 13.6a3.8 3.8 0 1 1 0-7.6 3.8 3.8 0 0 1 0 7.6z" fill="#330863"/></svg></span>AV. BELGRANO 169 · LA BANDA</div>
+   <div class="pill" id="pTel"><span class="ic" id="icTel"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#330863"/></svg></span><small>RESERVAS</small>385 592-2246</div>
+  </div>
+  <div id="band">
+   <img class="logo" id="l1" src="assets/logo-speed.png" alt="Speed">
+   <img class="logo" id="l2" src="assets/logo-weisburd.png" alt="Weisburd">
+   <img class="logo" id="l3" src="assets/logo-heineken.png" alt="Heineken">
+   <img class="logo" id="l4" src="assets/logo-carpano.png" alt="Carpano">
+   <img class="logo" id="l5" src="assets/logo-fernet.png" alt="Fernet Branca">
+  </div>
+ <canvas id="leak" width="1080" height="1920"></canvas>
+ <div id="vignette"></div>
+ <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+ <div id="fade"></div>
+</div>
+<script>
+const DUR=15, W=1080, H=1920;
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const eOut=p=>1-Math.pow(1-p,3);
+const eOut5=p=>1-Math.pow(1-p,5);
+const eInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const eBack=p=>{const c=1.9,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const eElastic=p=>p===0?0:p===1?1:Math.pow(2,-10*p)*Math.sin((p*10-.75)*(2*Math.PI)/3)+1;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- Andean / pampa motifs (guardas) ---------- */
+const S='stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const motifs=[
+ // rombo escalonado
+ c=>`<path ${S} d="M${c} 20 h16 v16 h16 v16 h16 v16 h-16 v16 h-16 v16 h-16 v-16 h-16 v-16 h-16 v-16 h16 v-16 h16 z" transform="translate(-${c/2-0} 0)"/>`,
+ // greca escalonada
+ c=>`<path ${S} d="M20 110 v-30 h25 v-25 h25 v-25 h25 v25 h25 v25 h25 v30"/><path ${S} d="M60 110 v-15 h25 v-15 h10"/>`,
+ // chakana
+ c=>`<path ${S} d="M62 18 h36 v26 h26 v26 h-0 v20 h-26 v26 h-36 v-26 h-26 v-46 h26 z"/><circle cx="80" cy="67" r="12" stroke="#fff" stroke-width="9" fill="none"/>`,
+ // barras (telar)
+ c=>`<path ${S} d="M30 25 h100 M30 50 h100 M30 75 h100 M30 100 h100 M30 25 v75"/>`,
+ // zigzag / triángulos
+ c=>`<path ${S} d="M18 95 l24 -50 l24 50 l24 -50 l24 50 l24 -50"/><path ${S} d="M30 115 h100"/>`,
+ // ojo / sol pequeño
+ c=>`<circle cx="80" cy="65" r="34" ${S}/><circle cx="80" cy="65" r="12" fill="#fff"/><path ${S} d="M80 10 v12 M80 108 v12 M25 65 h12 M123 65 h12"/>`,
+];
+const folk={
+ guitarra:()=>`<g transform="translate(80 74) rotate(-35)"><path ${S} d="M0,-20 C-22,-20 -24,0 -14,8 C-30,14 -32,44 0,46 C32,44 30,14 14,8 C24,0 22,-20 0,-20 Z"/><circle cx="0" cy="12" r="7" fill="#fff"/><path ${S} d="M0,-20 V-58 M-7,-58 h14 v-14 h-14 z M-10,32 h20"/></g>`,
+ bombo:()=>`<g transform="translate(80 74)"><ellipse rx="40" ry="11" cy="-24" ${S}/><path ${S} d="M-40,-24 V24 A40 11 0 0 0 40 24 V-24"/><path stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" d="M-33,-12 L-22,22 L-11,-12 L0,24 L11,-12 L22,22 L33,-12"/><path ${S} d="M18,-38 L52,-58 M-18,-38 L-52,-58"/><circle cx="52" cy="-58" r="6" fill="#fff"/><circle cx="-52" cy="-58" r="6" fill="#fff"/></g>`,
+ mate:()=>`<g transform="translate(74 76)"><path ${S} d="M-22,-18 C-36,2 -28,36 0,38 C28,36 36,2 22,-18"/><ellipse rx="22" ry="5" cy="-18" ${S}/><path ${S} d="M6,-20 L26,-56 M20,-58 h12"/><path stroke="#fff" stroke-width="4" fill="none" d="M-24,6 H24"/></g>`,
+ cardon:()=>`<path ${S} d="M70,120 V38 Q80,20 90,38 V120 M70,84 H54 V56 Q48,44 42,56 V84 Q44,96 56,96 H70 M90,72 H104 V50 Q110,38 116,50 V74 Q114,86 104,86 H90 M36,120 H124"/>`,
+ sol:()=>{let r='';for(let i=0;i<16;i++){const a=i*22.5;r+=i%2?`<path stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" d="M0,-30 q6,-9 0,-18 q-6,-9 0,-16" transform="translate(80 65) rotate(${a})"/>`:`<path ${S} d="M0,-30 V-58" transform="translate(80 65) rotate(${a})"/>`}return r+`<circle cx="80" cy="65" r="22" ${S}/><circle cx="73" cy="61" r="3" fill="#fff"/><circle cx="87" cy="61" r="3" fill="#fff"/><path stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" d="M72,72 q8,6 16,0"/>`},
+ chakana:()=>motifs[2](80), rombo:()=>motifs[0](80)
+};
+const folkSeq=['guitarra','chakana','bombo','rombo','mate','sol','cardon','chakana','guitarra','rombo','bombo','mate','sol','cardon','rombo','chakana'];
+function folkSVG(w,cells,shift){const k=w/160;let s=`<svg data-period="${cells*130*k}" width="${w}" height="${cells*130*k*2}" viewBox="0 0 160 ${cells*130*2}">`;
+ for(let r=0;r<2;r++)for(let i=0;i<cells;i++){const n=folkSeq[(i+shift)%folkSeq.length];s+=`<g transform="translate(0 ${(r*cells+i)*130}) translate(80 65) scale(.82) translate(-80 -65)" opacity=".92">${folk[n]()}</g>`}
+ return s+'</svg>'}
+// aguayo / poncho textile (vertical), seamless 160px repeat
+function aguayo(w,uid){const P=160,H2=1920+P*2,m=w/2;
+ const st=[[0,7,'#f7c95a'],[7,5,'#240548'],[12,9,'#d6337f'],[21,4,'#fff'],[25,8,'#c8102e'],[33,4,'#240548']];
+ let s=`<svg data-period="${P*2}" width="${w}" height="${H2}" viewBox="0 0 ${w} ${H2}"><defs>
+ <pattern id="ag${uid}" width="${w}" height="${P}" patternUnits="userSpaceOnUse">`;
+ st.forEach(([x,ww,c])=>{s+=`<rect x="${x}" y="0" width="${ww}" height="${P}" fill="${c}"/><rect x="${w-x-ww}" y="0" width="${ww}" height="${P}" fill="${c}"/>`});
+ const bx=37,bw=w-74;s+=`<rect x="${bx}" y="0" width="${bw}" height="${P}" fill="#3b0b74"/>`;
+ // dientes (zigzag teeth) along band edges
+ let z1=`M${bx},0`,z2=`M${bx+bw},0`;for(let y=0;y<=P;y+=20){z1+=` L${bx+(y/20%2?9:0)},${y}`;z2+=` L${bx+bw-(y/20%2?9:0)},${y}`}
+ s+=`<path d="${z1} L${bx},${P}Z" fill="#f7c95a"/><path d="${z2} L${bx+bw},${P}Z" fill="#f7c95a"/>`;
+ // rombo escalonado grande + pequeño
+ const rh=(cx,cy,r,step,fill)=>{let d=`M${cx},${cy-r}`;for(let k=0;k<r/step;k++)d+=` h${step} v${step}`;for(let k=0;k<r/step;k++)d+=` v${step} h-${step}`;for(let k=0;k<r/step;k++)d+=` h-${step} v-${step}`;for(let k=0;k<r/step;k++)d+=` v-${step} h${step}`;return `<path d="${d}Z" fill="${fill}"/>`};
+ s+=rh(m,40,34,8.5,'#fff')+rh(m,40,22,5.5,'#d6337f')+rh(m,40,10,5,'#f7c95a')+rh(m,120,14,7,'#fff')+rh(m,120,6,3,'#c8102e');
+ s+=`<path d="M${bx+14},120 h${bw/2-30} M${m+16},120 h${bw/2-30}" stroke="#f7c95a" stroke-width="4"/>`;
+ s+=`</pattern><pattern id="wv${uid}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="3" fill="rgba(0,0,0,.13)"/><rect x="0" width="1" height="6" fill="rgba(255,255,255,.05)"/></pattern></defs>
+ <rect width="${w}" height="${H2}" fill="url(#ag${uid})"/><rect width="${w}" height="${H2}" fill="url(#wv${uid})"/></svg>`;return s}
+function stripSVG(w,cells,seed){
+ const r=rng(seed),k=w/160; let s=`<svg data-period="${cells*130*k}" width="${w}" height="${cells*130*k*2}" viewBox="0 0 160 ${cells*130*2}">`;
+ const seq=[];for(let i=0;i<cells;i++)seq.push(Math.floor(r()*motifs.length));
+ for(let k=0;k<2;k++)seq.forEach((m,i)=>{const y=(k*cells+i)*130;const rot=r()<.3?` rotate(${r()<.5?90:-90} 80 65)`:'';
+  s+=`<g transform="translate(0 ${y})${rot}" opacity="${.8+r()*.2}">${motifs[m](80)}</g>`});
+ return s+'</svg>';
+}
+$('stripL').innerHTML=aguayo(150,'L');
+$('stripR').innerHTML=aguayo(150,'R');
+$('cardTop').innerHTML=`<svg data-period="96" width="822" height="44" viewBox="0 0 822 44"><defs><pattern id="ct" width="48" height="44" patternUnits="userSpaceOnUse">
+ <rect width="48" height="44" fill="#3b0b74"/><rect width="48" height="5" fill="#f7c95a"/><rect y="5" width="48" height="3" fill="#c8102e"/><rect y="36" width="48" height="3" fill="#c8102e"/><rect y="39" width="48" height="5" fill="#f7c95a"/>
+ <path d="M24,11 h5 v5 h5 v6 h-5 v5 h-5 v5 h-0 h-0 v-5 h-5 v-5 h-5 v-6 h5 v-5 h5z" fill="#fff"/><path d="M24,17 l5,5 l-5,5 l-5,-5z" fill="#d6337f"/>
+ <path d="M0,12 l4,10 l-4,10z M48,12 l-4,10 l4,10z" fill="#f7c95a"/></pattern>
+ <pattern id="ctw" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="6" fill="rgba(0,0,0,.13)"/></pattern></defs>
+ <rect width="822" height="44" fill="url(#ct)"/><rect width="822" height="44" fill="url(#ctw)"/></svg>`;
+$('cardL').innerHTML=folkSVG(120,12,0);
+$('cardR').innerHTML=folkSVG(120,12,5);
+/* cerros (siete colores) + cardones + parejas bailando zamba */
+(function(){
+ const dancer=(id,kind,x,flip)=>{const f='#1c0440',rim='stroke="#f7c95a" stroke-opacity=".75" stroke-width="1.6"';
+  const pan=`<g id="${id}pan" transform="translate(30 -142)"><path d="M0,0 q10,-14 24,-6 q-4,14 -18,20 z" fill="#fff"/></g>`;
+  let b;
+  if(kind==='g')b=`<g id="${id}legs"><path id="${id}l1" d="M-17,-34 L-7,-34 L-8,0 L-21,0 Z" fill="${f}"/><path id="${id}l2" d="M7,-34 L17,-34 L21,0 L8,0 Z" fill="${f}"/></g>
+   <path d="M-18,-74 L18,-74 L24,-32 L8,-32 L0,-52 L-8,-32 L-24,-32 Z" fill="${f}" ${rim}/>
+   <path d="M-16,-114 L16,-114 L26,-70 L-26,-70 Z" fill="${f}" ${rim}/>
+   <path d="M12,-110 L30,-142" stroke="${f}" stroke-width="8" stroke-linecap="round"/><path d="M-12,-106 L-26,-88 L-14,-78" stroke="${f}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cy="-124" r="10" fill="${f}" ${rim}/><ellipse cy="-134" rx="22" ry="4.5" fill="${f}" ${rim}/><rect x="-11" y="-149" width="22" height="15" rx="3" fill="${f}"/>`;
+  else b=`<path d="M-8,-12 L-3,0 M8,-12 L3,0" stroke="${f}" stroke-width="6" stroke-linecap="round"/>
+   <g id="${id}skirt"><path d="M-12,-84 L12,-84 L50,-14 Q0,6 -50,-14 Z" fill="${f}" ${rim}/><path d="M-30,-24 Q0,-12 30,-24" stroke="#d6337f" stroke-width="3" fill="none" opacity=".8"/></g>
+   <path d="M-10,-112 L10,-112 L12,-82 L-12,-82 Z" fill="${f}" ${rim}/>
+   <path d="M8,-108 L30,-142" stroke="${f}" stroke-width="7" stroke-linecap="round"/><path d="M-8,-104 L-20,-88" stroke="${f}" stroke-width="7" stroke-linecap="round"/>
+   <circle cy="-123" r="10" fill="${f}" ${rim}/><path d="M-6,-128 Q-16,-112 -12,-96" stroke="${f}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  return `<g transform="translate(${x} 66)"><g id="${id}" ><g transform="scale(${flip?-1.15:1.15} 1.15)">${b}${pan}</g></g></g>`};
+ const cardon=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="#1c0440" d="M-7,0 V-62 Q0,-76 7,-62 V0 Z M-7,-30 H-20 V-48 Q-24,-56 -28,-48 V-26 Q-26,-20 -18,-20 H-7 Z M7,-38 H18 V-54 Q22,-62 26,-54 V-34 Q24,-28 18,-28 H7 Z"/>`;
+ let s=`<defs><linearGradient id="siete" x1="0" y1="0" x2=".25" y2="1">
+  <stop offset="0" stop-color="#8a2fb0"/><stop offset=".18" stop-color="#8a2fb0"/><stop offset=".18" stop-color="#b8407e"/><stop offset=".34" stop-color="#b8407e"/>
+  <stop offset=".34" stop-color="#c98652"/><stop offset=".48" stop-color="#c98652"/><stop offset=".48" stop-color="#6e2aa0"/><stop offset=".64" stop-color="#6e2aa0"/>
+  <stop offset=".64" stop-color="#4e2f9a"/><stop offset=".72" stop-color="#4e2f9a"/><stop offset=".72" stop-color="#3a0d78"/><stop offset="1" stop-color="#3a0d78"/></linearGradient>
+  <linearGradient id="fadeC" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fff"/><stop offset=".95" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <mask id="mC"><rect width="1080" height="640" fill="url(#fadeC)"/></mask></defs><g mask="url(#mC)">
+  <g id="cBack"><path d="M0,70 L70,58 L150,95 L230,120 L330,150 L470,135 L560,155 L680,138 L800,150 L880,110 L960,62 L1080,70 V640 H0Z" fill="#4b1792"/>
+  <path d="M0,70 L70,58 L150,95 L230,120 L330,150 L470,135 L560,155 L680,138 L800,150 L880,110 L960,62 L1080,70" fill="none" stroke="#f7c95a" stroke-opacity=".45" stroke-width="2"/></g>
+  <g id="cFront"><path d="M0,170 L90,120 L200,185 L320,160 L430,205 L540,175 L660,210 L770,165 L880,190 L980,125 L1080,165 V640 H0Z" fill="url(#siete)"/>
+  <path d="M0,170 L90,120 L200,185 L320,160 L430,205 L540,175 L660,210 L770,165 L880,190 L980,125 L1080,165" fill="none" stroke="#ffd98a" stroke-opacity=".7" stroke-width="3"/>
+  ${cardon(160,170,1)}${cardon(250,178,.7)}${cardon(840,182,.85)}${cardon(925,160,1.1)}${cardon(470,194,.6)}</g></g>
+  <g id="dancers">${dancer('dg1','g',58,false)}${dancer('dp1','p',118,true)}${dancer('dp2','p',962,false)}${dancer('dg2','g',1022,true)}</g>`;
+ $('cerros').innerHTML=s})();
+// top band of motifs above the card (horizontal)
+(function(){let s='<svg width="1080" height="300" viewBox="0 0 1080 300">';const r=rng(77);
+ for(let i=0;i<6;i++){s+=`<g id="tb${i}" transform="translate(${200+i*118} 200) scale(.62)" opacity=".95">${folk[['guitarra','bombo','chakana','sol','mate','cardon'][i]]()}</g>`}
+ $('topBandWrap').innerHTML=s+'</svg>'})();
+
+/* ---------- Sol de Mayo ---------- */
+(function(){let s='<defs><radialGradient id="sg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset=".35" stop-color="#f7c95a" stop-opacity=".22"/><stop offset="1" stop-color="#f7c95a" stop-opacity="0"/></radialGradient></defs><g id="sunRays">';
+ for(let i=0;i<32;i++){const a=i*360/32;s+=i%2?`<path d="M-10 -120 Q -26 -260 0 -420 Q 26 -260 10 -120 Z" fill="#ffd877" opacity=".22" transform="rotate(${a})"/>`
+  :`<path d="M-14 -120 L0 -430 L14 -120 Z" fill="#fff1c2" opacity=".28" transform="rotate(${a})"/>`}
+ s+='</g><circle r="440" fill="url(#sg)"/>';$('sun').innerHTML=s})();
+
+/* ---------- logos layout ---------- */
+const logos=[['l1',178,.70],['l2',317,.70],['l3',504,.70],['l4',718,.70],['l5',883,.70]];
+function placeLogos(){logos.forEach(([id,x,sc])=>{const im=$(id);im.style.width=(im.naturalWidth*sc)+'px';im.style.left=(x-im.naturalWidth*sc/2)+'px';im.style.marginTop=(-im.naturalHeight*sc/2)+'px'})}
+
+/* ---------- canvases ---------- */
+const fb=$('fxBack').getContext('2d'), ff=$('fxFront').getContext('2d'), rc=$('rings').getContext('2d'), lc=$('leak').getContext('2d'), gc=$('grain').getContext('2d');
+const R=rng(1234);
+const embers=[...Array(70)].map(()=>({x:R()*W,y:R()*H,s:1.5+R()*4.5,sp:(1+Math.floor(R()*3)),ph:R()*6.28,a:.35+R()*.6,sw:10+R()*40}));
+const panu=[{y:1080,s:1.1,ph:0,dir:1,off:0},{y:420,s:.8,ph:2,dir:-1,off:.45},{y:760,s:.95,ph:4,dir:1,off:.72}];
+const grainImg=gc.createImageData(540,960);
+
+function drawPanuelo(ctx,x,y,s,t,ph){
+ // pañuelo de zamba: cloth with 4 waving corners
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(Math.sin(t*2+ph)*.35);
+ const w=(i)=>Math.sin(t*6+ph+i*1.7)*16;
+ const p=[[-60,-50+w(0)],[60+w(1)*.6,-60],[70,55+w(2)],[-55+w(3)*.6,60]];
+ ctx.beginPath();ctx.moveTo(...p[0]);
+ for(let i=0;i<4;i++){const a=p[i],b=p[(i+1)%4];const mx=(a[0]+b[0])/2+w(i+2)*.9,my=(a[1]+b[1])/2+w(i+5)*.9;ctx.quadraticCurveTo(mx,my,b[0],b[1])}
+ const g=ctx.createLinearGradient(-60,-60,70,60);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(230,220,255,.75)');g.addColorStop(1,'rgba(255,255,255,.9)');
+ ctx.fillStyle=g;ctx.shadowColor='rgba(20,0,50,.35)';ctx.shadowBlur=20;ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='rgba(120,60,200,.25)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(p[0][0]*.6,p[0][1]*.6);ctx.quadraticCurveTo(w(7),w(8),p[2][0]*.6,p[2][1]*.6);ctx.stroke();
+ ctx.restore();
+}
+
+/* ---------- beats (ritmo de chacarera, 6/8 ~ 120bpm) ---------- */
+const hits=[1.55,1.95,2.35]; // slams of PEÑA CENA SHOW
+function shake(t){let x=0,y=0,z=0;for(const h of hits){const d=t-h;if(d>=0&&d<.45){const k=Math.exp(-d*11);x+=Math.sin(d*90)*14*k;y+=Math.cos(d*77)*10*k;z+=.03*k}}
+ // gentle bombo pulse every 1.5s after intro (chacarera accent)
+ if(t>5.5&&t<14.3){const d=((t-5.5)%1.5);z+=.008*Math.exp(-d*8);const d2=((t-5.5+.75)%1.5);z+=.004*Math.exp(-d2*10)}
+ return{x,y,z}}
+
+function setT(el,tr,op){el.style.transform=tr;if(op!==undefined)el.style.opacity=op}
+
+function render(t){
+ t=((t%DUR)+DUR)%DUR;
+ const sh=shake(t);
+ const zoom=1+.035*eInOut(seg(t,0,14.4))+sh.z;
+ setT($('cam'),`translate(${sh.x}px,${sh.y}px) scale(${zoom})`);
+
+ // background & strips
+ const bgIn=eOut(seg(t,0,.8));
+ $('bgGrad').style.opacity=bgIn;
+ $('bgGrad').style.filter=`hue-rotate(${Math.sin(t/DUR*Math.PI*2)*8}deg) brightness(${1+.06*Math.sin(t*4.19)*(t>5.5?1:0)})`;
+ const stripIn=eOut5(seg(t,.1,1.1));
+ const per=id=>+$(id).firstChild.dataset.period, f=t/DUR;
+ setT($('stripL'),`translate(${-170*(1-stripIn)}px,0)`,stripIn);
+ $('stripL').firstChild.style.transform=`translateY(${-f*per('stripL')}px)`;
+ setT($('stripR'),`translate(${170*(1-stripIn)}px,0)`,stripIn);
+ $('stripR').firstChild.style.transform=`translateY(${(f-1)*per('stripR')}px)`;
+ $('cardL').firstChild.style.transform=`translateY(${-f*per('cardL')}px)`;
+ $('cardR').firstChild.style.transform=`translateY(${(f-1)*per('cardR')}px)`;
+
+ $('cardTop').firstChild.style.transform=`translateX(${-f*per('cardTop')}px)`;
+ $('st1').style.strokeDashoffset=-t*18; $('st2').style.strokeDashoffset=t*10;
+ $('stitch').style.opacity=eOut(seg(t,1.0,1.8));
+ // cerros rise, dancers dance la zamba
+ const cr=eOut5(seg(t,2.9,3.9));
+ $('cBack').setAttribute('transform',`translate(0 ${(1-cr)*260})`);
+ $('cFront').setAttribute('transform',`translate(0 ${(1-cr)*340})`);
+ const dIn=clamp(seg(t,3.5,4.2));$('dancers').style.opacity=dIn;
+ [['dg1',1],['dp1',-1],['dp2',1],['dg2',-1]].forEach(([id,dir],i)=>{const ph=t*2.1+(i>1?Math.PI:0);
+  const near=Math.sin(t*1.05+(i>1?1:0))*9*dir;const hop=Math.max(0,Math.sin(t*8.4+i))*3*(id[1]=='g'?1:.4);
+  $(id).setAttribute('transform',`translate(${near} ${-hop+(1-dIn)*30}) rotate(${Math.sin(ph)*5})`);
+  $(id+'pan').setAttribute('transform',`translate(30 -142) rotate(${Math.sin(t*7+i)*28-10})`);
+  if(id[1]=='p')$(id+'skirt').setAttribute('transform',`translate(0 -84) scale(${1+.16*Math.sin(t*4.2+i)} 1) skewX(${Math.sin(t*2.1+i)*12}) translate(0 84)`);
+  else{$(id+'l1').setAttribute('transform',`translate(0 ${-Math.max(0,Math.sin(t*8.4))*7})`);$(id+'l2').setAttribute('transform',`translate(0 ${-Math.max(0,-Math.sin(t*8.4))*7})`)}
+ });
+ // card flip
+ const cp=seg(t,.35,1.25);
+ const cardRot=lerp(78,0,eBack(cp)), cardS=lerp(.7,1,eOut(cp));
+ const floatY=Math.sin(t*1.3)*4*(t>2?1:0);
+ setT($('card'),`perspective(1400px) translateY(${floatY}px) rotateX(${cardRot}deg) scale(${cardS}) rotateZ(${Math.sin(t*.9)*.25}deg)`,clamp(cp*3));
+ // top band motifs pop one by one
+ for(let i=0;i<6;i++){const p=seg(t,.9+i*.07,1.4+i*.07);const g=$('tb'+i);
+  g.setAttribute('transform',`translate(${236+i*118} ${232+(1-eBack(p))*40+Math.sin(t*3+i)*3}) scale(${.62*eBack(p)}) translate(-80 -65)`);g.setAttribute('opacity',clamp(p*2)*.95)}
+
+ // sun
+ const sunIn=eOut(seg(t,1.4,2.6));
+ setT($('sun'),`rotate(${t*9}deg) scale(${.4+.6*sunIn+.04*Math.sin(t*2.1)})`,sunIn*(.85+.15*Math.sin(t*3)));
+
+ // AURA neon flicker
+ const fl=[.75,.8,.9,.95,1.05,1.12,1.3];let on=t>=1.3?1:0;
+ for(let i=0;i<fl.length-1;i++)if(t>=fl[i]&&t<fl[i+1])on=i%2?0.15:0.9;
+ if(t<.75)on=0;
+ const glow=8+6*Math.sin(t*5);
+ setT($('aura'),`translateY(${(1-eOut(seg(t,.7,1.3)))*-30}px) scale(${1+.015*Math.sin(t*2.5)})`,on);
+ $('aura').style.filter=`drop-shadow(0 0 ${glow}px rgba(200,120,255,.9)) drop-shadow(0 0 ${glow*2.5}px rgba(160,60,255,.6))`;
+
+ // VIERNES 18
+ const vp=seg(t,1.15,1.65);
+ setT($('viernes'),`translateY(${(1-eBack(vp))*-60}px)`,clamp(vp*2.5));
+ $('viernes').style.letterSpacing=`${lerp(30,1,eOut(vp))}px`;
+
+ // PEÑA CENA SHOW slams
+ ['w1','w2','w3'].forEach((id,i)=>{const h=hits[i];const p=seg(t,h-.22,h);const el=$(id);
+  const after=t-h;let bounce=after>0&&after<.5?Math.sin(after*22)*Math.exp(-after*9)*.06:0;
+  const beat=t>5.5?.012*Math.exp(-(((t-5.5-i*.25)%1.5))*7):0;
+  const s=lerp(3.2,1,eOut5(p))+bounce+beat;
+  const wob=t>2.6?Math.sin(t*1.7+i*1.3)*1.2:0;
+  setT(el,`translateY(${Math.sin(t*1.3)*4*(t>2?1:0)}px) scale(${s}) rotate(${wob}deg)`,clamp(p*1.6));
+  el.style.filter=`blur(${(1-eOut(p))*14}px) drop-shadow(0 10px 14px rgba(30,0,60,.6))`;
+  // golden shine sweep
+  const sw=[3.0,7.6,12.1];let pos=100;for(const s0 of sw){const q=seg(t,s0+i*.12,s0+i*.12+.9);if(q>0&&q<1)pos=lerp(100,0,eInOut(q))}
+  el.style.backgroundPosition=`${pos}% 0`;
+ });
+
+ // 22 HS
+ const hp=seg(t,2.75,3.2);
+ setT($('hs'),`scale(${eBack(hp)*(1+(t>5.5?.02*Math.exp(-((t-5.5+.4)%1.5)*7):0))}) rotate(${(1-eOut(hp))*-12}deg)`,clamp(hp*3));
+
+ // 3 BANDAS EN VIVO (mask from center + tracking)
+ const bp=seg(t,3.05,3.65);const ins=50*(1-eOut(bp));
+ $('bandas').style.clipPath=`inset(0 ${ins}% 0 ${ins}%)`;
+ $('bandas').style.letterSpacing=`${lerp(14,1,eOut(bp))}px`;
+ setT($('bandas'),`translateY(${Math.sin(t*1.3)*4*(t>2?1:0)}px)`,bp>0?1:0);
+
+ // singers
+ const sp=seg(t,3.3,4.5);
+ const sy=(1-eOut5(sp))*420;
+ setT($('singers'),`translateY(${sy}px) scale(${lerp(1.12,1,eOut(sp))})`,clamp(sp*2));
+ $('singers').style.filter=`blur(${(1-eOut(sp))*16}px) brightness(${lerp(.3,1,eOut(sp))})`;
+ // spotlight cycle: Isaías -> Rosario -> Cristian
+ const spots=[['sI',7.0,'n1'],['sR',8.9,'n2'],['sC',10.8,'n3']];
+ const anyOn=spots.reduce((m,[,a])=>Math.max(m,Math.sin(Math.PI*seg(t,a,a+1.9))),0);
+ spots.forEach(([id,a,nid],i)=>{const k=Math.sin(Math.PI*seg(t,a,a+1.9));
+  const breathe=Math.sin(t*2.2+i*2)*.004;
+  const ox=[260,540,880][i], oy=560;
+  const el=$(id);el.style.transformOrigin=`${ox}px ${oy}px`;
+  el.style.transform=`scale(${1+breathe+k*.025}) translateY(${-k*6}px)`;
+  el.style.filter=`brightness(${1-anyOn*.28+k*.38}) saturate(${1+k*.15}) drop-shadow(0 0 ${k*28}px rgba(247,201,90,${k*.55}))`;
+  const n=$(nid);n.style.color=k>.01?`rgb(255,${Math.round(255-k*55)},${Math.round(255-k*165)})`:'#fff';
+  n.dataset.k=k;
+ });
+
+ // names reveal
+ ['n1','n2','n3'].forEach((id,i)=>{const lines=$(id).querySelectorAll('.clip>span');const k=+$(id).dataset.k||0;
+  lines.forEach((ln,j)=>{const p=eOut5(seg(t,4.15+i*.16+j*.09,4.7+i*.16+j*.09));ln.style.transform=`translateY(${(1-p)*110}%)`});
+  $(id).style.transform=`scale(${1+k*.12})`;
+  $(id).style.textShadow=`0 4px 14px rgba(0,0,0,.7), 0 0 ${k*24}px rgba(247,201,90,${k*.8})`;
+ });
+
+ // info: dirección + reservas
+ [['pAddr',5.0],['pTel',5.18]].forEach(([id,a],i)=>{const p=seg(t,a,a+.55);const cta=Math.sin(Math.PI*seg(t,12.9+i*.15,13.6+i*.15));
+  setT($(id),`translateY(${(1-eOut5(p))*40}px) scale(${lerp(.6,1,eBack(p))*(1+cta*.07)})`,clamp(p*2.5));
+  $(id).style.boxShadow=`0 6px 18px rgba(10,0,30,.5), 0 0 ${cta*26}px rgba(247,201,90,${cta*.9})`});
+ const pinB=t>5.6?Math.abs(Math.sin((t-5.6)*Math.PI/1.5))*Math.exp(-((t-5.6)%3)*2):0;
+ $('icPin').style.transform=`translateY(${-pinB*7}px)`;
+ const ring=((t-5.8)%3+3)%3;$('icTel').style.transform=`rotate(${t>5.8&&ring<.6?Math.sin(ring*60)*16*(1-ring/.6):0}deg)`;
+ // derecho
+ const dp=seg(t,4.75,5.35);
+ setT($('derecho'),`translateY(${(1-eOut(dp))*20}px)`,dp);
+ $('derecho').style.letterSpacing=`${lerp(12,1,eOut(dp))}px`;
+
+ // sponsors band
+ const bandP=eOut5(seg(t,4.5,5.1));
+ setT($('band'),`translateY(${(1-bandP)*160}px)`);
+ logos.forEach(([id],i)=>{const p=seg(t,4.85+i*.09,5.35+i*.09);const sheen=[8.4,12.6].reduce((m,s0)=>Math.max(m,Math.sin(Math.PI*seg(t,s0+i*.1,s0+i*.1+.45))),0);
+  setT($(id),`scale(${eBack(p)*(1+sheen*.08)}) rotate(${(1-eOut(p))*(i%2?14:-14)}deg)`,clamp(p*2));
+  $(id).style.filter=`brightness(${1+sheen*.6}) drop-shadow(0 0 ${sheen*14}px rgba(255,255,255,.7))`});
+
+ /* --- fx back: pañuelos de zamba --- */
+ fb.clearRect(0,0,W,H);
+ if(t>2.2)panu.forEach((p,i)=>{const life=((t-2.2)/(DUR-2.2)+p.off)%1;const fade=Math.min(1,Math.sin(Math.PI*life)*2.2)*clamp((t-2.2)*2)*clamp((14.4-t)*2+.0);
+  const x=p.dir>0?lerp(-160,W+160,life):lerp(W+160,-160,life);const y=p.y+Math.sin(life*Math.PI*3+p.ph)*70;
+  fb.globalAlpha=Math.max(0,fade)*.85;drawPanuelo(fb,x,y,p.s,t,p.ph)});
+ fb.globalAlpha=1;
+
+ /* --- bombo rings behind title --- */
+ rc.clearRect(0,0,W,H);
+ const ringTimes=[...hits];for(let b=5.5;b<14;b+=1.5)ringTimes.push(b);
+ for(const rt of ringTimes){const d=t-rt;if(d<0||d>1.2)continue;const p=d/1.2;
+  rc.save();rc.translate(540,640);rc.strokeStyle=`rgba(255,${rt<3?240:215},${rt<3?255:140},${(1-p)*.5})`;rc.lineWidth=10*(1-p)+1;
+  const RR=180+eOut(p)*(rt<3?420:330),amp=16*(1-p)+4;rc.rotate(d*.4);rc.beginPath();
+  for(let k=0;k<=48;k++){const a=k/48*Math.PI*2,r=RR+(k%2?amp:-amp);k?rc.lineTo(Math.cos(a)*r,Math.sin(a)*r):rc.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+  rc.closePath();rc.stroke();rc.lineWidth=2;rc.beginPath();rc.arc(0,0,RR-amp,0,Math.PI*2);rc.stroke();rc.beginPath();rc.arc(0,0,RR+amp,0,Math.PI*2);rc.stroke();rc.restore()}
+
+ /* --- fx front: brasas del fogón --- */
+ ff.clearRect(0,0,W,H);
+ const emIn=clamp((t-1.5)/1.5)*clamp((14.6-t)/.5);
+ ff.globalCompositeOperation='lighter';
+ for(const e of embers){const y=((e.y-(t/DUR)*H*e.sp)%H+H)%H;const x=e.x+Math.sin(t*1.5+e.ph)*e.sw;
+  const tw=.6+.4*Math.sin(t*7+e.ph*3);const a=e.a*tw*emIn;if(a<.02)continue;
+  const g=ff.createRadialGradient(x,y,0,x,y,e.s*4);g.addColorStop(0,`rgba(255,236,170,${a})`);g.addColorStop(.35,`rgba(247,180,70,${a*.6})`);g.addColorStop(1,'rgba(247,150,40,0)');
+  ff.fillStyle=g;ff.beginPath();ff.arc(x,y,e.s*4,0,Math.PI*2);ff.fill()}
+ ff.globalCompositeOperation='source-over';
+
+ /* --- light leak --- */
+ lc.clearRect(0,0,W,H);
+ for(const [a,b,c] of [[0,1.6,'255,140,60'],[6.2,8.0,'255,90,200'],[13.4,15,'255,170,80']]){const p=seg(t,a,b);if(p<=0||p>=1)continue;
+  const k=Math.sin(Math.PI*p);const x=lerp(-300,W+300,p),y=lerp(300,1500,p);
+  const g=lc.createRadialGradient(x,y,0,x,y,700);g.addColorStop(0,`rgba(${c},${.55*k})`);g.addColorStop(1,`rgba(${c},0)`);lc.fillStyle=g;lc.fillRect(0,0,W,H)}
+
+ /* --- film grain (seeded per frame) --- */
+ const gr=rng(Math.floor(t*30)+1),d=grainImg.data;for(let i=0;i<d.length;i+=4){const v=gr()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ gc.putImageData(grainImg,0,0);
+
+ // global fade in/out (loop)
+ $('fade').style.opacity=Math.max(1-seg(t,0,.45),seg(t,14.45,15));
+}
+
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);$('viewport').style.transform=`scale(${s})`}
+const params=new URLSearchParams(location.search);
+window.renderAt=render;
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{placeLogos();render(0);return true});
+if(params.has('render')){$('viewport').style.transform='none';document.body.style.display='block'}
+else{addEventListener('resize',fit);fit();window.ready.then(()=>{const t0=performance.now();(function loop(){render((performance.now()-t0)/1000);requestAnimationFrame(loop)})()})}
+</script>
+</body>
+</html>

@@ -46,12 +46,13 @@ body{display:flex;align-items:center;justify-content:center}
 #band .logo{position:absolute;top:69px;transform-origin:50% 50%}
 #aura{position:absolute;left:540px;top:44px;width:300px;margin-left:-150px}
 #derecho{position:absolute;font-family:'Montserrat',sans-serif;font-weight:800;font-size:22px;letter-spacing:1px;top:1674px;text-shadow:0 3px 10px rgba(0,0,0,.6)}
+#cardL,#cardR,#topBandWrap,#dancers,#st2{display:none!important}
 #cerros{position:absolute;left:0;top:880px;width:1080px;height:640px;overflow:visible}
 #cardTop{position:absolute;left:0;top:0;width:726px;height:44px;overflow:hidden}
 #stitch{position:absolute;inset:0;width:726px;height:900px}
 .gold{color:#ffe2a0}
 canvas{position:absolute;left:0;top:0;pointer-events:none}
-#grain{mix-blend-mode:overlay;opacity:.12}
+#grain{mix-blend-mode:overlay;opacity:.07}
 #leak{mix-blend-mode:screen}
 #vignette{position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 45%,rgba(0,0,0,0) 60%,rgba(8,0,20,.55) 100%);pointer-events:none}
 #fade{position:absolute;inset:0;background:#12022a;pointer-events:none}
@@ -61,8 +62,8 @@ canvas{position:absolute;left:0;top:0;pointer-events:none}
 <div id="viewport">
  <div id="cam">
   <div id="bgGrad"></div>
-  <div class="strip" id="stripL" style="left:0;width:150px"></div>
-  <div class="strip" id="stripR" style="left:930px;width:150px"></div>
+  <div class="strip" id="stripL" style="left:20px;width:40px"></div>
+  <div class="strip" id="stripR" style="left:1020px;width:40px"></div>
   <div id="card"><div class="inner">
     <div class="strip" id="cardL" style="left:0;top:44px;width:120px;height:856px"></div>
     <div class="strip" id="cardR" style="left:606px;top:44px;width:120px;height:856px"></div>
@@ -173,8 +174,12 @@ function stripSVG(w,cells,seed){
   s+=`<g transform="translate(0 ${y})${rot}" opacity="${.8+r()*.2}">${motifs[m](80)}</g>`});
  return s+'</svg>';
 }
-$('stripL').innerHTML=aguayo(150,'L');
-$('stripR').innerHTML=aguayo(150,'R');
+// borde fino tejido (minimal)
+const slim=uid=>`<svg data-period="96" width="40" height="${1920+96}" viewBox="0 0 40 ${1920+96}"><defs><pattern id="sl${uid}" width="40" height="48" patternUnits="userSpaceOnUse">
+ <rect width="40" height="48" fill="#3b0b74"/><rect width="4" height="48" fill="#f7c95a"/><rect x="36" width="4" height="48" fill="#f7c95a"/><rect x="4" width="3" height="48" fill="#c8102e"/><rect x="33" width="3" height="48" fill="#c8102e"/>
+ <path d="M20,13 l11,11 l-11,11 l-11,-11z" fill="#fff"/><path d="M20,19 l5,5 l-5,5 l-5,-5z" fill="#d6337f"/></pattern></defs><rect width="40" height="${1920+96}" fill="url(#sl${uid})"/></svg>`;
+$('stripL').innerHTML=slim('L');
+$('stripR').innerHTML=slim('R');
 $('cardTop').innerHTML=`<svg data-period="96" width="822" height="44" viewBox="0 0 822 44"><defs><pattern id="ct" width="48" height="44" patternUnits="userSpaceOnUse">
  <rect width="48" height="44" fill="#3b0b74"/><rect width="48" height="5" fill="#f7c95a"/><rect y="5" width="48" height="3" fill="#c8102e"/><rect y="36" width="48" height="3" fill="#c8102e"/><rect y="39" width="48" height="5" fill="#f7c95a"/>
  <path d="M24,11 h5 v5 h5 v6 h-5 v5 h-5 v5 h-0 h-0 v-5 h-5 v-5 h-5 v-6 h5 v-5 h5z" fill="#fff"/><path d="M24,17 l5,5 l-5,5 l-5,-5z" fill="#d6337f"/>
@@ -208,9 +213,9 @@ $('cardR').innerHTML=folkSVG(120,12,5);
   <mask id="mC"><rect width="1080" height="640" fill="url(#fadeC)"/></mask></defs><g mask="url(#mC)">
   <g id="cBack"><path d="M0,70 L70,58 L150,95 L230,120 L330,150 L470,135 L560,155 L680,138 L800,150 L880,110 L960,62 L1080,70 V640 H0Z" fill="#4b1792"/>
   <path d="M0,70 L70,58 L150,95 L230,120 L330,150 L470,135 L560,155 L680,138 L800,150 L880,110 L960,62 L1080,70" fill="none" stroke="#f7c95a" stroke-opacity=".45" stroke-width="2"/></g>
-  <g id="cFront"><path d="M0,170 L90,120 L200,185 L320,160 L430,205 L540,175 L660,210 L770,165 L880,190 L980,125 L1080,165 V640 H0Z" fill="url(#siete)"/>
+  <g id="cFront"><path d="M0,170 L90,120 L200,185 L320,160 L430,205 L540,175 L660,210 L770,165 L880,190 L980,125 L1080,165 V640 H0Z" fill="#4a138c"/>
   <path d="M0,170 L90,120 L200,185 L320,160 L430,205 L540,175 L660,210 L770,165 L880,190 L980,125 L1080,165" fill="none" stroke="#ffd98a" stroke-opacity=".7" stroke-width="3"/>
-  ${cardon(160,170,1)}${cardon(250,178,.7)}${cardon(840,182,.85)}${cardon(925,160,1.1)}${cardon(470,194,.6)}</g></g>
+  ${cardon(160,170,.9)}${cardon(925,160,1)}</g></g>
   <g id="dancers">${dancer('dg1','g',58,false)}${dancer('dp1','p',118,true)}${dancer('dp2','p',962,false)}${dancer('dg2','g',1022,true)}</g>`;
  $('cerros').innerHTML=s})();
 // top band of motifs above the card (horizontal)
@@ -231,8 +236,8 @@ function placeLogos(){logos.forEach(([id,x,sc])=>{const im=$(id);im.style.width=
 /* ---------- canvases ---------- */
 const fb=$('fxBack').getContext('2d'), ff=$('fxFront').getContext('2d'), rc=$('rings').getContext('2d'), lc=$('leak').getContext('2d'), gc=$('grain').getContext('2d');
 const R=rng(1234);
-const embers=[...Array(70)].map(()=>({x:R()*W,y:R()*H,s:1.5+R()*4.5,sp:(1+Math.floor(R()*3)),ph:R()*6.28,a:.35+R()*.6,sw:10+R()*40}));
-const panu=[{y:1080,s:1.1,ph:0,dir:1,off:0},{y:420,s:.8,ph:2,dir:-1,off:.45},{y:760,s:.95,ph:4,dir:1,off:.72}];
+const embers=[...Array(28)].map(()=>({x:R()*W,y:R()*H,s:1.5+R()*4.5,sp:(1+Math.floor(R()*3)),ph:R()*6.28,a:.35+R()*.6,sw:10+R()*40}));
+const panu=[{y:1080,s:1,ph:0,dir:1,off:0}];
 const grainImg=gc.createImageData(540,960);
 
 function drawPanuelo(ctx,x,y,s,t,ph){
@@ -270,9 +275,9 @@ function render(t){
  $('bgGrad').style.filter=`hue-rotate(${Math.sin(t/DUR*Math.PI*2)*8}deg) brightness(${1+.06*Math.sin(t*4.19)*(t>5.5?1:0)})`;
  const stripIn=eOut5(seg(t,.1,1.1));
  const per=id=>+$(id).firstChild.dataset.period, f=t/DUR;
- setT($('stripL'),`translate(${-170*(1-stripIn)}px,0)`,stripIn);
+ setT($('stripL'),`translate(${-50*(1-stripIn)}px,0)`,stripIn);
  $('stripL').firstChild.style.transform=`translateY(${-f*per('stripL')}px)`;
- setT($('stripR'),`translate(${170*(1-stripIn)}px,0)`,stripIn);
+ setT($('stripR'),`translate(${50*(1-stripIn)}px,0)`,stripIn);
  $('stripR').firstChild.style.transform=`translateY(${(f-1)*per('stripR')}px)`;
  $('cardL').firstChild.style.transform=`translateY(${-f*per('cardL')}px)`;
  $('cardR').firstChild.style.transform=`translateY(${(f-1)*per('cardR')}px)`;
@@ -303,7 +308,7 @@ function render(t){
 
  // sun
  const sunIn=eOut(seg(t,1.4,2.6));
- setT($('sun'),`rotate(${t*9}deg) scale(${.4+.6*sunIn+.04*Math.sin(t*2.1)})`,sunIn*(.85+.15*Math.sin(t*3)));
+ setT($('sun'),`rotate(${t*9}deg) scale(${.4+.6*sunIn+.04*Math.sin(t*2.1)})`,sunIn*(.5+.08*Math.sin(t*3)));
 
  // AURA neon flicker
  const fl=[.75,.8,.9,.95,1.05,1.12,1.3];let on=t>=1.3?1:0;
