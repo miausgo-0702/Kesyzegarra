@@ -5,6 +5,8 @@ import type { PublicUser, Role } from "../shared/types.js"
 
 export interface StoredUser extends PublicUser {
   passHash: string
+  /** Momento del último cambio de contraseña: invalida las sesiones anteriores. */
+  pwChangedAt?: number
 }
 
 const SECRET = (() => {
@@ -48,7 +50,7 @@ export function createToken(id: string, role: Role) {
   return `${body}.${sign(body)}`
 }
 
-export function readToken(token?: string | null): { id: string; role: Role } | null {
+export function readToken(token?: string | null): { id: string; role: Role; issuedAt: number } | null {
   if (!token) return null
   const parts = token.split(".")
   if (parts.length !== 4) return null
@@ -57,10 +59,10 @@ export function readToken(token?: string | null): { id: string; role: Role } | n
   const good = sign(body)
   if (sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null
   if (Number(exp) < Date.now()) return null
-  return { id, role: role as Role }
+  return { id, role: role as Role, issuedAt: Number(exp) - 30 * 86400000 }
 }
 
 /** Llave para que un visitante sin cuenta vuelva a ver su conversación. */
 export const threadKey = (threadId: string) => sign(`thread:${threadId}`).slice(0, 24)
 
-export const toPublic = ({ passHash: _p, ...u }: StoredUser): PublicUser => u
+export const toPublic = ({ passHash: _p, pwChangedAt: _c, ...u }: StoredUser): PublicUser => u

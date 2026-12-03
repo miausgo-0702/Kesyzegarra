@@ -15,6 +15,7 @@ Tienda web completa para **Dr Oudh Aroma**: una parte para clientes y otra para 
 
 **Para los dueños (`/admin`)**
 - **Resumen**: indicadores, mensajes y registros por día, perfumes por familia, stock bajo y favoritos.
+- **Contraseña**: en **Ajustes → Contraseña de administración** se cambia la clave (con la actual, la nueva repetida e indicador de seguridad). Al cambiarla se cierran las sesiones abiertas en otros dispositivos.
 - **Perfumes**: alta, edición y borrado. Las fotos se suben arrastrándolas, se optimizan solas y se reordenan. El botón **Completar con IA** rellena la ficha a partir del nombre o la foto, y cada perfume se analiza al guardarlo.
 - **Mensajes**: bandeja con no leídos, respuesta, cierre y acceso directo al WhatsApp del cliente.
 - **Clientes**: lista de cuentas, permisos de administrador y borrado.
@@ -100,6 +101,7 @@ DATA_DIR=/ruta/a/datos ADMIN_EMAIL=dueños@tu-dominio.com AUTH_SECRET=un-secreto
 |---|---|
 | `ADMIN_EMAIL` | Email (o varios separados por coma) que es administrador. **Obligatorio en producción.** |
 | `AUTH_SECRET` | Firma las sesiones. Si falta, se genera uno y se guarda en la carpeta de datos. |
+| `ADMIN_RESET_PASSWORD` | Sólo si olvidaste la clave: al reiniciar, se la pone a la cuenta del primer `ADMIN_EMAIL` (la crea si no existe). Borrala después y cambiá la clave desde **Ajustes**. |
 | `ANTHROPIC_API_KEY` | Activa Claude para los análisis y la lectura de fotos. Con ella, Claude actúa como perfumista experto, busca en la web cuando el perfume es poco conocido o reciente y reconoce prácticamente cualquier perfume del mundo, citando las fuentes. Sin ella funciona el motor olfativo propio (369 notas, más de 200 perfumes célebres —85 árabes— y 36 casas árabes reconocidas). |
 | `DATA_DIR` | Carpeta de datos y fotos en servidores con disco (por defecto `.data`). |
 | `BLOB_READ_WRITE_TOKEN` | Guarda datos y fotos en Vercel Blob. |

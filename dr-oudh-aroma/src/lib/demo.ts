@@ -127,7 +127,9 @@ export async function demoApi(path: string, method: string, body: any, token: st
   if (pathname === "/auth/me") {
     if (!me) throw new DemoError(401, "Sesión vencida")
     if (method === "PATCH") {
-      if (body.password && body.currentPassword !== me.password) throw new DemoError(400, "La contraseña actual no coincide")
+      if (body.password && body.currentPassword !== me.password) throw new DemoError(400, "La contraseña actual no es correcta")
+      if (body.password && String(body.password).length < 8) throw new DemoError(400, "La nueva contraseña debe tener al menos 8 caracteres")
+      if (body.password && body.password === me.password) throw new DemoError(400, "La nueva contraseña tiene que ser distinta de la actual")
       Object.assign(me, { name: body.name ?? me.name, phone: body.phone ?? me.phone, favorites: body.favorites ?? me.favorites, ...(body.password ? { password: body.password } : {}) })
       return done(pub(me))
     }

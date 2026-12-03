@@ -85,6 +85,7 @@ export default function Auth({ mode }: { mode: "login" | "register" }) {
               <p className="mt-1 text-foreground/80">
                 Email <b>admin@demo.com</b> · contraseña <b>demo1234</b>
               </p>
+              <p className="mt-1 text-xs text-foreground/60">Si la cambiaste en Ajustes, usá la nueva (sólo vale en este dispositivo).</p>
             </div>
           ) : null}
           <p className="mt-6 text-center text-sm text-muted-foreground">

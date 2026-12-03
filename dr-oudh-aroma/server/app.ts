@@ -76,7 +76,29 @@ function session(req: Req, s: State): StoredUser | null {
   const h = String(req.headers.authorization ?? "")
   const tok = readToken(h.startsWith("Bearer ") ? h.slice(7) : null)
   if (!tok) return null
-  return s.users.find((u) => u.id === tok.id) ?? null
+  const u = s.users.find((x) => x.id === tok.id)
+  // Una sesión abierta antes del último cambio de contraseña ya no vale.
+  if (!u || (u.pwChangedAt && tok.issuedAt < u.pwChangedAt - 1000)) return null
+  return u
+}
+
+/* Recuperación: si los dueños olvidan la clave, definen ADMIN_RESET_PASSWORD
+   y al iniciar se aplica a la cuenta de ADMIN_EMAIL (que se crea si no existe). */
+let resetChecked = false
+async function applyAdminReset() {
+  if (resetChecked) return
+  resetChecked = true
+  const pass = process.env.ADMIN_RESET_PASSWORD
+  const email = ADMIN_EMAILS()[0]
+  if (!pass || !email) return
+  if (pass.length < 8) return console.warn("[auth] ADMIN_RESET_PASSWORD debe tener al menos 8 caracteres; no se aplicó.")
+  await mutate((st) => {
+    const now = Date.now()
+    const u = st.users.find((x) => x.email === email)
+    if (u) Object.assign(u, { passHash: hashPassword(pass), pwChangedAt: now, role: "admin" })
+    else st.users.push({ id: uid("u_"), name: "Administración", email, role: "admin", favorites: [], createdAt: new Date(now).toISOString(), passHash: hashPassword(pass), pwChangedAt: now } as StoredUser)
+  })
+  console.warn(`[auth] Contraseña de ${email} restablecida con ADMIN_RESET_PASSWORD. Borrá esa variable y cambiá la clave desde Ajustes.`)
 }
 function requireUser(req: Req, s: State) {
   return session(req, s) ?? fail(401, "Iniciá sesión para continuar")
@@ -159,6 +181,7 @@ const threadFor = (t: Thread, admin: boolean) => (admin ? t : { ...t, email: t.e
 /* ------------------------------------------------------------------- rutas */
 export async function handle(req: Req, res: ServerResponse) {
   try {
+    await applyAdminReset()
     const url = new URL(req.url ?? "/", "http://x")
     let p = url.pathname
     // Vercel: /api/index?path=... (ver vercel.json)
@@ -233,13 +256,18 @@ export async function handle(req: Req, res: ServerResponse) {
           if (body.phone !== undefined) me.phone = str(body.phone, 40) || undefined
           if (Array.isArray(body.favorites)) me.favorites = body.favorites.map((x) => str(x, 40)).filter((id) => st.perfumes.some((p) => p.id === id)).slice(0, 200)
           if (body.password) {
+            limit(`pw:${me.id}`, 10, 900_000)
             if (!checkPassword(String(body.currentPassword ?? ""), me.passHash)) fail(400, "La contraseña actual no es correcta")
             if (String(body.password).length < 8) fail(400, "La nueva contraseña debe tener al menos 8 caracteres")
+            if (String(body.password).length > 200) fail(400, "La contraseña es demasiado larga")
+            if (checkPassword(String(body.password), me.passHash)) fail(400, "La nueva contraseña tiene que ser distinta de la actual")
             me.passHash = hashPassword(String(body.password))
+            me.pwChangedAt = Date.now()
           }
           return me
         })
-        return ok(toPublic(updated))
+        // Al cambiar la clave se cierran las demás sesiones; esta recibe un token nuevo.
+        return ok(body.password ? { ...toPublic(updated), token: createToken(updated.id, updated.role) } : toPublic(updated))
       }
     }
 

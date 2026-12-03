@@ -85,7 +85,12 @@ export const Api = {
   register: (b: { name: string; email: string; password: string; phone?: string }) => api<{ token: string; user: PublicUser }>("/auth/register", { method: "POST", body: b }),
   login: (b: { email: string; password: string }) => api<{ token: string; user: PublicUser }>("/auth/login", { method: "POST", body: b }),
   me: () => api<PublicUser>("/auth/me"),
-  updateMe: (b: Partial<PublicUser> & { password?: string; currentPassword?: string }) => api<PublicUser>("/auth/me", { method: "PATCH", body: b }),
+  // Al cambiar la contraseña el servidor cierra las otras sesiones y devuelve un token nuevo para esta.
+  updateMe: (b: Partial<PublicUser> & { password?: string; currentPassword?: string }) =>
+    api<PublicUser & { token?: string }>("/auth/me", { method: "PATCH", body: b }).then(({ token, ...u }) => {
+      if (token) store.token = token
+      return u as PublicUser
+    }),
 
   threads: () => {
     const own = store.threads
