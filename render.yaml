@@ -30,7 +30,7 @@ services:
   - type: web
     name: belgrano-stock
     runtime: node
-    plan: starter            # plan pago: siempre encendido y con disco persistente
+    plan: free               # gratis (sin tarjeta). Se duerme tras 15 min sin uso; los teléfonos le re-suben los datos
     region: virginia
     buildCommand: cd belgrano-server && npm ci
     startCommand: node belgrano-server/server.js
@@ -39,13 +39,7 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: BELGRANO_DATA_DIR
-        value: /var/data
       - key: ANTHROPIC_API_KEY
         sync: false          # asistente IA: pegá tu clave de https://console.anthropic.com
       - key: BRAVE_API_KEY
         sync: false          # opcional, fotos de productos: https://api-dashboard.search.brave.com
-    disk:
-      name: belgrano-data
-      mountPath: /var/data
-      sizeGB: 1

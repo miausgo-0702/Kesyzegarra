@@ -1916,7 +1916,7 @@
   function persistirSync() {
     clearTimeout(syncPersT);
     syncPersT = setTimeout(() => {
-      IDB.set('sync', { url: Sync.url, clave: Sync.clave, seq: Sync.seq, base: Sync.base, cola: Sync.cola }).catch(() => {});
+      IDB.set('sync', { url: Sync.url, clave: Sync.clave, seq: Sync.seq, epoca: Sync.epoca, base: Sync.base, cola: Sync.cola }).catch(() => {});
     }, 800);
   }
 
@@ -1932,9 +1932,10 @@
       }
     }
     const ctl = new AbortController();
-    const to = setTimeout(() => ctl.abort(), 30000);
+    const to = setTimeout(() => ctl.abort(), 80000); // el servidor gratis puede tardar ~1 minuto en despertar
+    const lento = setTimeout(() => estadoSync('trabajando', 'Despertando el servidor…'), 6000);
     try {
-      const r = await fetch(normUrl(S.cfg.servidor) + ruta, { method: metodo, headers: h, body, signal: ctl.signal, cache: 'no-store' });
+      const r = await fetch(normUrl(S.cfg.servidor) + ruta, { method: metodo, headers: h, body, signal: ctl.signal, cache: 'no-store' }).finally(() => clearTimeout(lento));
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { const e = new Error(j.error || ('error ' + r.status)); e.status = r.status; throw e; }
       return j;
@@ -1975,6 +1976,15 @@
         const lote = Sync.cola.slice(0, 3000);
         if (lote.length) estadoSync('trabajando', `Enviando ${miles(Sync.cola.length)} cambios…`);
         const j = lote.length ? await llamar('POST', '/api/sync', { desde: Sync.seq, ops: lote }) : await llamar('GET', '/api/sync?desde=' + Sync.seq);
+        if (j.epoca && Sync.epoca && j.epoca !== Sync.epoca) {
+          // El servidor se reinició sin datos: se marca todo lo de este celular para volver a subirlo
+          Sync.epoca = j.epoca; Sync.seq = 0; Sync.cola = [];
+          Sync.base = { pedidos: {}, vencidos: {}, catalogo: {} };
+          difSync(); persistirSync();
+          estadoSync('trabajando', `Recargando el servidor (${miles(Sync.cola.length)})…`);
+          continue;
+        }
+        if (j.epoca) Sync.epoca = j.epoca;
         Sync.cola.splice(0, lote.length);
         difSync(); // lo que se cargó mientras tanto
         const hubo = aplicarRemotos(j.cambios || []);
@@ -2041,13 +2051,13 @@
     try {
       const guardado = await IDB.get('sync').catch(() => null);
       if (guardado && guardado.url === url && guardado.clave === S.cfg.clave && guardado.base) {
-        Object.assign(Sync, { url, clave: S.cfg.clave, seq: guardado.seq || 0, base: guardado.base, cola: guardado.cola || [] });
+        Object.assign(Sync, { url, clave: S.cfg.clave, seq: guardado.seq || 0, epoca: guardado.epoca || null, base: guardado.base, cola: guardado.cola || [] });
         for (const c of ['pedidos', 'vencidos', 'catalogo']) Sync.base[c] = Sync.base[c] || {};
         Sync.listo = true;
         return ciclo();
       }
       const j = await llamar('GET', '/api/sync?desde=0');
-      Object.assign(Sync, { url, clave: S.cfg.clave, seq: 0, base: { pedidos: {}, vencidos: {}, catalogo: {} }, cola: [] });
+      Object.assign(Sync, { url, clave: S.cfg.clave, seq: 0, epoca: j.epoca || null, base: { pedidos: {}, vencidos: {}, catalogo: {} }, cola: [] });
       Sync.listo = true;
       aplicarRemotos(j.cambios || []);
       Sync.seq = j.seq;
@@ -2236,7 +2246,8 @@
     st.className = 'status'; st.textContent = 'Conectando…';
     $('#pActivar').disabled = true;
     try {
-      const h = await fetch(srv + '/api/health', { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+      const avisoLento = setTimeout(() => { st.textContent = 'Despertando el servidor gratis (puede tardar hasta 1 minuto)…'; }, 5000);
+      const h = await fetch(srv + '/api/health', { cache: 'no-store', signal: AbortSignal.timeout(80000) }).then(r => r.json()).catch(() => null).finally(() => clearTimeout(avisoLento));
       if (!h || h.app !== 'belgrano') throw new Error('En esa dirección no hay un servidor de Belgrano. Revisala (la copiás de Render).');
       let clave = $('#pClave').value.trim();
       if (h.libre) {

@@ -67,6 +67,17 @@ function listaEquipo(req) {
     .map(([id, v]) => ({ quien: v.quien, hace: Math.round((ahora - v.t) / 1000), yo: id === yo }));
 }
 function claveOk(req) {
+  // Plan gratis de Render: al dormirse borra el disco y el servidor vuelve "libre".
+  // Si todavía no tiene datos, el primer teléfono que ya tenía la clave la vuelve a poner
+  // (y enseguida le re-sube todo lo que tiene guardado).
+  if (!CLAVE && !process.env.BELGRANO_CLAVE && db.seq === 0) {
+    const dada = String(req.headers['x-clave'] || '');
+    if (dada.length >= 8 && dada.length <= 80 && /^[\w-]+$/.test(dada)) {
+      CLAVE = dada;
+      try { fs.writeFileSync(KEY_FILE, CLAVE + '\n', { mode: 0o600 }); } catch {}
+      console.log('  Clave recuperada desde un teléfono (el servidor había arrancado vacío).');
+    }
+  }
   if (!CLAVE) return false;
   const dada = Buffer.from(String(req.headers['x-clave'] || ''));
   const real = Buffer.from(CLAVE);
@@ -75,10 +86,10 @@ function claveOk(req) {
 
 // ---------- Datos ----------
 // db.cols[col][key] = { v: valor | null (borrado), q: número de cambio }
-let db = { seq: 0, cols: { catalogo: {}, pedidos: {}, vencidos: {} } };
+let db = { seq: 0, epoca: crypto.randomBytes(6).toString('hex'), cols: { catalogo: {}, pedidos: {}, vencidos: {} } };
 try {
   const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-  if (d && d.cols) { db = d; for (const c of COLS) db.cols[c] = db.cols[c] || {}; }
+  if (d && d.cols) { db = d; for (const c of COLS) db.cols[c] = db.cols[c] || {}; if (!db.epoca) db.epoca = crypto.randomBytes(6).toString('hex'); }
 } catch {}
 
 let saveT = null, guardando = false, pendiente = false;
@@ -229,7 +240,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/api/')) {
     cors(res);
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(req, res, 200, { ok: true, app: 'belgrano', seq: db.seq, desde: STARTED, libre: !CLAVE, ia: !!(IA && IA.activa()), fotos: !!(IA && IA.fotos()) });
+    if (url.pathname === '/api/health') return json(req, res, 200, { ok: true, app: 'belgrano', seq: db.seq, desde: STARTED, libre: !CLAVE, epoca: db.epoca, ia: !!(IA && IA.activa()), fotos: !!(IA && IA.fotos()) });
     if (url.pathname === '/api/activar') {
       // Solo funciona una vez: el primer teléfono se queda con la clave nueva
       if (req.method !== 'POST') return json(req, res, 405, { error: 'método' });
@@ -271,7 +282,7 @@ const server = http.createServer(async (req, res) => {
         if (aplicados) guardar();
       } else if (req.method !== 'GET') return json(req, res, 405, { error: 'método' });
       if (desde > db.seq) desde = 0; // el servidor se reinició sin datos: mandar todo
-      return json(req, res, 200, { seq: db.seq, aplicados, cambios: cambiosDesde(desde), equipo: listaEquipo(req) });
+      return json(req, res, 200, { seq: db.seq, epoca: db.epoca, aplicados, cambios: cambiosDesde(desde), equipo: listaEquipo(req) });
     } catch (e) {
       return json(req, res, 400, { error: String(e.message || e) });
     }

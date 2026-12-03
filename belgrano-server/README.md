@@ -7,10 +7,20 @@ las cargas por día y la planilla A vencer. Los cambios llegan a los demás en u
 - También sirve la app web (`../la-esquina`), así se puede usar desde el navegador en la misma dirección.
 - Los datos quedan en `BELGRANO_DATA_DIR/belgrano.json`.
 
-## Publicarlo en Render (recomendado)
+## Publicarlo gratis en Render
 
-1. En https://render.com: **New → Blueprint** → elegir este repositorio. Crea el servicio `belgrano-stock`
-   (plan *Starter*, unos US$ 7/mes: siempre encendido y con disco para no perder datos).
+1. Entrá a https://render.com y creá una cuenta con **GitHub** (el plan gratis no pide tarjeta).
+   **New + → Web Service** → elegí el repositorio `Kesyzegarra` y completá:
+   - **Name:** `belgrano-stock` (así la dirección queda `https://belgrano-stock.onrender.com`)
+   - **Branch:** `claude/product-photo-management-software-x0kkjv` (el código está en esa rama, no en `main`)
+   - **Language:** Node · **Build Command:** `cd belgrano-server && npm ci` · **Start Command:** `node belgrano-server/server.js`
+   - **Instance Type:** **Free**
+   Tocá *Create Web Service* y esperá a que diga **Live** (unos minutos).
+
+   El plan gratis se duerme tras 15 minutos sin uso (al volver tarda hasta 1 minuto en despertar, la app avisa
+   "Despertando el servidor…") y al dormirse borra sus datos: **no pasa nada**, porque cada teléfono guarda todo y se
+   lo vuelve a subir solo apenas se conecta. Si querés que nunca se duerma, en Render pasalo al plan *Starter*
+   (US$ 7/mes) con un disco montado en una carpeta y `BELGRANO_DATA_DIR` apuntando ahí.
 2. **Primer teléfono** (una sola vez): en Inicio, *Soy el primer teléfono de la farmacia* → la dirección ya viene
    puesta (`https://belgrano-stock.onrender.com`; si Render te dio otra, cambiala) → tu nombre → **Activar**.
    El servidor le da la clave solo a ese teléfono y aparece el QR.
