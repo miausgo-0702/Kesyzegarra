@@ -28,7 +28,8 @@ const cap = (s: string) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1)
 export function engineAnalyze(input: AnalyzeInput): Analysis {
   const given = input.notes ?? {}
   const listed = [...(given.top ?? []), ...(given.heart ?? []), ...(given.base ?? [])].filter(Boolean)
-  const text = [input.name, input.brand, input.description, input.text, listed.join(", ")].filter(Boolean).join(". ")
+  // La marca no se usa para detectar notas (el nombre de la casa contiene «Oudh»).
+  const text = [input.name, input.description, input.text, listed.join(", ")].filter(Boolean).join(". ").replace(/dr\.?\s*oudh(\s+aroma)?/gi, "")
 
   // Notas: las cargadas por nivel mandan; si no hay, se detectan del texto.
   let top: Note[] = []

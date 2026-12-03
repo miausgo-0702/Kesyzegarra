@@ -1,0 +1,25 @@
+# Publicación en Render con un clic (Blueprint). Ver README.md.
+services:
+  - type: web
+    name: dr-oudh-aroma
+    runtime: node
+    rootDir: dr-oudh-aroma
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_DIR
+        value: /var/data
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+    disk:
+      name: datos
+      mountPath: /var/data
+      sizeGB: 1

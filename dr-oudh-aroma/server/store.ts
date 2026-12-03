@@ -72,7 +72,7 @@ function seed(): State {
     P("Misk Al Tahara Blanc", "unisex", "Attar (aceite)", 12, 38000, 40, "Almizclado", ["Bergamota"], ["Rosa", "Azahar"], ["Almizcle de Tahara", "Almizcle blanco"],
       "El clásico almizcle de pureza en aceite: limpio, empolvado y cercano. Para usar solo o en layering.", ["almizcle", "attar", "diario"]),
     P("Bakhoor Nights", "masculino", "Extrait de Parfum", 100, 175000, 6, "Ahumado", ["Elemí", "Cardamomo"], ["Incienso", "Mirra"], ["Bakhoor", "Oud indio", "Abedul"],
-      "Humo de bakhoor, resinas de templo y un oud indio salvaje. Para quienes dejan huella al entrar a un salón.", ["humo", "intenso"], true, ["/coleccion.jpg"]),
+      "Humo de bakhoor, resinas de templo y un oud indio salvaje. Para quienes dejan huella al entrar a un salón.", ["humo", "intenso"], true),
     P("Dátil & Café", "unisex", "Eau de Parfum", 100, 128000, 15, "Gourmand", ["Cardamomo", "Café"], ["Dátil", "Miel"], ["Haba tonka", "Vainilla", "Guayaco"],
       "La hospitalidad árabe en una fragancia: café con cardamomo, dátiles melosos y una vainilla tostada.", ["gourmand", "dulce"]),
     P("Brisa de Medina", "unisex", "Eau de Parfum", 100, 118000, 22, "Cítrico", ["Bergamota", "Limón", "Menta"], ["Azahar", "Té verde"], ["Almizcle blanco", "Cedro", "Ámbar gris"],
