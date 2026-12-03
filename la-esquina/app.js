@@ -2247,8 +2247,15 @@
     $('#pActivar').disabled = true;
     try {
       const avisoLento = setTimeout(() => { st.textContent = 'Despertando el servidor gratis (puede tardar hasta 1 minuto)…'; }, 5000);
-      const h = await fetch(srv + '/api/health', { cache: 'no-store', signal: AbortSignal.timeout(80000) }).then(r => r.json()).catch(() => null).finally(() => clearTimeout(avisoLento));
-      if (!h || h.app !== 'belgrano') throw new Error('En esa dirección no hay un servidor de Belgrano. Revisala (la copiás de Render).');
+      let estadoHttp = 0;
+      const h = await fetch(srv + '/api/health', { cache: 'no-store', signal: AbortSignal.timeout(80000) })
+        .then(r => { estadoHttp = r.status; return r.json(); }).catch(() => null).finally(() => clearTimeout(avisoLento));
+      if (!h || h.app !== 'belgrano') {
+        const host = srv.replace(/^https?:\/\//, '');
+        if (estadoHttp === 404 && /onrender\.com$/.test(host)) throw new Error(`Render dice que “${host}” no existe. Abrí tu servicio en render.com, copiá la dirección exacta que aparece debajo del nombre (termina en .onrender.com) y pegala acá. Fijate también que diga “Live”.`);
+        if (!estadoHttp) throw new Error(`No se pudo llegar a “${host}”. Revisá la dirección y que tengas internet. Si recién lo creaste en Render, esperá a que diga “Live”.`);
+        throw new Error(`En “${host}” hay algo, pero no es el servidor de Belgrano (respondió ${estadoHttp}). Revisá en Render que sea un Web Service con el Start Command: node belgrano-server/server.js`);
+      }
       let clave = $('#pClave').value.trim();
       if (h.libre) {
         const r = await fetch(srv + '/api/activar', { method: 'POST' });
