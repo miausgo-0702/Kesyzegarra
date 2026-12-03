@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.local
+.env*.local
+.data
+.vercel
+*.tsbuildinfo
+.DS_Store
+.ui-check
+!.env.example

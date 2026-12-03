@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Paleta de la marca: negro profundo y oro del logo. */
+:root {
+  --radius: 0.75rem;
+  --background: #080a07;
+  --foreground: #f3ead8;
+  --card: #11120f;
+  --card-foreground: #f3ead8;
+  --popover: #11120f;
+  --popover-foreground: #f3ead8;
+  --primary: #c9a45c;
+  --primary-foreground: #0b0a08;
+  --secondary: #1a1a16;
+  --secondary-foreground: #f3ead8;
+  --muted: #16170f;
+  --muted-foreground: #a99d86;
+  --accent: #2a2416;
+  --accent-foreground: #f3ead8;
+  --destructive: #d9534f;
+  --border: #2b271d;
+  --input: #2b271d;
+  --ring: #c9a45c;
+  --gold: #c9a45c;
+  --gold-soft: #e6cf9a;
+}
+
+@theme inline {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-arabic: "Amiri", ui-serif, serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+.text-gold-gradient {
+  background: linear-gradient(180deg, #f1dca6 0%, #c9a45c 55%, #8a6a2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

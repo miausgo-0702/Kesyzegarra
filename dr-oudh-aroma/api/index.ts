@@ -1,0 +1,9 @@
+import type { IncomingMessage, ServerResponse } from "node:http"
+import { handle } from "../server/app.js"
+
+// Función de Vercel: todas las rutas /api/* llegan acá (ver vercel.json).
+export const config = { maxDuration: 60 }
+
+export default function handler(req: IncomingMessage, res: ServerResponse) {
+  return handle(req, res)
+}
