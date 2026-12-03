@@ -40,6 +40,10 @@ export interface Analysis {
   evolution: string
   tips: string[]
   notesDetected: string[]
+  /** Perfume del mundo reconocido en la consulta (marca, año, perfumista). */
+  reference?: { name: string; brand: string; year?: number; perfumer?: string; family?: string; confidence: "alta" | "media" | "baja" }
+  /** Perfumes del mundo con un ADN olfativo parecido. */
+  similar?: { name: string; brand: string; year?: number; match: number; why: string }[]
 }
 
 export interface Perfume {

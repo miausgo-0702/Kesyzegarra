@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import type { Accord, Analysis, AnalyzeInput, Gender, PyramidNote, Season, Suggestion } from "../shared/types.js"
 import { SEASONS, accordName, clamp, engineAnalyze, NOTE_NAMES } from "../shared/engine.js"
 import { FAMILY_COLORS, findNote } from "../shared/notes.js"
+import { findWorldPerfume } from "../shared/perfumes-world.js"
 
 export { engineAnalyze, NOTE_NAMES }
 
@@ -11,7 +12,7 @@ export { engineAnalyze, NOTE_NAMES }
    1. Si el servidor tiene ANTHROPIC_API_KEY, el análisis lo escribe Claude
       (modelo claude-opus-5-5) con salida JSON estructurada.
    2. Si no hay clave, o la llamada falla, responde el motor propio: una base
-      de ~120 notas con familia, estación, día/noche e intensidad. Siempre hay
+      de más de 350 notas y 140 perfumes célebres del mundo con familia, estación, día/noche e intensidad. Siempre hay
       respuesta, aunque no haya conexión con un modelo.
 ---------------------------------------------------------------------------- */
 
@@ -23,7 +24,7 @@ const ANALYSIS_SCHEMA = {
   additionalProperties: false,
   required: [
     "headline", "summary", "family", "subfamilies", "accords", "seasons", "daytime", "occasions",
-    "longevity", "sillage", "intensity", "gender", "pyramid", "evolution", "tips",
+    "longevity", "sillage", "intensity", "gender", "pyramid", "evolution", "tips", "reference", "similar",
   ],
   properties: {
     headline: { type: "string" },
@@ -79,14 +80,43 @@ const ANALYSIS_SCHEMA = {
     },
     evolution: { type: "string" },
     tips: { type: "array", items: { type: "string" } },
+    reference: {
+      type: "object",
+      additionalProperties: false,
+      required: ["identified", "name", "brand", "year", "perfumer", "family", "confidence"],
+      properties: {
+        identified: { type: "boolean" },
+        name: { type: "string" },
+        brand: { type: "string" },
+        year: { type: "integer" },
+        perfumer: { type: "string" },
+        family: { type: "string" },
+        confidence: { type: "string", enum: ["alta", "media", "baja"] },
+      },
+    },
+    similar: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["name", "brand", "year", "match", "why"],
+        properties: { name: { type: "string" }, brand: { type: "string" }, year: { type: "integer" }, match: { type: "integer" }, why: { type: "string" } },
+      },
+    },
   },
 } as const
 
-const SYSTEM = `Sos el perfumista experto de "Dr Oudh Aroma", una casa de perfumes árabes y de nicho en Argentina.
-Analizás fragancias para clientes: aroma, familia olfativa, pirámide de notas (salida, corazón, fondo), estación ideal, día o noche, ocasiones, duración y estela.
-Escribí en español rioplatense, cálido y evocador pero preciso; nada de relleno.
-Si te dan las notas, respetalas. Si sólo te dan un nombre o una descripción, deducí la composición más probable y no inventes datos de marca que no conozcas: si no estás seguro, decí que es una lectura estimada.
-Rangos: accords.value, seasons y daytime de 0 a 100; longevity y sillage de 1 a 5. intensity: "Suave", "Moderada", "Intensa" o "Muy intensa". Entre 4 y 7 acordes, 3 a 5 ocasiones, 3 o 4 consejos.`
+const SYSTEM = `Sos el perfumista jefe de "Dr Oudh Aroma", una casa de perfumería árabe y de nicho en Argentina, con formación de nariz y conocimiento enciclopédico de la perfumería mundial: casas de diseñador, nicho, artesanales y árabes (Lattafa, Armaf, Rasasi, Al Haramain, Ajmal, Arabian Oud, Swiss Arabian, Amouage), sus lanzamientos, años, perfumistas, flankers, reformulaciones y clones conocidos.
+
+Cómo trabajás:
+- Si la consulta nombra un perfume existente, identificalo (nombre exacto, marca, año, perfumista) y usá su pirámide oficial publicada por la marca. Si hay varias versiones (EDT, EDP, Parfum, Elixir), elegí la nombrada o la más conocida y decilo en el resumen.
+- Si sólo te dan notas o una descripción, componé la lectura técnica de esa combinación y marcá reference.identified = false.
+- Nunca inventes datos de marca: si no conocés el año o el perfumista, poné 0 o "" y bajá la confianza.
+- Clasificá con criterio profesional (rueda de Michael Edwards): familia principal y subfamilias (ej. "Ambarado especiado", "Chipre afrutado", "Aromático fougère").
+- Nombrá las notas en español, como en las enciclopedias olfativas: cítricos, frutas y frutos secos, flores, flores blancas, verdes y fougères, especias, gourmand, maderas y musgos, resinas y bálsamos, almizcles y ámbar, bebidas, moléculas sintéticas (Iso E Super, Ambroxan, Hedione, Cashmeran…). Describí cada nota en una frase corta y sensorial.
+- En "similar" listá de 4 a 6 perfumes reales del mundo con ADN parecido (incluí alternativas árabes accesibles cuando existan), con match 0-100 y un "why" breve.
+- Escribí en español rioplatense: cálido y evocador, pero técnico y preciso. Nada de relleno ni frases de marketing vacías.
+Rangos: accords.value, seasons y daytime de 0 a 100; longevity y sillage de 1 a 5. intensity: "Suave", "Moderada", "Intensa" o "Muy intensa". Entre 4 y 7 acordes, 3 a 5 ocasiones, 3 o 4 consejos de uso y layering.`
 
 let client: Anthropic | null = null
 const hasKey = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN)
@@ -118,12 +148,12 @@ function describeInput(input: AnalyzeInput) {
     .join("\n")
 }
 
-async function askClaude(content: Anthropic.ContentBlockParam[], schema: object): Promise<unknown> {
+async function askClaude(content: Anthropic.ContentBlockParam[], schema: object, effort: "low" | "medium" = "low"): Promise<unknown> {
   const params = {
     model: MODEL,
     max_tokens: 16000,
     system: SYSTEM,
-    output_config: { effort: "low", format: { type: "json_schema", schema } },
+    output_config: { effort, format: { type: "json_schema", schema } },
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     messages: [{ role: "user", content }],
@@ -143,11 +173,16 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
     const content: Anthropic.ContentBlockParam[] = []
     const img = imageBlock(input.image)
     if (img) content.push(img)
+    const ref = findWorldPerfume([input.name, input.text].filter(Boolean).join(" "))
     content.push({
       type: "text",
-      text: `Analizá esta fragancia para la ficha de la tienda.\n\n${describeInput(input) || "(sin datos: inferí por la imagen)"}\n\nComo referencia, nuestro motor interno detectó estas notas: ${engine.notesDetected.join(", ") || "ninguna"}.`,
+      text:
+        `Analizá esta fragancia.\n\n${describeInput(input) || "(sin datos: inferí por la imagen)"}\n\n` +
+        `Nuestro motor interno detectó estas notas: ${engine.notesDetected.join(", ") || "ninguna"}.` +
+        (ref ? `\nNuestra base de referencia reconoce «${ref.name}» de ${ref.brand} (${ref.year}${ref.perfumer ? `, ${ref.perfumer}` : ""}) con salida ${ref.notes.top.join(", ") || "—"}; corazón ${ref.notes.heart.join(", ") || "—"}; fondo ${ref.notes.base.join(", ") || "—"}. Verificala con tu conocimiento.` : ""),
     })
-    const r = (await askClaude(content, ANALYSIS_SCHEMA)) as Omit<Analysis, "source" | "accords" | "pyramid" | "notesDetected"> & {
+    const r = (await askClaude(content, ANALYSIS_SCHEMA, "medium")) as Omit<Analysis, "source" | "accords" | "pyramid" | "notesDetected" | "reference"> & {
+      reference: { identified: boolean; name: string; brand: string; year: number; perfumer: string; family: string; confidence: "alta" | "media" | "baja" }
       accords: { name: string; value: number }[]
       pyramid: Record<"top" | "heart" | "base", { name: string; description: string }[]>
     }
@@ -166,6 +201,10 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
       sillage: clamp(r.sillage, 1, 5),
       pyramid: { top: r.pyramid.top.map(pn), heart: r.pyramid.heart.map(pn), base: r.pyramid.base.map(pn) },
       notesDetected: engine.notesDetected,
+      reference: r.reference.identified && r.reference.name
+        ? { name: r.reference.name, brand: r.reference.brand, year: r.reference.year || undefined, perfumer: r.reference.perfumer || undefined, family: r.reference.family || undefined, confidence: r.reference.confidence }
+        : engine.reference,
+      similar: (r.similar?.length ? r.similar : engine.similar ?? []).slice(0, 6).map((x) => ({ ...x, year: x.year || undefined, match: clamp(x.match) })),
     }
   } catch (err) {
     if (err instanceof Anthropic.APIError) console.warn(`[ia] Claude respondió ${err.status}: ${err.message}; uso el motor propio.`)

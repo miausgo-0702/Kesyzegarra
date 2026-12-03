@@ -15,6 +15,7 @@ import Home from "@/pages/Home"
 const Catalog = lazy(() => import("@/pages/Catalog"))
 const PerfumePage = lazy(() => import("@/pages/PerfumePage"))
 const Lab = lazy(() => import("@/pages/Lab"))
+const Notes = lazy(() => import("@/pages/Notes"))
 const Contact = lazy(() => import("@/pages/Contact"))
 const Auth = lazy(() => import("@/pages/Auth"))
 const Account = lazy(() => import("@/pages/Account"))
@@ -56,6 +57,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/catalogo" element={<Catalog />} />
               <Route path="/perfume/:slug" element={<PerfumePage />} />
               <Route path="/laboratorio" element={<Lab />} />
+              <Route path="/notas" element={<Notes />} />
               <Route path="/contacto" element={<Contact />} />
               <Route path="/ingresar" element={<Auth mode="login" />} />
               <Route path="/registro" element={<Auth mode="register" />} />

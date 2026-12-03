@@ -1,6 +1,7 @@
 // Motor olfativo propio: funciona sin conexión, en el servidor y en el navegador.
 import type { Accord, Analysis, AnalyzeInput, Gender, PyramidNote, Season } from "./types.js"
 import { FAMILY_COLORS, NOTES, detectNotes, findNote, type Note } from "./notes.js"
+import { findWorldPerfume, similarWorldPerfumes, type WorldPerfume } from "./perfumes-world.js"
 
 export const SEASONS: Season[] = ["primavera", "verano", "otono", "invierno"]
 export const clamp = (v: number, a = 0, b = 100) => Math.max(a, Math.min(b, v))
@@ -15,6 +16,39 @@ const cap = (s: string) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1)
 /* ------------------------------------------------------------ motor propio */
 
 export function engineAnalyze(input: AnalyzeInput): Analysis {
+  const a = engineCore(input)
+  return withWorld(a, input)
+}
+
+/** Agrega el perfume reconocido y los parecidos del mundo. */
+function withWorld(a: Analysis, input: AnalyzeInput, ref?: WorldPerfume): Analysis {
+  const world = ref ?? (input.notes && [...(input.notes.top ?? []), ...(input.notes.heart ?? []), ...(input.notes.base ?? [])].length ? undefined : findWorldPerfume([input.name, input.text].filter(Boolean).join(" ")))
+  const all = [...a.pyramid.top, ...a.pyramid.heart, ...a.pyramid.base].map((n) => n.name)
+  const similar = similarWorldPerfumes(all, { exclude: world?.name, limit: 6 }).map(({ p, match, shared }) => ({
+    name: p.name,
+    brand: p.brand,
+    year: p.year > 1950 ? p.year : undefined,
+    match,
+    why: `Comparte ${shared.slice(0, 4).join(", ").toLowerCase()}`,
+  }))
+  return {
+    ...a,
+    reference: world ? { name: world.name, brand: world.brand, year: world.year > 1950 ? world.year : undefined, perfumer: world.perfumer, family: world.family, confidence: "alta" } : a.reference,
+    similar,
+  }
+}
+
+function engineCore(input: AnalyzeInput): Analysis {
+  // Si piden un perfume célebre por su nombre, usamos su pirámide de referencia.
+  if (!input.notes || ![...(input.notes.top ?? []), ...(input.notes.heart ?? []), ...(input.notes.base ?? [])].length) {
+    const w = findWorldPerfume([input.name, input.text].filter(Boolean).join(" "))
+    if (w) {
+      const extra = `${w.family}. ${w.gender === "masculino" ? "for men" : w.gender === "femenino" ? "for women" : ""}`
+      const r = engineCore({ ...input, name: w.name, text: `${input.text ?? ""} ${extra}`, notes: w.notes })
+      const summary = `${w.name} de ${w.brand}${w.year > 1950 ? ` (${w.year})` : ""}${w.perfumer ? `, firmado por ${w.perfumer}` : ""}, es un ${w.family.toLowerCase()}. ` + r.summary.replace(/^«[^»]+» es una fragancia/, "Es una fragancia")
+      return { ...r, summary, gender: w.gender }
+    }
+  }
   const given = input.notes ?? {}
   const listed = [...(given.top ?? []), ...(given.heart ?? []), ...(given.base ?? [])].filter(Boolean)
   // La marca no se usa para detectar notas (el nombre de la casa contiene «Oudh»).
@@ -104,7 +138,7 @@ function engineFromNotes(input: AnalyzeInput, top: Note[], heart: Note[], base: 
     .join(" ")
 
   const summary =
-    `${opener} ${familyText}, de carácter ${intensity.toLowerCase()}. ` +
+    `${opener} de perfil ${familyText}, de carácter ${intensity.toLowerCase()}. ` +
     `${bestSeasons.length ? `Brilla en ${list(bestSeasons)}` : "Es versátil durante todo el año"}` +
     `${noche >= 62 ? " y se luce sobre todo de noche" : dia >= 62 ? " y rinde mejor de día" : ", tanto de día como de noche"}. ` +
     `Duración estimada: ${["muy corta", "corta", "moderada", "larga", "muy larga"][longevity - 1]}; estela ${["íntima", "suave", "moderada", "notable", "enorme"][sillage - 1]}.` +
@@ -215,4 +249,5 @@ function buildTips(longevity: number, sillage: number, noche: number, main: stri
 }
 
 
-export const NOTE_NAMES = NOTES.map((n) => ({ name: n.name, family: n.family, level: n.level }))
+export const NOTE_NAMES = NOTES.map((n) => ({ name: n.name, family: n.family, level: n.level, group: n.group }))
+export { findWorldPerfume }

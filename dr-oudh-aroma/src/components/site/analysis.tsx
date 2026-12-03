@@ -1,7 +1,7 @@
 // Vista del análisis olfativo: pirámide de notas, acordes, estaciones, día/noche,
 // duración, estela, ocasiones y consejos.
 import { motion } from "motion/react"
-import { Clock, Flower2, Leaf, Moon, Snowflake, Sparkles, Sun, Waves, Wind } from "lucide-react"
+import { BadgeCheck, Clock, Flower2, Globe2, Leaf, Moon, Snowflake, Sparkles, Sun, Waves, Wind } from "lucide-react"
 import type { Analysis, Season } from "@shared/types"
 import { SEASON_LABEL } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -196,6 +196,7 @@ export function AnalysisView({ a, compact = false }: { a: Analysis; compact?: bo
   return (
     <div className="grid gap-4">
       <Panel title={a.source === "claude" ? "Lectura de la IA · Claude" : "Lectura de la IA olfativa"} icon={Sparkles}>
+        {a.reference ? <ReferenceCard r={a.reference} /> : null}
         <p className="font-display uppercase tracking-[-0.01em] text-2xl leading-snug text-foreground sm:text-[28px]">{a.headline}</p>
         <p className="mt-3 leading-relaxed text-muted-foreground">{a.summary}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -256,6 +257,57 @@ export function AnalysisView({ a, compact = false }: { a: Analysis; compact?: bo
             </>
           ) : null}
         </Panel>
+      </div>
+
+      {a.similar?.length ? (
+        <Panel title="Perfumes del mundo con ADN parecido" icon={Globe2}>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {a.similar.map((x, i) => (
+              <motion.li
+                key={`${x.brand}-${x.name}`}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.06, duration: 0.5 }}
+                className="relative overflow-hidden rounded-2xl bg-tint p-4 ring-1 ring-line"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-[15px] uppercase leading-tight">{x.name}</p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {x.brand}
+                      {x.year ? ` · ${x.year}` : ""}
+                    </p>
+                  </div>
+                  <span className="flex-none rounded-full bg-primary px-2 py-0.5 font-display text-xs text-primary-foreground">{x.match}%</span>
+                </div>
+                <p className="mt-2 text-[13px] leading-snug text-muted-foreground">{x.why}</p>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-tint-strong">
+                  <motion.div initial={{ width: 0 }} whileInView={{ width: `${x.match}%` }} viewport={{ once: true }} transition={{ duration: 1, ease, delay: 0.2 + i * 0.06 }} className="h-full rounded-full bg-[linear-gradient(90deg,var(--primary),#f2a516)]" />
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[11.5px] text-muted-foreground">Coincidencia calculada por notas compartidas. Las pirámides de referencia provienen de fuentes públicas de cada marca y pueden variar entre ediciones.</p>
+        </Panel>
+      ) : null}
+    </div>
+  )
+}
+
+function ReferenceCard({ r }: { r: NonNullable<Analysis["reference"]> }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl bg-ink p-4 text-plaster [.theme-dark_&]:bg-tint-strong">
+      <span className="grid size-12 flex-none place-items-center rounded-xl bg-saffron text-ink">
+        <BadgeCheck className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-saffron">Perfume identificado · confianza {r.confidence}</p>
+        <p className="mt-0.5 font-display text-xl uppercase leading-tight">{r.name}</p>
+        <p className="text-sm text-plaster/70">
+          {[r.brand, r.year, r.family].filter(Boolean).join(" · ")}
+          {r.perfumer ? ` · Perfumista: ${r.perfumer}` : ""}
+        </p>
       </div>
     </div>
   )
