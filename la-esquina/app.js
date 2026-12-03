@@ -1932,8 +1932,9 @@
       }
     }
     const ctl = new AbortController();
-    const to = setTimeout(() => ctl.abort(), 80000); // el servidor gratis puede tardar ~1 minuto en despertar
-    const lento = setTimeout(() => estadoSync('trabajando', 'Despertando el servidor…'), 6000);
+    const local = esLocal();
+    const to = setTimeout(() => ctl.abort(), local ? 25000 : 80000); // el servidor gratis puede tardar ~1 minuto en despertar
+    const lento = setTimeout(() => estadoSync('trabajando', local ? 'Buscando el teléfono principal…' : 'Despertando el servidor…'), 6000);
     try {
       const r = await fetch(normUrl(S.cfg.servidor) + ruta, { method: metodo, headers: h, body, signal: ctl.signal, cache: 'no-store' }).finally(() => clearTimeout(lento));
       const j = await r.json().catch(() => ({}));
@@ -1997,7 +1998,7 @@
     } catch (e) {
       if (e.status === 401) estadoSync('error', 'Clave incorrecta');
       else if (e.status === 429) estadoSync('error', 'Demasiados intentos');
-      else estadoSync('offline', Sync.cola.length ? `Sin conexión · ${miles(Sync.cola.length)} cambio${Sync.cola.length === 1 ? "" : "s"} sin enviar` : 'Sin conexión');
+      else estadoSync('offline', (esLocal() && !S.cfg.principal ? 'Sin el principal' : 'Sin conexión') + (Sync.cola.length ? ` · ${miles(Sync.cola.length)} cambio${Sync.cola.length === 1 ? '' : 's'} sin enviar` : ''));
     } finally {
       Sync.enCurso = false;
       const prox = Sync.otraVez ? 300 : (Sync.estado === 'ok' ? 4000 : 15000);
@@ -2020,13 +2021,22 @@
   function pintarEquipo() {
     const on = syncActivo();
     $('#equipoOff').hidden = on; $('#equipoOn').hidden = !on;
+    $('#eqPrincipal').hidden = !NATIVO;
     if (!on) return;
+    const principal = !!S.cfg.principal, local = esLocal();
+    $('#eqDejar').hidden = !principal;
+    $('#eqNota').hidden = !(principal || local);
+    $('#eqNota').textContent = principal
+      ? `📶 Teléfono principal${Srv.ip ? ' · Wi-Fi ' + Srv.ip : ''} · dejá la app abierta en este teléfono`
+      : '📶 Conectado por Wi-Fi al teléfono principal';
     const eq = S.equipo || [];
     const ahora = eq.filter(x => x.hace < 180);
     const nombres = eq.map(x => (x.quien || 'Sin nombre') + (x.yo ? ' (este)' : '') + (x.hace < 180 ? ' ●' : ''));
     $('#eqTitulo').textContent = Sync.estado === 'ok'
       ? `${eq.length || 1} teléfono${(eq.length || 1) === 1 ? '' : 's'} conectado${(eq.length || 1) === 1 ? '' : 's'}${ahora.length > 1 ? ` · ${ahora.length} en línea` : ''}`
-      : Sync.estado === 'error' ? 'No se pudo conectar' : Sync.estado === 'offline' ? 'Sin internet: se manda al volver' : 'Conectando…';
+      : Sync.estado === 'error' ? 'No se pudo conectar'
+      : Sync.estado === 'offline' ? (local && !principal ? 'No se encuentra el teléfono principal: ¿está prendido, con la app abierta y en el mismo Wi-Fi? Lo cargado se manda cuando vuelva.' : 'Sin internet: se manda al volver')
+      : 'Conectando…';
     $('#eqLista').textContent = eq.length ? nombres.join(', ') : 'Sumá los demás teléfonos con el QR.';
   }
 
@@ -2174,6 +2184,7 @@
   //  (la clave va después de "#", así que no viaja al servidor al abrir el link)
   // ======================================================================
   function linkUnir() {
+    if (S.cfg.principal) return Srv.ip ? `http://${Srv.ip}:${PUERTO_LOCAL}/#unir?c=${encodeURIComponent(S.cfg.clave)}` : '';
     if (!S.cfg.servidor || !S.cfg.clave) return '';
     return `${normUrl(S.cfg.servidor)}/#unir?c=${encodeURIComponent(S.cfg.clave)}`;
   }
@@ -2187,18 +2198,26 @@
       return { servidor, clave };
     } catch { return null; }
   }
-  function mostrarQR() {
+  async function mostrarQR() {
+    if (S.cfg.principal) await ipPrincipal();
     const link = linkUnir();
-    if (!link) return toast('Primero conectá este teléfono al servidor (servidor y clave)');
+    if (!link) return toast(S.cfg.principal ? 'Conectá este teléfono al Wi-Fi de la farmacia para mostrar el QR' : 'Primero conectá este teléfono al servidor (servidor y clave)');
     const qr = qrcode(0, 'M');
     qr.addData(link); qr.make();
     $('#qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 3, scalable: true });
     $('#qrBox').dataset.link = link;
-    $('#qrSrv').textContent = normUrl(S.cfg.servidor).replace(/^https?:\/\//, '');
+    $('#qrTexto').innerHTML = S.cfg.principal
+      ? 'En el otro teléfono abrí la app Belgrano y tocá <b>“Escanear el QR para unirme”</b> (en Inicio). Los dos tienen que estar en <b>el mismo Wi-Fi</b>.'
+      : 'En el otro teléfono abrí Belgrano y tocá <b>“Escanear el QR para unirme”</b> (en Inicio), o apuntá con <b>Escanear</b>. También sirve la cámara común del teléfono.';
+    $('#qrSrv').textContent = S.cfg.principal ? `📶 Wi-Fi · ${Srv.ip}` : normUrl(S.cfg.servidor).replace(/^https?:\/\//, '');
     $('#dlgQR').showModal();
   }
   // Conecta este teléfono con lo leído del QR (y pide el nombre de la persona)
   function unirCon(datos) {
+    if (!NATIVO && location.protocol === 'https:' && datos.servidor.startsWith('http:')) {
+      toast('Para conectarte por Wi-Fi al teléfono principal usá la app Belgrano (APK)');
+      return false;
+    }
     const mismo = normUrl(S.cfg.servidor) === datos.servidor && S.cfg.clave === datos.clave;
     if (mismo) { toast('Este teléfono ya está conectado a ese servidor ✓'); return true; }
     if (syncActivo() && !confirm(`Este teléfono ya está conectado a otro servidor. ¿Cambiarlo por ${datos.servidor.replace(/^https?:\/\//, '')}?`)) return false;
@@ -2297,6 +2316,136 @@
     }, 900);
   })();
 
+
+  // ======================================================================
+  //  MODO WI-FI: este teléfono es el "principal" y atiende a los demás
+  //  El APK abre un servidor en la red local (plugin ServidorLocal) y cada
+  //  pedido lo resuelve este código, con la misma lógica que belgrano-server.
+  //  El propio teléfono principal también se sincroniza contra sí mismo (127.0.0.1).
+  // ======================================================================
+  const SL = NATIVO ? (CAP.Plugins.ServidorLocal || CAP.registerPlugin('ServidorLocal')) : null;
+  const PUERTO_LOCAL = 8790;
+  const Srv = { db: null, clave: '', equipo: new Map(), ip: '', activo: false, oyente: null, guardT: null };
+  const COLS_SRV = ['catalogo', 'pedidos', 'vencidos'];
+  const azar = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; };
+  const nuevoDbLocal = () => ({ seq: 0, epoca: [...azar(6)].map(b => b.toString(16).padStart(2, '0')).join(''), cols: { catalogo: {}, pedidos: {}, vencidos: {} } });
+  const claveNueva = () => btoa(String.fromCharCode(...azar(9))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  function esLocal() { return /^http:\/\/(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(normUrl(S.cfg.servidor || '')); }
+  function guardarSrv() { clearTimeout(Srv.guardT); Srv.guardT = setTimeout(() => IDB.set('srvLocal', { db: Srv.db, clave: Srv.clave }).catch(() => {}), 700); }
+  const limpiarVal = o => { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && (v === null || ['string', 'number', 'boolean'].includes(typeof v))) r[k] = typeof v === 'string' ? v.slice(0, 500) : v; return r; };
+  const esObj = v => v && typeof v === 'object' && !Array.isArray(v);
+
+  function aplicarSrv(op, quien) {
+    if (!op || !COLS_SRV.includes(op.col) || typeof op.key !== 'string' || !op.key || op.key.length > 80) return false;
+    const tabla = Srv.db.cols[op.col];
+    const actual = Object.prototype.hasOwnProperty.call(tabla, op.key) ? tabla[op.key] : null;
+    const ahora = Date.now();
+    if (op.t === 'del') { if (!actual || actual.v === null) return false; tabla[op.key] = { v: null, q: ++Srv.db.seq }; return true; }
+    if (op.t === 'set' && esObj(op.val)) { const v = limpiarVal(op.val); v.mod = ahora; if (quien) v.modPor = quien; tabla[op.key] = { v, q: ++Srv.db.seq }; return true; }
+    if (op.t === 'patch') {
+      let v = actual && actual.v ? { ...actual.v } : (esObj(op.base) ? limpiarVal(op.base) : null);
+      if (!v) return false;
+      if (esObj(op.set)) Object.assign(v, limpiarVal(op.set));
+      if (esObj(op.inc)) for (const [k, d] of Object.entries(op.inc)) if (typeof d === 'number' && Number.isFinite(d) && k !== '__proto__') v[k] = (Number(v[k]) || 0) + d;
+      v.mod = ahora; if (quien) v.modPor = quien;
+      tabla[op.key] = { v, q: ++Srv.db.seq };
+      return true;
+    }
+    return false;
+  }
+  function cambiosSrv(desde) {
+    const out = [];
+    for (const col of COLS_SRV) for (const key in Srv.db.cols[col]) {
+      const r = Srv.db.cols[col][key];
+      if (r.q > desde && !(desde === 0 && r.v === null)) out.push([col, key, r.v]);
+    }
+    return out;
+  }
+  async function manejarPeticion(ev) {
+    const u = new URL(ev.ruta, 'http://x'), h = ev.headers || {};
+    const r = (estado, obj) => ({ estado, cuerpo: JSON.stringify(obj) });
+    if (u.pathname === '/api/health') return r(200, { ok: true, app: 'belgrano', local: true, seq: Srv.db.seq, epoca: Srv.db.epoca, libre: false, ia: false, fotos: false });
+    if (u.pathname === '/api/activar') return r(409, { error: 'Este es un teléfono principal (Wi-Fi): unite escaneando su QR.' });
+    if (u.pathname !== '/api/sync' && u.pathname !== '/api/ia') return r(404, { error: 'no existe' });
+    if ((h['x-clave'] || '') !== Srv.clave) return r(401, { error: 'clave incorrecta' });
+    let quien = h['x-quien'] || ''; try { quien = decodeURIComponent(quien); } catch {}
+    quien = quien.replace(/[\u0000-\u001f<>]/g, '').slice(0, 30);
+    const disp = h['x-disp'] || '';
+    if (/^[a-z0-9]{6,40}$/i.test(disp)) Srv.equipo.set(disp, { quien: quien || (Srv.equipo.get(disp) || {}).quien || '', t: Date.now() });
+    if (u.pathname === '/api/ia') return r(503, { error: 'El asistente IA no funciona en el modo Wi-Fi: necesita un servidor en internet.' });
+    if (u.searchParams.has('ping')) return r(200, { ok: true, seq: Srv.db.seq });
+    let desde = Number(u.searchParams.get('desde')) || 0, aplicados = 0;
+    if (ev.metodo === 'POST') {
+      let body;
+      try { body = JSON.parse(ev.cuerpo || '{}'); } catch { return r(400, { error: 'pedido inválido' }); }
+      desde = Number(body.desde) || 0;
+      if (Array.isArray(body.ops)) for (const op of body.ops) if (aplicarSrv(op, quien)) aplicados++;
+      if (aplicados) guardarSrv();
+    }
+    if (desde > Srv.db.seq) desde = 0;
+    const ahora = Date.now();
+    const equipo = [...Srv.equipo.entries()].filter(([, v]) => ahora - v.t < 7 * 864e5).sort((a, b) => b[1].t - a[1].t)
+      .map(([id, v]) => ({ quien: v.quien, hace: Math.round((ahora - v.t) / 1000), yo: id === disp }));
+    return r(200, { seq: Srv.db.seq, epoca: Srv.db.epoca, aplicados, cambios: cambiosSrv(desde), equipo });
+  }
+  async function iniciarPrincipal() {
+    if (!SL) throw new Error('El teléfono principal tiene que tener la app instalada (APK).');
+    if (!Srv.db) {
+      const g = await IDB.get('srvLocal').catch(() => null);
+      Srv.db = g && g.db && g.db.cols ? g.db : nuevoDbLocal();
+      for (const c of COLS_SRV) Srv.db.cols[c] = Srv.db.cols[c] || {};
+      Srv.clave = (g && g.clave) || claveNueva();
+      guardarSrv();
+    }
+    if (!Srv.oyente) Srv.oyente = await SL.addListener('peticion', async ev => {
+      let res;
+      try { res = await manejarPeticion(ev); } catch (e) { res = { estado: 500, cuerpo: JSON.stringify({ error: String(e.message || e) }) }; }
+      SL.responder({ id: ev.id, estado: res.estado, cuerpo: res.cuerpo });
+    });
+    const r = await SL.iniciar({ puerto: PUERTO_LOCAL });
+    Srv.ip = (r && r.ip) || ''; Srv.activo = true;
+    return Srv.ip;
+  }
+  async function ipPrincipal() {
+    if (SL && S.cfg.principal) { try { const e = await SL.estado(); if (e && e.ip) Srv.ip = e.ip; } catch {} }
+    return Srv.ip;
+  }
+
+  $('#eqPrincipal').addEventListener('click', () => {
+    if (!NATIVO) return toast('El teléfono principal tiene que tener la app instalada (APK)');
+    $('#prQuien').value = S.cfg.quien || '';
+    $('#prEstado').textContent = '';
+    $('#dlgPrincipal').showModal();
+  });
+  $('#prEmpezar').addEventListener('click', async () => {
+    const st = $('#prEstado'), quien = $('#prQuien').value.trim().slice(0, 30);
+    if (!quien) { st.className = 'status err'; st.textContent = 'Escribí tu nombre.'; $('#prQuien').focus(); return; }
+    if (syncActivo() && !S.cfg.principal && !confirm('Este teléfono ya está conectado a otro lado. ¿Convertirlo en el teléfono principal?')) return;
+    st.className = 'status'; st.textContent = 'Abriendo el servidor en el Wi-Fi…';
+    $('#prEmpezar').disabled = true;
+    try {
+      const ip = await iniciarPrincipal();
+      if (!ip) throw new Error('Este teléfono no está conectado a un Wi-Fi. Conectalo al Wi-Fi de la farmacia y tocá Empezar de nuevo.');
+      S.cfg = Object.assign({}, S.cfg, { servidor: `http://127.0.0.1:${PUERTO_LOCAL}`, clave: Srv.clave, quien, principal: true });
+      store.set('le_cfg', S.cfg);
+      Sync.listo = false; conectarSync();
+      $('#dlgPrincipal').close();
+      toast('📶 Listo: este es el teléfono principal. Mostrá el QR a los demás');
+      setTimeout(mostrarQR, 400);
+    } catch (e) {
+      st.className = 'status err'; st.textContent = e.message || String(e);
+    } finally { $('#prEmpezar').disabled = false; }
+  });
+  $('#eqDejar').addEventListener('click', async () => {
+    if (!confirm('¿Dejar de ser el teléfono principal? Los demás teléfonos se van a desconectar hasta que otro sea el principal. Los datos quedan guardados en este teléfono.')) return;
+    try { if (SL) await SL.detener(); } catch {}
+    Srv.activo = false;
+    S.cfg = Object.assign({}, S.cfg, { principal: false, servidor: '', clave: '' });
+    store.set('le_cfg', S.cfg);
+    Sync.listo = false; clearTimeout(Sync.t); estadoSync('off');
+    toast('Este teléfono dejó de ser el principal');
+  });
+
   // Carga el catálogo guardado (y pasa el viejo de localStorage a IndexedDB)
   Promise.all([IDB.get('catalogo'), IDB.get('stock'), IDB.get('vtos'), IDB.get('imgs')]).then(([c, st, vt, im]) => {
     if (vt && typeof vt === 'object') S.vtos = Object.assign(vt, S.vtos);
@@ -2305,7 +2454,10 @@
     if (st && typeof st === 'object') { S.stock = Object.assign(st, S.stock); }
     if ((Object.keys(S.catalogo).length && (!c || localStorage.getItem('le_catalogo'))) || localStorage.getItem('le_stock')) { catCambio(); guardarCatalogoYa(); }
     catLista = null; render(); pintarArticulos();
-  }).catch(() => { catIdb = false; }).finally(() => {
+  }).catch(() => { catIdb = false; }).finally(async () => {
+    if (S.cfg.principal && SL) {
+      try { await iniciarPrincipal(); } catch (e) { toast('No se pudo abrir el teléfono principal: ' + (e.message || e)); }
+    }
     conectarSync();
     // ¿La app se abrió desde el servidor de Belgrano? Entonces lo propone en Ajustes
     if (!NATIVO && location.protocol.startsWith('http')) fetch('/api/health', { cache: 'no-store' }).then(r => r.json()).then(h => { servidorPropio = h && h.app === 'belgrano'; }).catch(() => {});

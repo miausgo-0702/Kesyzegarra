@@ -438,3 +438,10 @@ body.splash-on{overflow:hidden}
 .equipo-ico.on{background:var(--verde)}
 .equipo .btn.big{margin-top:0}
 .equipo .link{align-self:center;font-size:14px;text-decoration:underline}
+
+/* ---------- Modo Wi-Fi (teléfono principal) ---------- */
+.equipo .btn.ghost{width:100%}
+.eq-nota{margin:0;font-size:13px;font-weight:800;color:var(--verde-osc);background:#F2F7DF;border-radius:12px;padding:8px 10px;line-height:1.35}
+.eq-nota[hidden]{display:none}
+.lista-ok{margin:0 0 12px;padding-left:18px;font-size:13.5px;color:var(--txt);line-height:1.45}
+.lista-ok li{margin:4px 0}

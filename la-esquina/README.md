@@ -38,7 +38,23 @@ El nombre del producto se completa solo si ya se cargó antes o si figura en Ope
   como "poné vencimiento 06/2027 a todos los ibuprofeno 400", "¿qué vence este mes?", "pasá a A vencer lo que vence
   en diciembre" o "buscá una foto del alcohol en gel 250 ml y guardala en el artículo".
 
-## Stock compartido entre celulares
+## Conectar los teléfonos por el Wi-Fi de la farmacia (sin internet ni cuentas)
+
+1. En el teléfono que va a quedar fijo (ideal: un celular o tablet en el mostrador, enchufado):
+   **Inicio → 📶 Ser el teléfono principal (Wi-Fi)** → tu nombre → **Empezar**. Aparece un QR.
+2. En cada uno de los demás: **Inicio → 📷 Escanear el QR para unirme** → apuntar al QR → escribir el nombre.
+
+Todos tienen que estar en **el mismo Wi-Fi**. El principal tiene que estar **prendido y con la app abierta**
+(la pantalla queda encendida sola mientras es principal). Si el principal se apaga o se va del Wi-Fi, los demás siguen
+cargando ("Sin el principal · N cambios sin enviar") y se ponen al día solos cuando vuelve. El principal guarda todo en
+el teléfono, aunque se cierre la app. Si el router le cambia la dirección al principal, se vuelve a mostrar el QR y los
+demás lo escanean de nuevo. Funciona solo con la app instalada (APK); el asistente IA no funciona en este modo.
+
+Por dentro: el APK abre un servidor HTTP en la red local (puerto 8790, plugin `ServidorLocal` en
+`la-esquina-android/android/app/src/main/java/ar/laesquina/planillas/`) y la app responde cada pedido con la misma
+lógica de sincronización que `belgrano-server`.
+
+## Stock compartido entre celulares (con servidor en internet, avanzado)
 
 Con el servidor de `../belgrano-server` (ver su README), todos los celulares comparten **artículos, stock,
 cargas por día y A vencer** en vivo. Se configura en *Ajustes → Stock compartido entre celulares* (servidor, clave y

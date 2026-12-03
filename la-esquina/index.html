@@ -64,11 +64,14 @@
         <div class="equipo-off" id="equipoOff">
           <div class="equipo-top"><span class="equipo-ico">📱</span><div><b>Conectar los teléfonos</b><small>Todos ven las mismas cargas y el mismo stock, al instante.</small></div></div>
           <button class="btn primary big" id="eqUnirme" type="button">📷 Escanear el QR para unirme</button>
-          <button class="link" id="eqPrimero" type="button">Soy el primer teléfono de la farmacia</button>
+          <button class="btn ghost" id="eqPrincipal" type="button">📶 Ser el teléfono principal (Wi-Fi)</button>
+          <button class="link" id="eqPrimero" type="button">Usar un servidor en internet (avanzado)</button>
         </div>
         <div class="equipo-on" id="equipoOn" hidden>
           <div class="equipo-top"><span class="equipo-ico on">📶</span><div><b id="eqTitulo">Teléfonos conectados</b><small id="eqLista"></small></div></div>
+          <p class="eq-nota" id="eqNota" hidden></p>
           <button class="btn primary big" id="eqQR" type="button">▦ Mostrar QR para sumar un teléfono</button>
+          <button class="link" id="eqDejar" type="button" hidden>Dejar de ser el teléfono principal</button>
         </div>
       </div>
       <div class="stats">
@@ -477,6 +480,24 @@
     </form>
   </dialog>
 
+  <dialog id="dlgPrincipal" class="sheet-dlg">
+    <form method="dialog">
+      <h3>📶 Teléfono principal</h3>
+      <p class="muted small">Este teléfono guarda todo y los demás se conectan a él por el <b>Wi-Fi de la farmacia</b>. No hace falta internet ni crear cuentas.</p>
+      <ul class="lista-ok">
+        <li>Tiene que estar <b>prendido, con la app abierta</b> y en el Wi-Fi (la pantalla queda encendida sola).</li>
+        <li>Si se apaga, los demás siguen cargando y se ponen al día cuando vuelve.</li>
+        <li>Ideal: un celular o tablet fijo en el mostrador, enchufado.</li>
+      </ul>
+      <label class="fld"><span>Tu nombre</span><input id="prQuien" placeholder="Ej: Juan" autocomplete="name"></label>
+      <p class="status" id="prEstado"></p>
+      <div class="dlg-actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn primary" type="button" id="prEmpezar">Empezar</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="dlgNombre" class="sheet-dlg">
     <form method="dialog">
       <h3>¡Conectado! ✓</h3>
@@ -489,7 +510,7 @@
   <dialog id="dlgQR" class="sheet-dlg qr-dlg">
     <form method="dialog">
       <h3>Sumar otro teléfono</h3>
-      <p class="muted small">En el otro teléfono abrí Belgrano y tocá <b>“Escanear el QR para unirme”</b> (en Inicio), o apuntá con <b>Escanear</b>. También sirve la cámara común del teléfono.</p>
+      <p class="muted small" id="qrTexto">En el otro teléfono abrí Belgrano y tocá <b>“Escanear el QR para unirme”</b> (en Inicio), o apuntá con <b>Escanear</b>. También sirve la cámara común del teléfono.</p>
       <div class="qr-box" id="qrBox"></div>
       <p class="qr-srv" id="qrSrv"></p>
       <p class="qr-aviso">🔒 El QR lleva la clave de la farmacia: mostralo solo al personal.</p>
