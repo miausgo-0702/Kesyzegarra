@@ -80,7 +80,7 @@ export default function Clients() {
                 </Link>
               </div>
               {r.id !== user?.id ? (
-                <div className="mt-4 flex gap-2 border-t border-white/[0.06] pt-4">
+                <div className="mt-4 flex gap-2 border-t border-line pt-4">
                   <Button size="sm" variant="dark" onClick={() => toggleRole(r)}>
                     <Shield /> {r.role === "admin" ? "Quitar admin" : "Hacer admin"}
                   </Button>

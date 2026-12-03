@@ -1,6 +1,6 @@
 // Efectos visuales del sitio: tinta de oro fundido (WebGL), brillo del cursor, grano,
 // barra de progreso, apariciones al hacer scroll, botones magnéticos y tarjetas con inclinación.
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useState, useRef, type ReactNode } from "react"
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type HTMLMotionProps } from "motion/react"
 import { cn } from "@/lib/utils"
 
@@ -36,17 +36,16 @@ void main(){
   vec2 r=vec2(fbm(p*1.6+2.2*q+vec2(1.7,9.2)+t*0.8),fbm(p*1.6+2.2*q+vec2(8.3,2.8)-t*0.6));
   float f=fbm(p*1.2+2.6*r);
   float veins=smoothstep(0.0,0.9,abs(sin((f+r.x)*6.0+t*2.0)));
-  vec3 black=vec3(0.020,0.022,0.016);
-  vec3 bronze=vec3(0.32,0.22,0.09);
-  vec3 gold=vec3(0.86,0.67,0.33);
-  vec3 cream=vec3(1.0,0.93,0.74);
+  vec3 black=vec3(0.30,0.03,0.07);
+  vec3 bronze=vec3(0.83,0.16,0.27);
+  vec3 gold=vec3(0.95,0.60,0.10);
+  vec3 cream=vec3(1.0,0.95,0.85);
   vec3 col=mix(black,bronze,smoothstep(-0.2,0.7,f+0.3*q.y));
   col=mix(col,gold,pow(smoothstep(0.35,0.95,f+0.25*r.y),2.0)*0.9);
   col+=cream*pow(1.0-veins,14.0)*0.35*smoothstep(0.0,0.6,f+0.4);
   col+=gold*0.22*exp(-d*4.0)*u_hover;
   // viñeta y fundido hacia el negro de la página
-  col*=smoothstep(1.35,0.2,length((uv-vec2(0.5,0.55))*vec2(1.3,1.0)));
-  col*=mix(0.25,1.0,smoothstep(0.0,0.35,uv.y));
+  col*=mix(0.55,1.0,smoothstep(1.4,0.25,length((uv-vec2(0.5,0.55))*vec2(1.3,1.0))));
   gl_FragColor=vec4(col,1.0);
 }`
 
@@ -151,7 +150,7 @@ export function CursorGlow() {
     <motion.div
       aria-hidden="true"
       style={{ x: sx, y: sy }}
-      className="pointer-events-none fixed left-0 top-0 z-[1] size-[400px] rounded-full bg-[radial-gradient(circle,rgba(201,164,92,0.10),transparent_65%)] mix-blend-screen"
+      className="pointer-events-none fixed left-0 top-0 z-[1] size-[400px] rounded-full bg-[radial-gradient(circle,rgba(212,42,68,0.10),transparent_65%)]"
     />
   )
 }
@@ -174,7 +173,7 @@ export function Grain() {
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30 })
-  return <motion.div aria-hidden="true" style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-[linear-gradient(90deg,#8a6a2c,#e6cf9a,#c9a45c)]" />
+  return <motion.div aria-hidden="true" style={{ scaleX }} className="fixed inset-x-0 top-0 z-[70] origin-left h-[3px] bg-[linear-gradient(90deg,#d42a44,#e8541f,#f2a516)]" />
 }
 
 /* ------------------------------------------------------------------ reveal */
@@ -256,7 +255,7 @@ export function Tilt({ children, className, max = 9 }: { children: ReactNode; cl
   const gy = useMotionValue(50)
   const srx = useSpring(rx, { stiffness: 180, damping: 20 })
   const sry = useSpring(ry, { stiffness: 180, damping: 20 })
-  const shine = useTransform([gx, gy], ([a, b]) => `radial-gradient(420px circle at ${a}% ${b}%, rgba(230,207,154,0.16), transparent 45%)`)
+  const shine = useTransform([gx, gy], ([a, b]) => `radial-gradient(420px circle at ${a}% ${b}%, rgba(255,255,255,0.35), transparent 45%)`)
   return (
     <motion.div
       className={cn("relative [transform-style:preserve-3d]", className)}
@@ -289,9 +288,9 @@ export function Marquee({ items, className, speed = 40 }: { items: string[]; cla
     <div className={cn("relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]", className)}>
       <motion.div className="flex w-max gap-10 whitespace-nowrap" animate={{ x: ["0%", "-50%"] }} transition={{ duration: speed, ease: "linear", repeat: Infinity }}>
         {row.map((t, i) => (
-          <span key={i} className="flex items-center gap-10 font-serif text-2xl italic text-muted-foreground/80 sm:text-4xl">
+          <span key={i} className="flex items-center gap-10 font-display text-2xl uppercase text-current sm:text-4xl">
             {t}
-            <span className="text-gold">✦</span>
+            <span className="text-saffron">✦</span>
           </span>
         ))}
       </motion.div>
@@ -312,13 +311,65 @@ export function GoldDust({ count = 18, className }: { count?: number; className?
         return (
           <motion.span
             key={i}
-            className="absolute bottom-[-10px] rounded-full bg-gold-soft shadow-[0_0_10px_rgba(230,207,154,0.9)]"
+            className="absolute bottom-[-10px] rounded-full bg-saffron shadow-[0_0_10px_rgba(242,165,22,0.9)]"
             style={{ left: `${left}%`, width: size, height: size }}
             animate={{ y: [0, -700], x: [0, (i % 2 ? 1 : -1) * 40], opacity: [0, 0.8, 0] }}
             transition={{ duration: dur, repeat: Infinity, delay: (i * 0.7) % dur, ease: "easeOut" }}
           />
         )
       })}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------- cursor personalizado */
+/** Punto + anillo que sigue al mouse; crece sobre links y muestra una etiqueta (data-cursor). */
+export function Cursor() {
+  const x = useMotionValue(-100)
+  const y = useMotionValue(-100)
+  const rx = useSpring(x, { stiffness: 260, damping: 26, mass: 0.6 })
+  const ry = useSpring(y, { stiffness: 260, damping: 26, mass: 0.6 })
+  const [state, setState] = useState<{ on: boolean; hover: boolean; label: string; down: boolean }>({ on: false, hover: false, label: "", down: false })
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    document.documentElement.classList.add("has-cursor")
+    const move = (e: PointerEvent) => {
+      x.set(e.clientX)
+      y.set(e.clientY)
+      const el = (e.target as HTMLElement | null)?.closest?.("a,button,[role=button],input,textarea,select,label,[data-cursor]") as HTMLElement | null
+      const label = el?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor ?? ""
+      setState((s) => (s.on && s.hover === !!el && s.label === label ? s : { ...s, on: true, hover: !!el, label }))
+    }
+    const down = () => setState((s) => ({ ...s, down: true }))
+    const up = () => setState((s) => ({ ...s, down: false }))
+    const leave = () => setState((s) => ({ ...s, on: false }))
+    window.addEventListener("pointermove", move)
+    window.addEventListener("pointerdown", down)
+    window.addEventListener("pointerup", up)
+    document.addEventListener("pointerleave", leave)
+    return () => {
+      document.documentElement.classList.remove("has-cursor")
+      window.removeEventListener("pointermove", move)
+      window.removeEventListener("pointerdown", down)
+      window.removeEventListener("pointerup", up)
+      document.removeEventListener("pointerleave", leave)
+    }
+  }, [x, y])
+  const size = state.label ? 92 : state.hover ? 54 : 34
+  return (
+    <div aria-hidden="true" className={cn("pointer-events-none fixed inset-0 z-[110] transition-opacity duration-300", state.on ? "opacity-100" : "opacity-0")}>
+      <motion.div style={{ x: rx, y: ry }} className="absolute left-0 top-0">
+        <motion.div
+          animate={{ width: size, height: size, scale: state.down ? 0.8 : 1 }}
+          transition={{ type: "spring", stiffness: 300, damping: 22 }}
+          className={cn("grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary", state.label ? "bg-primary" : state.hover ? "bg-primary/15" : "bg-transparent")}
+        >
+          {state.label ? <span className="font-display text-[11px] uppercase tracking-wide text-primary-foreground">{state.label}</span> : null}
+        </motion.div>
+      </motion.div>
+      <motion.div style={{ x, y }} className="absolute left-0 top-0">
+        <div className="size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary" />
+      </motion.div>
     </div>
   )
 }

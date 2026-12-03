@@ -62,13 +62,13 @@ export default function Account() {
     <>
       <PageHero eyebrow="Mi cuenta" title={`Hola, ${user.name.split(" ")[0]}`} lede="Tus perfumes guardados, tus conversaciones con los dueños y tus datos.">
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <div className="inline-flex gap-1 rounded-full bg-white/[0.03] p-1 ring-1 ring-white/10">
+          <div className="inline-flex gap-1 rounded-full bg-tint p-1 ring-1 ring-line">
             {tabs.map((t) => (
               <button key={t.id} type="button" onClick={() => setTab(t.id)} className="relative flex items-center gap-2 rounded-full px-4 py-2.5 text-sm">
                 {tab === t.id ? <motion.span layoutId="acc-pill" className="absolute inset-0 rounded-full bg-gold/15 ring-1 ring-gold/50" /> : null}
                 <t.icon className={cn("relative size-4", tab === t.id ? "text-gold" : "text-muted-foreground")} />
                 <span className={cn("relative", tab === t.id ? "text-gold-soft" : "text-muted-foreground")}>{t.label}</span>
-                {t.count ? <span className="relative rounded-full bg-gold px-1.5 text-[11px] font-bold text-[#140f05]">{t.count}</span> : null}
+                {t.count ? <span className="relative rounded-full bg-gold px-1.5 text-[11px] font-bold text-primary-foreground">{t.count}</span> : null}
               </button>
             ))}
           </div>
@@ -94,7 +94,7 @@ export default function Account() {
           ) : (
             <div className="rounded-[28px] border border-dashed border-gold/25 p-14 text-center">
               <Heart className="mx-auto size-10 text-gold" />
-              <p className="mt-4 font-serif text-3xl">Todavía no guardaste perfumes</p>
+              <p className="mt-4 font-display uppercase tracking-[-0.01em] text-3xl">Todavía no guardaste perfumes</p>
               <p className="mt-2 text-muted-foreground">Tocá el corazón de cualquier fragancia para tenerla siempre a mano.</p>
               <Button className="mt-6" asChild>
                 <Link to="/catalogo">Explorar la colección</Link>
@@ -112,10 +112,10 @@ export default function Account() {
             </div>
             {threads.length ? (
               threads.map((t) => (
-                <Link key={t.id} to={`/contacto?hilo=${t.id}`} className="flex flex-wrap items-center gap-4 rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-5 transition hover:border-gold/40">
+                <Link key={t.id} to={`/contacto?hilo=${t.id}`} className="flex flex-wrap items-center gap-4 rounded-[22px] border border-line bg-tint p-5 transition hover:border-gold/40">
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 font-semibold">
-                      {t.subject} {t.unreadClient ? <span className="rounded-full bg-gold px-2 text-[11px] font-bold text-[#140f05]">Nueva respuesta</span> : null}
+                      {t.subject} {t.unreadClient ? <span className="rounded-full bg-gold px-2 text-[11px] font-bold text-primary-foreground">Nueva respuesta</span> : null}
                     </p>
                     <p className="mt-1 truncate text-sm text-muted-foreground">{t.messages[t.messages.length - 1]?.text}</p>
                   </div>
@@ -128,7 +128,7 @@ export default function Account() {
             )}
           </div>
         ) : (
-          <form onSubmit={save} className="grid max-w-2xl gap-5 rounded-[28px] border border-white/[0.07] bg-white/[0.02] p-6 sm:p-8">
+          <form onSubmit={save} className="grid max-w-2xl gap-5 rounded-[28px] border border-line bg-tint p-6 sm:p-8">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Nombre">
                 <Input value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} />
@@ -140,7 +140,7 @@ export default function Account() {
             <Field label="Email">
               <Input value={user.email} disabled />
             </Field>
-            <p className="mt-2 font-serif text-xl">Cambiar contraseña</p>
+            <p className="mt-2 font-display uppercase tracking-[-0.01em] text-xl">Cambiar contraseña</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Contraseña actual">
                 <Input type="password" value={f.currentPassword} onChange={(e) => setF((x) => ({ ...x, currentPassword: e.target.value }))} autoComplete="current-password" />

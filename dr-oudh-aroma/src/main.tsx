@@ -1,9 +1,14 @@
 import { StrictMode, lazy, Suspense } from "react"
 import { createRoot } from "react-dom/client"
-import { BrowserRouter, Route, Routes } from "react-router-dom"
+import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom"
 import { Toaster } from "sonner"
 import "./index.css"
 import { StoreProvider } from "@/lib/store"
+import { BagProvider } from "@/lib/bag"
+import { asset } from "@/lib/utils"
+
+// En la demo estática (sin servidor) usamos rutas con # para que funcione en cualquier hosting.
+const Router = import.meta.env.VITE_DEMO ? HashRouter : BrowserRouter
 import SiteLayout from "@/components/site/layout"
 import Home from "@/pages/Home"
 
@@ -24,7 +29,7 @@ const Team = lazy(() => import("@/pages/admin/Team"))
 function Loading() {
   return (
     <div className="grid min-h-dvh place-items-center">
-      <img src="/logo.png" alt="Cargando" className="size-16 animate-pulse rounded-full ring-1 ring-gold/40" />
+      <img src={asset("/logo.png")} alt="Cargando" className="size-16 animate-pulse rounded-full ring-2 ring-primary" />
     </div>
   )
 }
@@ -32,17 +37,18 @@ function Loading() {
 function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-6 pb-16 pt-44 text-center">
-      <p className="font-serif text-7xl text-gold-gradient">404</p>
+      <p className="font-display text-[9rem] leading-none text-gold-gradient">404</p>
       <p className="mt-3 text-muted-foreground">Esta página no existe.</p>
-      <a href="/" className="mt-6 inline-block text-gold-soft underline underline-offset-4">Volver al inicio</a>
+      <a href={import.meta.env.BASE_URL} className="mt-6 inline-block font-bold text-primary underline underline-offset-4">Volver al inicio</a>
     </div>
   )
 }
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <StoreProvider>
+        <BagProvider>
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route element={<SiteLayout />}>
@@ -66,8 +72,9 @@ createRoot(document.getElementById("root")!).render(
             </Route>
           </Routes>
         </Suspense>
+        </BagProvider>
       </StoreProvider>
-    </BrowserRouter>
-    <Toaster theme="dark" position="bottom-center" richColors />
+    </Router>
+    <Toaster theme="light" position="bottom-center" richColors />
   </StrictMode>,
 )

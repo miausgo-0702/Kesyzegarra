@@ -83,25 +83,25 @@ export default function Lab() {
 
   return (
     <>
-      <section className="relative overflow-hidden pb-16 pt-36 sm:pt-44">
+      <section className="relative overflow-hidden pb-16 pt-40 text-plaster sm:pt-48">
         <div className="absolute inset-0 opacity-70">
           <MoltenInk />
         </div>
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,10,7,0.55),#080a07_95%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(27,18,16,0.55),rgba(27,18,16,0.35)_60%,var(--background))]" />
         <GoldDust count={14} />
         <div className="relative mx-auto max-w-4xl px-6 text-center">
-          <motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", bounce: 0.4, duration: 1 }} className="mx-auto grid size-16 place-items-center rounded-2xl bg-gold/15 text-gold ring-1 ring-gold/40 backdrop-blur">
+          <motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", bounce: 0.4, duration: 1 }} className="mx-auto grid size-16 place-items-center rounded-2xl bg-saffron text-ink shadow-[4px_4px_0_var(--ink)]">
             <FlaskConical className="size-7" />
           </motion.span>
-          <motion.h1 initial={{ opacity: 0, y: 30, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 1, delay: 0.1 }} className="mt-6 font-serif text-5xl leading-[1] tracking-[-0.02em] sm:text-7xl">
-            Laboratorio <span className="italic text-gold-gradient">olfativo</span>
+          <motion.h1 initial={{ opacity: 0, y: 30, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 1, delay: 0.1 }} className="mt-6 font-display uppercase tracking-[-0.01em] text-5xl leading-[1] tracking-[-0.02em] sm:text-7xl">
+            Laboratorio <span className="text-gold-gradient">olfativo</span>
           </motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="mx-auto mt-5 max-w-2xl text-lg text-plaster/85">
             Describí un perfume, escribí su nombre o combiná ingredientes. La IA te dice a qué huele, cómo está compuesto, para qué época es y cómo evoluciona en la piel.
           </motion.p>
-          <p className="mt-3 text-xs text-muted-foreground/70">{aiMode === "claude" ? "Impulsado por Claude, de Anthropic" : "Motor olfativo propio con más de 120 notas"}</p>
+          <p className="mt-3 text-xs font-bold uppercase tracking-[0.14em] text-saffron">{aiMode === "claude" ? "Impulsado por Claude, de Anthropic" : "Motor olfativo propio con más de 120 notas"}</p>
 
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8 }} className="mt-10 rounded-[30px] border border-gold/25 bg-black/55 p-4 text-left shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:p-6">
+          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.8 }} className="mt-10 rounded-[30px] bg-card/90 p-4 text-left text-foreground shadow-[10px_10px_0_var(--ink)] ring-1 ring-line backdrop-blur-xl sm:p-6">
             <Textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -118,20 +118,20 @@ export default function Lab() {
                   {image ? (
                     <span className="relative">
                       <img src={image} alt="Foto a analizar" className="size-14 rounded-xl object-cover ring-1 ring-gold/50" />
-                      <button type="button" onClick={() => setImage(null)} aria-label="Quitar foto" className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-black ring-1 ring-white/20">
+                      <button type="button" onClick={() => setImage(null)} aria-label="Quitar foto" className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-ink text-plaster">
                         <X className="size-3.5" />
                       </button>
                     </span>
                   ) : null}
                   {notes.map((n) => (
-                    <motion.button layout key={n} type="button" onClick={() => setNotes((x) => x.filter((y) => y !== n))} className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-[13px] font-semibold text-[#140f05]">
+                    <motion.button layout key={n} type="button" onClick={() => setNotes((x) => x.filter((y) => y !== n))} className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1.5 text-[13px] font-semibold text-primary-foreground">
                       {n} <X className="size-3.5" />
                     </motion.button>
                   ))}
                 </motion.div>
               ) : null}
             </AnimatePresence>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-2 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-2 pt-4">
               <div className="flex gap-2">
                 {user ? (
                   <>
@@ -160,7 +160,7 @@ export default function Lab() {
                   setText(ex)
                   run(ex)
                 }}
-                className="rounded-full bg-white/[0.04] px-3.5 py-1.5 text-[13px] text-muted-foreground ring-1 ring-white/10 transition hover:text-gold-soft hover:ring-gold/50"
+                className="rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] font-semibold text-white ring-1 ring-white/30 backdrop-blur transition hover:bg-plaster hover:text-ink"
               >
                 {ex}
               </button>
@@ -170,17 +170,17 @@ export default function Lab() {
       </section>
 
       <section className="mx-auto max-w-5xl px-6">
-        <Reveal className="rounded-[28px] border border-white/[0.07] bg-white/[0.02] p-6">
+        <Reveal className="rounded-[28px] border border-line bg-tint p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-serif text-2xl">Armá tu propio perfume</p>
+              <p className="font-display uppercase tracking-[-0.01em] text-2xl">Armá tu propio perfume</p>
               <p className="text-sm text-muted-foreground">Elegí ingredientes de nuestra biblioteca y la IA te dice cómo combinarían.</p>
             </div>
             <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar nota…" className="h-10 w-full rounded-full sm:w-56" aria-label="Buscar nota" />
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             {shown.map((n) => (
-              <button key={n} type="button" onClick={() => setNotes((x) => (x.length >= 12 ? x : [...x, n]))} className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] text-muted-foreground ring-1 ring-white/10 transition hover:bg-gold/10 hover:text-gold-soft hover:ring-gold/50">
+              <button key={n} type="button" onClick={() => setNotes((x) => (x.length >= 12 ? x : [...x, n]))} className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] text-muted-foreground ring-1 ring-line transition hover:bg-gold/10 hover:text-gold-soft hover:ring-gold/50">
                 <Plus className="size-3.5" /> {n}
               </button>
             ))}
@@ -201,15 +201,15 @@ export default function Lab() {
                 <Sparkles className="size-8 text-gold" />
               </span>
             </div>
-            <p className="mt-6 font-serif text-2xl">Destilando las notas…</p>
+            <p className="mt-6 font-display uppercase tracking-[-0.01em] text-2xl">Destilando las notas…</p>
           </motion.section>
         ) : result ? (
           <motion.section key="result" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }} className="mx-auto mt-16 max-w-6xl px-6">
             <AnalysisView a={result} />
             {similar.length ? (
               <div className="mt-16">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-gold">De nuestra colección</p>
-                <h2 className="mt-2 font-serif text-4xl">Perfumes con este espíritu</h2>
+                <p className="text-[12px] font-bold uppercase tracking-[0.3em] text-primary">De nuestra colección</p>
+                <h2 className="mt-2 font-display uppercase tracking-[-0.01em] text-4xl">Perfumes con este espíritu</h2>
                 <div className={cn("mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3")}>
                   {similar.map((p, i) => (
                     <Reveal key={p.id} delay={i * 0.1}>

@@ -49,13 +49,13 @@ function DayBars({ data, label }: { data: { day: string; value: number }[]; labe
         {data.map((d, i) => (
           <div key={d.day} className="relative flex h-full flex-1 items-end" onPointerEnter={() => setHover(i)}>
             <motion.span
-              className={cn("w-full rounded-t-[4px] transition-colors", hover === i ? "bg-gold-soft" : d.value ? "bg-gold" : "bg-white/[0.06]")}
+              className={cn("w-full rounded-t-[4px] transition-colors", hover === i ? "bg-gold-soft" : d.value ? "bg-gold" : "bg-tint")}
               initial={{ height: 0 }}
               animate={{ height: d.value ? `${(d.value / max) * 100}%` : "4px" }}
               transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 + i * 0.03 }}
             />
             {hover === i ? (
-              <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#1d1c16] px-2.5 py-1.5 text-xs shadow-xl ring-1 ring-white/10">
+              <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#1d1c16] px-2.5 py-1.5 text-xs shadow-xl ring-1 ring-line">
                 <b className="text-foreground">{d.value}</b> <span className="text-muted-foreground">· {fmt(d.day)}</span>
               </span>
             ) : null}
@@ -79,7 +79,7 @@ function BarList({ data, unit }: { data: { name: string; value: number }[]; unit
         <li key={d.name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm" title={`${d.name}: ${d.value} ${unit}`}>
           <span className="truncate capitalize">{d.name}</span>
           <span className="tabular-nums text-muted-foreground">{d.value}</span>
-          <span className="col-span-2 h-2 overflow-hidden rounded-full bg-white/[0.05]">
+          <span className="col-span-2 h-2 overflow-hidden rounded-full bg-tint">
             <motion.span className="block h-full rounded-full bg-gold" initial={{ width: 0 }} animate={{ width: `${(d.value / max) * 100}%` }} transition={{ duration: 1, delay: 0.2 + i * 0.06 }} />
           </span>
         </li>
@@ -102,7 +102,7 @@ export default function Overview() {
     return (
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="h-36 animate-pulse rounded-[22px] bg-white/[0.03]" />
+          <div key={i} className="h-36 animate-pulse rounded-[22px] bg-tint" />
         ))}
       </div>
     )
@@ -160,8 +160,8 @@ export default function Overview() {
             <ul className="grid gap-2">
               {threads.map((t) => (
                 <li key={t.id}>
-                  <Link to={`/admin/mensajes?hilo=${t.id}`} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-white/[0.03]">
-                    <span className="grid size-9 flex-none place-items-center rounded-full bg-white/[0.06] text-sm font-semibold">{t.name[0]?.toUpperCase()}</span>
+                  <Link to={`/admin/mensajes?hilo=${t.id}`} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-tint">
+                    <span className="grid size-9 flex-none place-items-center rounded-full bg-tint text-sm font-semibold">{t.name[0]?.toUpperCase()}</span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
                         {t.unreadAdmin ? <span className="size-2 rounded-full bg-gold" /> : null}
@@ -180,14 +180,14 @@ export default function Overview() {
         </Card>
         <Card delay={0.35}>
           <p className="mb-4 flex items-center gap-2 text-sm font-semibold">
-            <AlertTriangle className="size-4 text-amber-300" /> Stock bajo
+            <AlertTriangle className="size-4 text-amber-700 [.theme-dark_&]:text-amber-300" /> Stock bajo
           </p>
           {s.lowStock.length ? (
             <ul className="grid gap-2">
               {s.lowStock.slice(0, 6).map((p) => (
-                <li key={p.id} className="flex items-center justify-between rounded-xl bg-white/[0.02] px-3 py-2 text-sm">
+                <li key={p.id} className="flex items-center justify-between rounded-xl bg-tint px-3 py-2 text-sm">
                   <span className="truncate">{p.name}</span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", p.stock === 0 ? "bg-red-500/15 text-red-300" : "bg-amber-400/15 text-amber-300")}>{p.stock === 0 ? "Agotado" : `${p.stock} u.`}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", p.stock === 0 ? "bg-red-500/15 text-red-700 [.theme-dark_&]:text-red-300" : "bg-amber-400/15 text-amber-700 [.theme-dark_&]:text-amber-300")}>{p.stock === 0 ? "Agotado" : `${p.stock} u.`}</span>
                 </li>
               ))}
             </ul>

@@ -11,7 +11,7 @@ import { AnalysisView } from "@/components/site/analysis"
 import { Button } from "@/components/ui/button"
 import { Field, Input, Select, Textarea } from "@/components/ui/input"
 import { AdminHead, Card } from "@/pages/admin/AdminLayout"
-import { cn } from "@/lib/utils"
+import { asset, cn } from "@/lib/utils"
 
 const FAMILIES = ["Oud", "Amaderado", "Oriental", "Resinoso", "Floral", "Atalcado", "Especiado", "Cítrico", "Frutal", "Gourmand", "Aromático", "Verde", "Acuático", "Almizclado", "Cuero", "Ahumado", "Chypre"]
 const CONCENTRATIONS = ["Extrait de Parfum", "Eau de Parfum", "Eau de Toilette", "Eau de Cologne", "Aceite perfumado (attar)", "Body mist"]
@@ -84,7 +84,7 @@ function Editor({ perfume, onClose, onSaved }: { perfume: Perfume | null; onClos
       let image: string | undefined
       if (d.images[0]) {
         // La IA mira la primera foto (la reducimos para que viaje rápido).
-        const blob = await fetch(d.images[0]).then((r) => r.blob())
+        const blob = await fetch(asset(d.images[0])).then((r) => r.blob())
         image = await compressImage(new File([blob], "foto.jpg", { type: blob.type || "image/jpeg" }), 900, 0.8)
       }
       const s = await Api.suggest({ name: d.name, brand: d.brand, description: d.description, image })
@@ -140,12 +140,12 @@ function Editor({ perfume, onClose, onSaved }: { perfume: Perfume | null; onClos
         aria-modal="true"
         aria-label={perfume ? `Editar ${perfume.name}` : "Nuevo perfume"}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-7">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
           <div>
             <p className="text-[11px] uppercase tracking-[0.24em] text-gold">{perfume ? "Editar" : "Nuevo perfume"}</p>
             <p className="font-serif text-2xl">{d.name || "Sin nombre"}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid size-10 place-items-center rounded-full ring-1 ring-white/10 hover:ring-gold/50">
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid size-10 place-items-center rounded-full ring-1 ring-line hover:ring-gold/50">
             <X className="size-5" />
           </button>
         </div>
@@ -163,20 +163,20 @@ function Editor({ perfume, onClose, onSaved }: { perfume: Perfume | null; onClos
               setDrag(false)
               upload(e.dataTransfer.files)
             }}
-            className={cn("rounded-[22px] border-2 border-dashed p-4 transition-colors", drag ? "border-gold bg-gold/10" : "border-white/10")}
+            className={cn("rounded-[22px] border-2 border-dashed p-4 transition-colors", drag ? "border-gold bg-gold/10" : "border-line")}
           >
             <Reorder.Group axis="x" values={d.images} onReorder={(v) => set("images", v)} className="flex flex-wrap gap-3">
               {d.images.map((src, i) => (
-                <Reorder.Item key={src} value={src} className="relative size-24 cursor-grab overflow-hidden rounded-2xl ring-1 ring-white/10 active:cursor-grabbing">
-                  <img src={src} alt="" className="pointer-events-none size-full object-cover" />
-                  {i === 0 ? <span className="absolute bottom-1 left-1 rounded-full bg-gold px-1.5 text-[10px] font-bold text-[#140f05]">Portada</span> : null}
-                  <button type="button" onClick={() => set("images", d.images.filter((x) => x !== src))} aria-label="Quitar foto" className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/80 ring-1 ring-white/20">
+                <Reorder.Item key={src} value={src} className="relative size-24 cursor-grab overflow-hidden rounded-2xl ring-1 ring-line active:cursor-grabbing">
+                  <img src={asset(src)} alt="" className="pointer-events-none size-full object-cover" />
+                  {i === 0 ? <span className="absolute bottom-1 left-1 rounded-full bg-gold px-1.5 text-[10px] font-bold text-primary-foreground">Portada</span> : null}
+                  <button type="button" onClick={() => set("images", d.images.filter((x) => x !== src))} aria-label="Quitar foto" className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/80 ring-1 ring-line">
                     <X className="size-3.5" />
                   </button>
                 </Reorder.Item>
               ))}
               {Array.from({ length: uploading }, (_, i) => (
-                <li key={`up${i}`} className="grid size-24 place-items-center rounded-2xl bg-white/[0.04]">
+                <li key={`up${i}`} className="grid size-24 place-items-center rounded-2xl bg-tint">
                   <Loader2 className="size-5 animate-spin text-gold" />
                 </li>
               ))}
@@ -284,13 +284,13 @@ function Editor({ perfume, onClose, onSaved }: { perfume: Perfume | null; onClos
             </Field>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl p-3 ring-1 ring-white/10">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl p-3 ring-1 ring-line">
               <input type="checkbox" checked={d.featured} onChange={(e) => set("featured", e.target.checked)} className="size-5 accent-[#c9a45c]" />
               <span className="text-sm">
                 <b>Destacado</b> <span className="block text-muted-foreground">Aparece primero en la portada.</span>
               </span>
             </label>
-            <label className="flex cursor-pointer items-center gap-3 rounded-2xl p-3 ring-1 ring-white/10">
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl p-3 ring-1 ring-line">
               <input type="checkbox" checked={reanalyze} onChange={(e) => setReanalyze(e.target.checked)} className="size-5 accent-[#c9a45c]" />
               <span className="text-sm">
                 <b>Regenerar análisis IA</b> <span className="block text-muted-foreground">Aroma, temporadas, duración…</span>
@@ -298,7 +298,7 @@ function Editor({ perfume, onClose, onSaved }: { perfume: Perfume | null; onClos
             </label>
           </div>
           {perfume?.analysis ? (
-            <details className="mt-6 rounded-2xl ring-1 ring-white/10">
+            <details className="mt-6 rounded-2xl ring-1 ring-line">
               <summary className="cursor-pointer p-4 text-sm font-semibold">Ver el análisis actual</summary>
               <div className="p-4 pt-0">
                 <AnalysisView a={perfume.analysis} compact />
@@ -307,7 +307,7 @@ function Editor({ perfume, onClose, onSaved }: { perfume: Perfume | null; onClos
           ) : null}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-white/[0.07] px-5 py-4 sm:px-7">
+        <div className="flex items-center justify-end gap-2 border-t border-line px-5 py-4 sm:px-7">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancelar
           </Button>
@@ -388,7 +388,7 @@ export default function Perfumes() {
         {shown.map((p, i) => (
           <Card key={p.id} delay={Math.min(i, 10) * 0.03} className="p-3">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="size-20 flex-none overflow-hidden rounded-2xl ring-1 ring-white/10">
+              <div className="size-20 flex-none overflow-hidden rounded-2xl ring-1 ring-line">
                 <PerfumeImage p={p} className="p-2" />
               </div>
               <div className="min-w-[180px] flex-1">
@@ -400,12 +400,12 @@ export default function Perfumes() {
                 </p>
                 <p className="mt-0.5 text-sm text-gold-soft">{price(p.price)}</p>
               </div>
-              <div className="flex items-center gap-1 rounded-full bg-white/[0.03] p-1 ring-1 ring-white/10" aria-label={`Stock de ${p.name}`}>
-                <button type="button" onClick={() => patch(p, { stock: Math.max(0, p.stock - 1) })} className="grid size-8 place-items-center rounded-full hover:bg-white/10" aria-label="Restar uno">
+              <div className="flex items-center gap-1 rounded-full bg-tint p-1 ring-1 ring-line" aria-label={`Stock de ${p.name}`}>
+                <button type="button" onClick={() => patch(p, { stock: Math.max(0, p.stock - 1) })} className="grid size-8 place-items-center rounded-full hover:bg-tint-strong" aria-label="Restar uno">
                   −
                 </button>
-                <span className={cn("min-w-14 text-center text-sm tabular-nums", p.stock === 0 ? "text-red-300" : p.stock <= 5 ? "text-amber-300" : "")}>{p.stock} u.</span>
-                <button type="button" onClick={() => patch(p, { stock: p.stock + 1 })} className="grid size-8 place-items-center rounded-full hover:bg-white/10" aria-label="Sumar uno">
+                <span className={cn("min-w-14 text-center text-sm tabular-nums", p.stock === 0 ? "text-red-700 [.theme-dark_&]:text-red-300" : p.stock <= 5 ? "text-amber-700 [.theme-dark_&]:text-amber-300" : "")}>{p.stock} u.</span>
+                <button type="button" onClick={() => patch(p, { stock: p.stock + 1 })} className="grid size-8 place-items-center rounded-full hover:bg-tint-strong" aria-label="Sumar uno">
                   +
                 </button>
               </div>

@@ -70,11 +70,11 @@ export default function Messages() {
     <>
       <AdminHead title="Mensajes" sub="Consultas de clientes y visitantes. Respondé y la persona lo ve en la web." />
       <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-        <div className={cn("rounded-[22px] border border-white/[0.07] bg-[#0e0f0b] p-3", active && "hidden lg:block")}>
+        <div className={cn("rounded-[22px] border border-line bg-field p-3", active && "hidden lg:block")}>
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar…" className="h-10 rounded-full" aria-label="Buscar conversaciones" />
           <div className="mt-3 flex gap-1 overflow-x-auto">
             {(["todos", "abierto", "respondido", "cerrado"] as Filter[]).map((f) => (
-              <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-full px-3 py-1.5 text-xs capitalize ring-1", filter === f ? "bg-gold text-[#140f05] ring-gold" : "text-muted-foreground ring-white/10")}>
+              <button key={f} type="button" onClick={() => setFilter(f)} className={cn("rounded-full px-3 py-1.5 text-xs capitalize ring-1", filter === f ? "bg-gold text-primary-foreground ring-gold" : "text-muted-foreground ring-line")}>
                 {f === "abierto" ? "Pendientes" : f === "respondido" ? "Respondidos" : f === "cerrado" ? "Cerrados" : "Todos"}
               </button>
             ))}
@@ -82,7 +82,7 @@ export default function Messages() {
           <ul className="mt-3 grid max-h-[70vh] gap-1 overflow-y-auto">
             {shown.map((t) => (
               <li key={t.id}>
-                <button type="button" onClick={() => setParams({ hilo: t.id })} className={cn("w-full rounded-2xl p-3 text-left transition", active?.id === t.id ? "bg-gold/10 ring-1 ring-gold/40" : "hover:bg-white/[0.03]")}>
+                <button type="button" onClick={() => setParams({ hilo: t.id })} className={cn("w-full rounded-2xl p-3 text-left transition", active?.id === t.id ? "bg-gold/10 ring-1 ring-gold/40" : "hover:bg-tint")}>
                   <div className="flex items-center gap-2">
                     {t.unreadAdmin ? <span className="size-2 flex-none rounded-full bg-gold shadow-[0_0_8px_#c9a45c]" aria-label="Sin leer" /> : null}
                     <p className={cn("flex-1 truncate", t.unreadAdmin ? "font-bold" : "font-medium")}>{t.name}</p>
@@ -98,9 +98,9 @@ export default function Messages() {
         </div>
 
         {active ? (
-          <div className="flex h-[78vh] flex-col overflow-hidden rounded-[22px] border border-white/[0.07] bg-[#0e0f0b]">
-            <div className="flex flex-wrap items-center gap-3 border-b border-white/10 p-4">
-              <button type="button" onClick={() => setParams({})} aria-label="Volver" className="grid size-9 place-items-center rounded-full ring-1 ring-white/10 lg:hidden">
+          <div className="flex h-[78vh] flex-col overflow-hidden rounded-[22px] border border-line bg-field">
+            <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
+              <button type="button" onClick={() => setParams({})} aria-label="Volver" className="grid size-9 place-items-center rounded-full ring-1 ring-line lg:hidden">
                 <ArrowLeft className="size-4" />
               </button>
               <span className="grid size-11 place-items-center rounded-full bg-gold/15 font-serif text-lg text-gold">{active.name[0]?.toUpperCase()}</span>
@@ -121,7 +121,7 @@ export default function Messages() {
               </div>
               <StatusBadge status={active.status} />
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2.5 text-sm">
+            <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 text-sm">
               <span className="text-muted-foreground">{active.subject}</span>
               {perfume ? (
                 <Link to={`/perfume/${perfume.slug}`} target="_blank" className="rounded-full bg-gold/10 px-2.5 py-0.5 text-xs text-gold-soft ring-1 ring-gold/30">
@@ -153,7 +153,7 @@ export default function Messages() {
             <ThreadChat thread={active} side="admin" className="flex-1" onChange={update} />
           </div>
         ) : (
-          <div className="hidden place-items-center rounded-[22px] border border-dashed border-white/10 p-10 text-center lg:grid">
+          <div className="hidden place-items-center rounded-[22px] border border-dashed border-line p-10 text-center lg:grid">
             <div>
               <MessageCircle className="mx-auto size-10 text-gold" />
               <p className="mt-3 font-serif text-2xl">Elegí una conversación</p>

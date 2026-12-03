@@ -17,7 +17,7 @@ function Panel({ title, icon: Icon, children, className }: { title: string; icon
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.8, ease }}
-      className={cn("rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01))] p-5 sm:p-6", className)}
+      className={cn("rounded-[22px] border border-line bg-card shadow-soft p-5 sm:p-6", className)}
     >
       <h3 className="mb-4 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-gold">
         {Icon ? <Icon className="size-4" /> : null}
@@ -43,23 +43,23 @@ export function Pyramid({ a }: { a: Analysis }) {
           whileInView={{ opacity: 1, scaleX: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, ease, delay: i * 0.12 }}
-          className="mx-auto w-full rounded-2xl border border-gold/20 bg-[linear-gradient(180deg,rgba(201,164,92,0.10),rgba(201,164,92,0.03))] p-4"
+          className="mx-auto w-full rounded-2xl border border-primary/20 bg-primary/[0.06] p-4"
           style={{ maxWidth: t.w }}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-serif text-lg text-gold-soft">{t.label}</p>
+            <p className="font-display uppercase tracking-[-0.01em] text-lg text-gold-soft">{t.label}</p>
             <p className="text-[11.5px] text-muted-foreground">{t.sub}</p>
           </div>
           <ul className="mt-3 flex flex-wrap gap-2">
             {a.pyramid[t.k].length ? (
               a.pyramid[t.k].map((n) => (
                 <li key={n.name} className="group relative">
-                  <span className="inline-flex cursor-default items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-[13px] ring-1 ring-white/10 transition-colors hover:ring-gold/60">
+                  <span className="inline-flex cursor-default items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-[13px] ring-1 ring-line transition-colors hover:ring-gold/60">
                     <span className="size-1.5 rounded-full bg-gold" />
                     {n.name}
                   </span>
                   {n.description ? (
-                    <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 w-56 -translate-x-1/2 rounded-xl bg-[#1b1a14] p-3 text-[12px] leading-snug text-muted-foreground opacity-0 shadow-xl ring-1 ring-gold/30 transition-opacity group-hover:opacity-100">
+                    <span className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-20 w-56 -translate-x-1/2 rounded-xl bg-ink p-3 text-[12px] leading-snug text-plaster/80 opacity-0 shadow-xl ring-1 ring-gold/30 transition-opacity group-hover:opacity-100">
                       <b className="block text-foreground">
                         {n.name} · <span className="font-normal text-gold">{n.family}</span>
                       </b>
@@ -84,7 +84,7 @@ export function Accords({ a }: { a: Analysis }) {
       {a.accords.map((ac, i) => (
         <li key={ac.name} className="grid grid-cols-[110px_1fr_38px] items-center gap-3 text-sm">
           <span className="truncate text-muted-foreground">{ac.name}</span>
-          <span className="h-7 overflow-hidden rounded-full bg-white/[0.04]">
+          <span className="h-7 overflow-hidden rounded-full bg-tint">
             <motion.span
               className="block h-full rounded-full"
               style={{ background: `linear-gradient(90deg, ${ac.color}cc, ${ac.color})`, boxShadow: `0 0 18px ${ac.color}55` }}
@@ -111,7 +111,7 @@ export function SeasonWheel({ a }: { a: Analysis }) {
         const v = a.seasons[k]
         const C = 2 * Math.PI * 34
         return (
-          <div key={k} className={cn("grid justify-items-center gap-2 rounded-2xl p-3 ring-1", k === best ? "bg-gold/[0.07] ring-gold/40" : "ring-white/[0.06]")}>
+          <div key={k} className={cn("grid justify-items-center gap-2 rounded-2xl p-3 ring-1", k === best ? "bg-gold/[0.07] ring-gold/40" : "ring-line")}>
             <div className="relative size-[86px]">
               <svg viewBox="0 0 80 80" className="size-full -rotate-90">
                 <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6" />
@@ -158,7 +158,7 @@ function Dots({ value, label }: { value: number; label: string }) {
             whileInView={{ opacity: n <= value ? 1 : 0.18, scaleY: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: n * 0.08 }}
-            className={cn("h-2.5 flex-1 rounded-full", n <= value ? "bg-[linear-gradient(90deg,#9c7a35,#e6cf9a)]" : "bg-white/20")}
+            className={cn("h-2.5 flex-1 rounded-full", n <= value ? "bg-[linear-gradient(90deg,var(--primary),#f2a516)]" : "bg-tint-strong")}
           />
         ))}
       </div>
@@ -179,7 +179,7 @@ export function DayNight({ a }: { a: Analysis }) {
           Noche {100 - day}% <Moon className="size-4" />
         </span>
       </div>
-      <div className="relative mt-2 h-3 overflow-hidden rounded-full bg-[linear-gradient(90deg,#f0c64a,#c9a45c_50%,#2c3a7a)]">
+      <div className="relative mt-2 h-3 overflow-hidden rounded-full bg-[linear-gradient(90deg,#f2a516,#d42a44_50%,#2c1a5a)]">
         <motion.span
           className="absolute top-1/2 size-5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_14px_rgba(255,255,255,0.8)]"
           initial={{ left: "50%" }}
@@ -196,16 +196,16 @@ export function AnalysisView({ a, compact = false }: { a: Analysis; compact?: bo
   return (
     <div className="grid gap-4">
       <Panel title={a.source === "claude" ? "Lectura de la IA · Claude" : "Lectura de la IA olfativa"} icon={Sparkles}>
-        <p className="font-serif text-2xl leading-snug text-foreground sm:text-[28px]">{a.headline}</p>
+        <p className="font-display uppercase tracking-[-0.01em] text-2xl leading-snug text-foreground sm:text-[28px]">{a.headline}</p>
         <p className="mt-3 leading-relaxed text-muted-foreground">{a.summary}</p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-[#140f05]">{a.family}</span>
+          <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-primary-foreground">{a.family}</span>
           {a.subfamilies.map((s) => (
             <span key={s} className="rounded-full px-3 py-1 text-xs text-gold-soft ring-1 ring-gold/30">
               {s}
             </span>
           ))}
-          <span className="rounded-full px-3 py-1 text-xs text-muted-foreground ring-1 ring-white/10">Intensidad {a.intensity}</span>
+          <span className="rounded-full px-3 py-1 text-xs text-muted-foreground ring-1 ring-line">Intensidad {a.intensity}</span>
         </div>
       </Panel>
 
@@ -234,7 +234,7 @@ export function AnalysisView({ a, compact = false }: { a: Analysis; compact?: bo
           <p className="mt-5 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-gold">Ocasiones ideales</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {a.occasions.map((o) => (
-              <span key={o} className="rounded-full bg-white/[0.04] px-3 py-1 text-[13px] ring-1 ring-white/10">
+              <span key={o} className="rounded-full bg-tint px-3 py-1 text-[13px] ring-1 ring-line">
                 {o}
               </span>
             ))}

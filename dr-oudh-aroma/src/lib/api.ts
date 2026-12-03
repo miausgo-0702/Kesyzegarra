@@ -54,6 +54,14 @@ export async function api<T>(path: string, opts: { method?: string; body?: unkno
   const token = store.token
   if (token) headers.Authorization = `Bearer ${token}`
   if (opts.key) headers["x-thread-key"] = opts.key
+  if (import.meta.env.VITE_DEMO) {
+    const { demoApi } = await import("./demo")
+    try {
+      return (await demoApi(path, opts.method ?? "GET", opts.body, token, opts.key)) as T
+    } catch (e) {
+      throw new ApiError((e as { status?: number }).status ?? 500, (e as Error).message)
+    }
+  }
   let res: Response
   try {
     res = await fetch(`/api${path}`, { method: opts.method ?? "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined })

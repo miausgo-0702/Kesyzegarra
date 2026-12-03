@@ -20,6 +20,18 @@ Tienda web completa para **Dr Oudh Aroma**: una parte para clientes y otra para 
 - **Ajustes**: WhatsApp, Instagram, email, dirección, horarios y anuncio superior.
 - **Tablero del equipo**: tablero de tareas, calendario y proyectos (Fernly) con el dorado de la marca.
 
+## Diseño
+
+Paleta crema de yeso (`#f1e8d9`), carmesí (`#d42a44`), azafrán (`#f2a516`) y tinta (`#1b1210`), con títulos en Archivo Black. Efectos: preloader con frasco que gira, cursor propio, cortina de colores entre páginas, frascos colgados que se hamacan, cintas de notas cruzadas, ficha técnica esmerilada, bolsa de compras con vuelo animado y tablero split-flap, y tinta carmesí en WebGL. El panel de dueños mantiene su tema oscuro dorado (clase `theme-dark`). Todo respeta «reducir movimiento».
+
+## Demo estática (sin servidor)
+
+```bash
+npm run build:demo
+```
+
+Genera `dist-demo/`: la tienda completa con la API simulada en el navegador (catálogo de ejemplo, IA propia, mensajes y panel guardados en el dispositivo). Sirve para mostrar el diseño en cualquier hosting estático. Panel de la demo: `admin@demo.com` / `demo1234`.
+
 ## Estructura
 
 ```

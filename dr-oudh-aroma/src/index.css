@@ -2,9 +2,44 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta de la marca: negro profundo y oro del logo. */
+/* ── Tienda: muro de yeso, carmesí, azafrán y tinta. ─────────────────── */
 :root {
   --radius: 0.75rem;
+  --background: #f1e8d9;
+  --foreground: #1b1210;
+  --card: #fbf6ee;
+  --card-foreground: #1b1210;
+  --popover: #fbf6ee;
+  --popover-foreground: #1b1210;
+  --primary: #d42a44;
+  --primary-foreground: #fff6ec;
+  --secondary: #e7dccb;
+  --secondary-foreground: #1b1210;
+  --muted: #e9dfcf;
+  --muted-foreground: #6b5b50;
+  --accent: #f6d9c9;
+  --accent-foreground: #1b1210;
+  --destructive: #b91c1c;
+  --border: #dccdb7;
+  --input: #d6c6ae;
+  --ring: #d42a44;
+  /* «gold» es el color de acento de cada tema: carmesí en la tienda, oro en el panel */
+  --gold: #d42a44;
+  --gold-soft: #a81a2f;
+  --saffron: #f2a516;
+  --ink: #1b1210;
+  --plaster: #f1e8d9;
+  --line: rgba(27, 18, 16, 0.12);
+  --tint: rgba(27, 18, 16, 0.035);
+  --tint-strong: rgba(27, 18, 16, 0.07);
+  --field: #fffaf2;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 18px 40px -22px rgba(60, 20, 20, 0.35);
+  --gradient-text: linear-gradient(100deg, #d42a44 0%, #e8541f 45%, #f2a516 100%);
+  color-scheme: light;
+}
+
+/* ── Panel de administración: oscuro y dorado. ───────────────────────── */
+.theme-dark {
   --background: #080a07;
   --foreground: #f3ead8;
   --card: #11120f;
@@ -12,7 +47,7 @@
   --popover: #11120f;
   --popover-foreground: #f3ead8;
   --primary: #c9a45c;
-  --primary-foreground: #0b0a08;
+  --primary-foreground: #140f05;
   --secondary: #1a1a16;
   --secondary-foreground: #f3ead8;
   --muted: #16170f;
@@ -25,10 +60,20 @@
   --ring: #c9a45c;
   --gold: #c9a45c;
   --gold-soft: #e6cf9a;
+  --line: rgba(255, 255, 255, 0.08);
+  --tint: rgba(255, 255, 255, 0.025);
+  --tint-strong: rgba(255, 255, 255, 0.06);
+  --field: #0e0f0b;
+  --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+  --gradient-text: linear-gradient(180deg, #f1dca6 0%, #c9a45c 55%, #8a6a2c 100%);
+  color-scheme: dark;
+  background: var(--background);
+  color: var(--foreground);
 }
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Black", "Arial Black", ui-sans-serif, sans-serif;
   --font-serif: "Fraunces", ui-serif, Georgia, serif;
   --font-arabic: "Amiri", ui-serif, serif;
   --radius-sm: calc(var(--radius) - 4px);
@@ -55,6 +100,13 @@
   --color-ring: var(--ring);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-saffron: var(--saffron);
+  --color-ink: var(--ink);
+  --color-plaster: var(--plaster);
+  --color-line: var(--line);
+  --color-tint: var(--tint);
+  --color-tint-strong: var(--tint-strong);
+  --color-field: var(--field);
 }
 
 @layer base {
@@ -67,11 +119,115 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
+  ::selection {
+    background: #d42a44;
+    color: #fff6ec;
+  }
+}
+
+@layer utilities {
+  /* Titulares pesados en mayúsculas, como carteles pintados. */
+  .display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.88;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  /* Textura de pared de yeso. */
+  .plaster {
+    background-color: var(--plaster);
+    background-image:
+      radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+      radial-gradient(90% 70% at 100% 100%, rgba(180, 138, 62, 0.12), transparent 60%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.18  0 0 0 0.11 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  }
+  .stroke-text {
+    -webkit-text-stroke: 1.5px currentColor;
+    color: transparent;
+  }
+  .shadow-soft {
+    box-shadow: var(--shadow);
+  }
 }
 
 .text-gold-gradient {
-  background: linear-gradient(180deg, #f1dca6 0%, #c9a45c 55%, #8a6a2c 100%);
+  background: var(--gradient-text);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes sway {
+  0% { transform: rotate(0); }
+  22% { transform: rotate(-3deg); }
+  46% { transform: rotate(2deg); }
+  68% { transform: rotate(-1deg); }
+  86% { transform: rotate(0.4deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes hang {
+  0% { opacity: 0; transform: translateY(-40vh) rotate(-14deg); }
+  45% { opacity: 1; }
+  62% { transform: translateY(2%) rotate(6deg); }
+  80% { transform: translateY(0) rotate(-2deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@keyframes bump {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-5px) scale(1.06); }
+  70% { transform: translateY(1px); }
+}
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* cursor propio (solo mouse) */
+html.has-cursor body *:not(input):not(textarea):not(select) { cursor: none; }
+
+/* tablero split-flap de la bolsa */
+.flap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 0.9em;
+  padding: 0.08em 0.06em;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2a1f1b 49%, #120c0a 51%);
+  color: #f2d595;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 0 #000;
+  font-family: "Archivo Black", sans-serif;
+  animation: flap 0.5s cubic-bezier(.3,.7,.3,1) both;
+  transform-origin: 50% 50%;
+}
+@keyframes flap {
+  0% { transform: rotateX(90deg); filter: brightness(1.8); }
+  60% { transform: rotateX(-12deg); }
+  100% { transform: rotateX(0); }
+}
+@keyframes curtain {
+  0% { transform: scaleY(0); transform-origin: bottom; }
+  45% { transform: scaleY(1); transform-origin: bottom; }
+  55% { transform: scaleY(1); transform-origin: top; }
+  100% { transform: scaleY(0); transform-origin: top; }
+}
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes wiggle { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .flap { animation: none; }
 }

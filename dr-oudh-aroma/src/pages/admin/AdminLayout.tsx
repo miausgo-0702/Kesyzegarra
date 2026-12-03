@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { ExternalLink, FlaskConical, KanbanSquare, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, Users, X } from "lucide-react"
 import { Api } from "@/lib/api"
 import { useStore } from "@/lib/store"
-import { cn } from "@/lib/utils"
+import { asset, cn } from "@/lib/utils"
 
 const ITEMS = [
   { to: "/admin", label: "Resumen", icon: LayoutDashboard, end: true },
@@ -36,7 +36,7 @@ export default function AdminLayout() {
   if (!user) return <Navigate to="/ingresar?next=/admin" replace />
   if (user.role !== "admin")
     return (
-      <div className="grid min-h-dvh place-items-center px-6 text-center">
+      <div className="theme-dark grid min-h-dvh place-items-center px-6 text-center">
         <div>
           <p className="font-serif text-4xl">Zona de administradores</p>
           <p className="mt-2 text-muted-foreground">Tu cuenta es de cliente. Pedile a un dueño que te dé acceso.</p>
@@ -59,7 +59,7 @@ export default function AdminLayout() {
               {isActive ? <motion.span layoutId="admin-pill" className="absolute inset-0 rounded-xl bg-gold/12 ring-1 ring-gold/40" transition={{ type: "spring", bounce: 0.15, duration: 0.5 }} /> : null}
               <it.icon className={cn("relative size-[18px]", isActive ? "text-gold" : "text-muted-foreground")} />
               <span className={cn("relative", isActive ? "font-semibold text-gold-soft" : "text-muted-foreground")}>{it.label}</span>
-              {it.badge && unread ? <span className="relative ml-auto rounded-full bg-gold px-2 text-[11px] font-bold text-[#140f05]">{unread}</span> : null}
+              {it.badge && unread ? <span className="relative ml-auto rounded-full bg-gold px-2 text-[11px] font-bold text-primary-foreground">{unread}</span> : null}
             </>
           )}
         </NavLink>
@@ -70,7 +70,7 @@ export default function AdminLayout() {
   const side = (
     <div className="flex h-full flex-col gap-6 p-5">
       <Link to="/" className="flex items-center gap-3">
-        <img src="/logo.png" alt="" className="size-11 rounded-full ring-1 ring-gold/40" />
+        <img src={asset("/logo.png")} alt="" className="size-11 rounded-full ring-1 ring-gold/40" />
         <span className="leading-tight">
           <span className="block font-serif text-lg text-gold-gradient">Dr Oudh Aroma</span>
           <span className="block text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Panel</span>
@@ -81,8 +81,8 @@ export default function AdminLayout() {
         <Link to="/" className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm text-muted-foreground hover:text-foreground">
           <ExternalLink className="size-4" /> Ver la tienda
         </Link>
-        <div className="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-3 ring-1 ring-white/[0.06]">
-          <span className="grid size-9 place-items-center rounded-full bg-gold font-serif font-bold text-[#140f05]">{user.name[0]?.toUpperCase()}</span>
+        <div className="flex items-center gap-3 rounded-2xl bg-tint p-3 ring-1 ring-line">
+          <span className="grid size-9 place-items-center rounded-full bg-gold font-serif font-bold text-primary-foreground">{user.name[0]?.toUpperCase()}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{user.name}</span>
             <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
@@ -96,14 +96,14 @@ export default function AdminLayout() {
   )
 
   return (
-    <div className="min-h-dvh bg-[#070806]">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] border-r border-white/[0.06] bg-[#0b0c09] lg:block">{side}</aside>
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-white/[0.06] bg-[#0b0c09]/90 px-4 py-3 backdrop-blur lg:hidden">
+    <div className="theme-dark min-h-dvh bg-[#070806]">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] border-r border-line bg-[#0b0c09] lg:block">{side}</aside>
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-[#0b0c09]/90 px-4 py-3 backdrop-blur lg:hidden">
         <Link to="/admin" className="flex items-center gap-2">
-          <img src="/logo.png" alt="" className="size-9 rounded-full" />
+          <img src={asset("/logo.png")} alt="" className="size-9 rounded-full" />
           <span className="font-serif text-gold-gradient">Panel</span>
         </Link>
-        <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" className="grid size-10 place-items-center rounded-full ring-1 ring-white/10">
+        <button type="button" onClick={() => setOpen(true)} aria-label="Abrir menú" className="grid size-10 place-items-center rounded-full ring-1 ring-line">
           <Menu className="size-5" />
         </button>
       </div>
@@ -112,7 +112,7 @@ export default function AdminLayout() {
           <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <button type="button" aria-label="Cerrar menú" className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
             <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", bounce: 0, duration: 0.45 }} className="absolute inset-y-0 left-0 w-[280px] bg-[#0b0c09]">
-              <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar" className="absolute right-3 top-4 grid size-9 place-items-center rounded-full ring-1 ring-white/10">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Cerrar" className="absolute right-3 top-4 grid size-9 place-items-center rounded-full ring-1 ring-line">
                 <X className="size-4" />
               </button>
               {side}
@@ -147,7 +147,7 @@ export function Card({ children, className, delay = 0 }: { children: React.React
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay }}
-      className={cn("rounded-[22px] border border-white/[0.07] bg-[linear-gradient(180deg,#121310,#0c0d0a)] p-5", className)}
+      className={cn("rounded-[22px] border border-line bg-[linear-gradient(180deg,#121310,#0c0d0a)] p-5", className)}
     >
       {children}
     </motion.section>

@@ -89,7 +89,7 @@ export default function Catalog() {
                 setFamily(f)
                 sync("familia", f)
               }}
-              className={cn("rounded-full px-3.5 py-1.5 text-[13px] ring-1 transition", family === f ? "bg-gold text-[#140f05] ring-gold" : "text-muted-foreground ring-white/10 hover:text-foreground hover:ring-gold/50")}
+              className={cn("rounded-full px-3.5 py-1.5 text-[13px] ring-1 transition", family === f ? "bg-gold text-primary-foreground ring-gold" : "text-muted-foreground ring-line hover:text-foreground hover:ring-gold/50")}
             >
               {f || "Todas"}
             </button>
@@ -98,7 +98,7 @@ export default function Catalog() {
       </div>
       <div>
         <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-gold">Para</p>
-        <div className="grid grid-cols-4 gap-1 rounded-full bg-white/[0.03] p-1 ring-1 ring-white/10">
+        <div className="grid grid-cols-4 gap-1 rounded-full bg-tint p-1 ring-1 ring-line">
           {[
             ["", "Todos"],
             ["femenino", "Ella"],
@@ -132,7 +132,7 @@ export default function Catalog() {
                 setSeason(v)
                 sync("temporada", v)
               }}
-              className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] ring-1 transition", season === s.id ? "bg-gold/15 text-gold-soft ring-gold/60" : "text-muted-foreground ring-white/10 hover:ring-gold/40")}
+              className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] ring-1 transition", season === s.id ? "bg-gold/15 text-gold-soft ring-gold/60" : "text-muted-foreground ring-line hover:ring-gold/40")}
             >
               <s.icon className="size-4" /> {s.label}
             </button>
@@ -145,7 +145,7 @@ export default function Catalog() {
             <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-gold">Precio máximo</p>
             <p className="text-sm tabular-nums text-gold-soft">{new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(limit)}</p>
           </div>
-          <input type="range" min={0} max={top} step={Math.max(1, Math.round(top / 100))} value={limit} onChange={(e) => setMaxPrice(Number(e.target.value) >= top ? 0 : Number(e.target.value))} className="w-full accent-[#c9a45c]" aria-label="Precio máximo" />
+          <input type="range" min={0} max={top} step={Math.max(1, Math.round(top / 100))} value={limit} onChange={(e) => setMaxPrice(Number(e.target.value) >= top ? 0 : Number(e.target.value))} className="w-full accent-[#d42a44]" aria-label="Precio máximo" />
         </div>
       ) : null}
       {active ? (
@@ -173,9 +173,9 @@ export default function Catalog() {
               aria-label="Buscar en la colección"
             />
           </div>
-          <button type="button" onClick={() => setFiltersOpen(true)} className="relative grid size-14 place-items-center rounded-full ring-1 ring-white/10 lg:hidden" aria-label="Abrir filtros">
+          <button type="button" onClick={() => setFiltersOpen(true)} className="relative grid size-14 place-items-center rounded-full ring-1 ring-line lg:hidden" aria-label="Abrir filtros">
             <SlidersHorizontal className="size-5" />
-            {active ? <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-gold text-[11px] font-bold text-[#140f05]">{active}</span> : null}
+            {active ? <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-gold text-[11px] font-bold text-primary-foreground">{active}</span> : null}
           </button>
         </div>
       </PageHero>
@@ -198,7 +198,7 @@ export default function Catalog() {
           {loadingPerfumes ? (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }, (_, i) => (
-                <div key={i} className="aspect-[4/5.6] animate-pulse rounded-[22px] bg-white/[0.04]" />
+                <div key={i} className="aspect-[4/5.6] animate-pulse rounded-[22px] bg-tint" />
               ))}
             </div>
           ) : list.length ? (
@@ -213,7 +213,7 @@ export default function Catalog() {
             </motion.div>
           ) : (
             <div className="rounded-[28px] border border-dashed border-gold/25 p-14 text-center">
-              <p className="font-serif text-3xl">Nada por aquí… todavía</p>
+              <p className="font-display uppercase tracking-[-0.01em] text-3xl">Nada por aquí… todavía</p>
               <p className="mt-2 text-muted-foreground">Probá con otra nota o limpiá los filtros.</p>
               <button type="button" onClick={clear} className="mt-5 text-gold-soft underline underline-offset-4">
                 Limpiar filtros
@@ -226,22 +226,22 @@ export default function Catalog() {
       <AnimatePresence>
         {filtersOpen ? (
           <motion.div className="fixed inset-0 z-[80] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <button type="button" aria-label="Cerrar filtros" className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setFiltersOpen(false)} />
+            <button type="button" aria-label="Cerrar filtros" className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setFiltersOpen(false)} />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-              className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[28px] border-t border-gold/20 bg-[#0e0f0b] p-6"
+              className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[28px] border-t border-gold/20 bg-field p-6"
             >
               <div className="mb-5 flex items-center justify-between">
-                <p className="font-serif text-2xl">Filtros</p>
-                <button type="button" onClick={() => setFiltersOpen(false)} className="grid size-10 place-items-center rounded-full ring-1 ring-white/10" aria-label="Cerrar">
+                <p className="font-display uppercase tracking-[-0.01em] text-2xl">Filtros</p>
+                <button type="button" onClick={() => setFiltersOpen(false)} className="grid size-10 place-items-center rounded-full ring-1 ring-line" aria-label="Cerrar">
                   <X className="size-5" />
                 </button>
               </div>
               {filters}
-              <button type="button" onClick={() => setFiltersOpen(false)} className="mt-6 h-12 w-full rounded-full bg-gold font-semibold text-[#140f05]">
+              <button type="button" onClick={() => setFiltersOpen(false)} className="mt-6 h-12 w-full rounded-full bg-gold font-semibold text-primary-foreground">
                 Ver {list.length} {list.length === 1 ? "fragancia" : "fragancias"}
               </button>
             </motion.div>

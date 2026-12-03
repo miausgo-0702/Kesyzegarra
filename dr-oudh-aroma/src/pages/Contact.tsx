@@ -11,7 +11,7 @@ import { StatusBadge, ThreadChat } from "@/components/site/thread-chat"
 import { Reveal } from "@/components/site/fx"
 import { Button } from "@/components/ui/button"
 import { Field, Input, Select, Textarea } from "@/components/ui/input"
-import { cn } from "@/lib/utils"
+import { asset, cn } from "@/lib/utils"
 
 const SUBJECTS = ["Quiero una recomendación", "Consulta por un perfume", "Precios y envíos", "Ventas por mayor", "Otro tema"]
 
@@ -143,15 +143,15 @@ export default function Contact() {
     <>
       <PageHero eyebrow="Contacto" title="Hablemos de perfumes" lede="Escribinos directamente a los dueños. Te ayudamos a elegir tu fragancia, consultar precios, envíos o ventas por mayor." />
       <section className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[1.25fr_0.75fr]">
-        <Reveal className="overflow-hidden rounded-[30px] border border-gold/20 bg-[linear-gradient(180deg,#12120e,#0b0b08)]">
+        <Reveal className="overflow-hidden rounded-[30px] bg-card shadow-soft ring-1 ring-line">
           <AnimatePresence mode="wait">
             {active && !composing ? (
               <motion.div key={active.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex h-[640px] flex-col">
-                <div className="flex items-center gap-3 border-b border-white/10 p-4">
-                  <button type="button" onClick={() => setParams({})} aria-label="Volver" className="grid size-10 place-items-center rounded-full ring-1 ring-white/10 hover:ring-gold/50">
+                <div className="flex items-center gap-3 border-b border-line p-4">
+                  <button type="button" onClick={() => setParams({})} aria-label="Volver" className="grid size-10 place-items-center rounded-full ring-1 ring-line hover:ring-gold/50">
                     <ArrowLeft className="size-4" />
                   </button>
-                  <img src="/logo.png" alt="" className="size-10 rounded-full ring-1 ring-gold/40" />
+                  <img src={asset("/logo.png")} alt="" className="size-10 rounded-full ring-1 ring-gold/40" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{active.subject}</p>
                     <p className="text-xs text-muted-foreground">Dr Oudh Aroma · respondemos personalmente</p>
@@ -175,7 +175,7 @@ export default function Contact() {
                     <MessageCircle className="size-5" />
                   </span>
                   <div>
-                    <p className="font-serif text-2xl">Nueva consulta</p>
+                    <p className="font-display uppercase tracking-[-0.01em] text-2xl">Nueva consulta</p>
                     <p className="text-sm text-muted-foreground">Llega directo al panel de los dueños.</p>
                   </div>
                 </div>
@@ -191,9 +191,9 @@ export default function Contact() {
         </Reveal>
 
         <div className="grid content-start gap-6">
-          <Reveal delay={0.1} className="rounded-[30px] border border-white/[0.07] bg-white/[0.02] p-6">
+          <Reveal delay={0.1} className="rounded-[30px] border border-line bg-tint p-6">
             <div className="flex items-center justify-between">
-              <p className="font-serif text-2xl">Mis conversaciones</p>
+              <p className="font-display uppercase tracking-[-0.01em] text-2xl">Mis conversaciones</p>
               {active ? (
                 <Button
                   size="sm"
@@ -214,11 +214,11 @@ export default function Contact() {
                     <button
                       type="button"
                       onClick={() => open(t)}
-                      className={cn("w-full rounded-2xl p-3.5 text-left ring-1 transition", active?.id === t.id ? "bg-gold/10 ring-gold/50" : "ring-white/[0.07] hover:ring-gold/30")}
+                      className={cn("w-full rounded-2xl p-3.5 text-left ring-1 transition", active?.id === t.id ? "bg-gold/10 ring-gold/50" : "ring-line hover:ring-gold/30")}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="truncate font-semibold">{t.subject}</p>
-                        {t.unreadClient ? <span className="size-2.5 flex-none rounded-full bg-gold shadow-[0_0_10px_#c9a45c]" aria-label="Respuesta nueva" /> : null}
+                        {t.unreadClient ? <span className="size-2.5 flex-none rounded-full bg-gold shadow-[0_0_10px_var(--primary)]" aria-label="Respuesta nueva" /> : null}
                       </div>
                       <p className="mt-0.5 truncate text-sm text-muted-foreground">{t.messages[t.messages.length - 1]?.text}</p>
                       <div className="mt-2 flex items-center justify-between">
@@ -234,8 +234,8 @@ export default function Contact() {
             )}
           </Reveal>
           {channels.length ? (
-            <Reveal delay={0.2} className="rounded-[30px] border border-white/[0.07] bg-white/[0.02] p-6">
-              <p className="font-serif text-2xl">Otros canales</p>
+            <Reveal delay={0.2} className="rounded-[30px] border border-line bg-tint p-6">
+              <p className="font-display uppercase tracking-[-0.01em] text-2xl">Otros canales</p>
               <ul className="mt-4 grid gap-3">
                 {channels.map((c) => {
                   const inner = (
@@ -252,7 +252,7 @@ export default function Contact() {
                   return (
                     <li key={c.label}>
                       {c.href ? (
-                        <a href={c.href} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/[0.03]">
+                        <a href={c.href} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-tint">
                           {inner}
                         </a>
                       ) : (

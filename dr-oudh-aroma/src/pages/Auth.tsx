@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { asset } from "@/lib/utils"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "motion/react"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
@@ -36,18 +37,18 @@ export default function Auth({ mode }: { mode: "login" | "register" }) {
     <section className="relative grid min-h-[100svh] lg:grid-cols-2">
       <div className="relative hidden overflow-hidden lg:block">
         <MoltenInk />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_50%,#080a07)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent_55%,var(--background))]" />
         <div className="absolute inset-x-12 bottom-16">
-          <img src="/logo.png" alt="" className="size-20 rounded-full ring-1 ring-gold/50" />
-          <p className="mt-6 max-w-md font-serif text-5xl leading-[1.05]">
-            Tu colección, tus favoritos y tus <span className="italic text-gold-gradient">conversaciones</span>.
+          <img src={asset("/logo.png")} alt="" className="size-20 rounded-full ring-4 ring-plaster" />
+          <p className="mt-6 max-w-md font-display text-5xl uppercase leading-[0.95] text-plaster">
+            Tu colección, tus favoritos y tus <span className="text-gold-gradient">conversaciones</span>.
           </p>
         </div>
       </div>
       <div className="flex items-center justify-center px-6 pb-16 pt-32">
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="w-full max-w-md">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-gold">{mode === "login" ? "Ingresar" : "Crear cuenta"}</p>
-          <h1 className="mt-2 font-serif text-5xl">{mode === "login" ? "Bienvenido de nuevo" : "Sumate a la casa"}</h1>
+          <p className="text-[12px] font-bold uppercase tracking-[0.3em] text-primary">{mode === "login" ? "Ingresar" : "Crear cuenta"}</p>
+          <h1 className="mt-2 font-display uppercase tracking-[-0.01em] text-5xl">{mode === "login" ? "Bienvenido de nuevo" : "Sumate a la casa"}</h1>
           <p className="mt-3 text-muted-foreground">
             {mode === "login" ? "Ingresá para ver tus favoritos y las respuestas de los dueños." : "Guardá favoritos, seguí tus consultas y recibí recomendaciones personalizadas. Es gratis."}
           </p>
@@ -78,6 +79,14 @@ export default function Auth({ mode }: { mode: "login" | "register" }) {
               {mode === "login" ? "Ingresar" : "Crear mi cuenta"}
             </Button>
           </form>
+          {import.meta.env.VITE_DEMO && mode === "login" ? (
+            <div className="mt-5 rounded-2xl bg-saffron/25 p-4 text-sm ring-1 ring-saffron">
+              <p className="font-bold uppercase tracking-wide">Demo · panel de dueños</p>
+              <p className="mt-1 text-foreground/80">
+                Email <b>admin@demo.com</b> · contraseña <b>demo1234</b>
+              </p>
+            </div>
+          ) : null}
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {mode === "login" ? (
               <>

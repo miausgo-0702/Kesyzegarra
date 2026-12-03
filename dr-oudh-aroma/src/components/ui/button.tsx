@@ -4,15 +4,15 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-[background,color,box-shadow,transform] duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-4 [&_svg]:shrink-0",
+  "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold transition-[background,color,box-shadow,transform] duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        gold: "bg-[linear-gradient(180deg,#e9d39b_0%,#c9a45c_45%,#9c7a35_100%)] text-[#140f05] shadow-[0_10px_30px_-10px_rgba(201,164,92,0.7),inset_0_1px_0_rgba(255,255,255,0.5)] hover:shadow-[0_14px_40px_-8px_rgba(201,164,92,0.9),inset_0_1px_0_rgba(255,255,255,0.6)]",
-        outline: "border border-gold/40 bg-white/[0.02] text-foreground backdrop-blur hover:border-gold hover:bg-gold/10",
-        ghost: "text-muted-foreground hover:bg-white/5 hover:text-foreground",
-        dark: "bg-[#1b1a15] text-foreground ring-1 ring-white/10 hover:bg-[#25231c]",
-        danger: "bg-destructive/15 text-[#f19a97] ring-1 ring-destructive/40 hover:bg-destructive/25",
+        gold: "bg-primary bg-[linear-gradient(180deg,rgba(255,255,255,0.28),transparent_55%)] text-primary-foreground shadow-[0_12px_28px_-12px_var(--primary),inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-12px_var(--primary),inset_0_1px_0_rgba(255,255,255,0.45)]",
+        outline: "border border-gold/40 bg-tint text-foreground backdrop-blur hover:border-gold hover:bg-gold/10",
+        ghost: "text-muted-foreground hover:bg-tint-strong hover:text-foreground",
+        dark: "bg-ink text-plaster hover:bg-[#2b1d19] [.theme-dark_&]:bg-tint-strong [.theme-dark_&]:text-foreground [.theme-dark_&]:ring-1 [.theme-dark_&]:ring-line",
+        danger: "bg-destructive/15 text-red-700 [.theme-dark_&]:text-[#f19a97] ring-1 ring-destructive/40 hover:bg-destructive/25",
       },
       size: {
         sm: "h-9 px-4 text-[13px]",
