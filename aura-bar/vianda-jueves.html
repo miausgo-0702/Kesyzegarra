@@ -248,7 +248,7 @@ body.rec .stage{border-radius:0;box-shadow:none}
 }
 
 /* PRECIO */
-.price{top:1592px}
+.price{top:1546px}
 .p-line{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:80px;line-height:1;color:#fff;text-transform:uppercase;white-space:nowrap;
   display:flex;justify-content:center;align-items:baseline;gap:22px;opacity:0;transform:translateY(40px)}
 .play .p-line{animation:fadeUp .8s var(--ease-out) 3.2s forwards}
@@ -277,9 +277,33 @@ body.rec .stage{border-radius:0;box-shadow:none}
 .play .ribbon{animation:breathe 2.6s ease-in-out 4.8s infinite}
 @keyframes breathe{50%{transform:scale(1.045)}}
 
-.cta{margin-top:22px;font:700 33px/1 Montserrat,sans-serif;color:#fff;min-height:40px}
+.cta{margin-top:18px;font:700 33px/1 Montserrat,sans-serif;color:#fff;min-height:40px}
 .cta .caret{display:inline-block;width:3px;height:32px;background:var(--yellow);vertical-align:-5px;margin-left:4px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
+
+/* TELEFONO */
+.phone{
+  margin:16px auto 0;display:inline-flex;align-items:center;gap:16px;
+  padding:10px 30px 10px 12px;border-radius:999px;text-decoration:none;
+  background:rgba(255,255,255,.1);border:3px solid var(--yellow);
+  box-shadow:0 10px 26px rgba(15,0,50,.4), inset 0 0 0 1px rgba(255,255,255,.08);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transform:translateY(30px) scale(.7);
+}
+.play .phone{animation:phoneIn .8s var(--ease-spring) 5.7s forwards}
+@keyframes phoneIn{to{opacity:1;transform:none}}
+.phone .ico{
+  width:52px;height:52px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;flex:none;
+  box-shadow:0 0 0 0 rgba(252,197,48,.6);
+}
+.phone .ico svg{width:28px;height:28px;fill:var(--purple-800)}
+.play .phone .ico{animation:ring 2.8s ease-in-out 6.6s infinite}
+.play .phone .ico svg{animation:wiggle 2.8s ease-in-out 6.6s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(252,197,48,.65)}40%,100%{box-shadow:0 0 0 22px rgba(252,197,48,0)}}
+@keyframes wiggle{0%,30%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-16deg)}10%,20%{transform:rotate(16deg)}}
+.phone .num{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:54px;line-height:1;color:#fff;letter-spacing:1.5px;font-variant-numeric:tabular-nums}
+.phone:focus-visible{outline:3px solid #fff;outline-offset:4px}
+body.rec .phone{pointer-events:none}
 
 /* Controles UX */
 .controls{
@@ -374,6 +398,10 @@ body.rec .controls{display:none}
         </div>
       </div>
       <p class="cta" id="cta" aria-label="Hacé tu pedido. ¡Pedí la tuya!"><span id="ctaText"></span><span class="caret"></span></p>
+      <a class="phone" href="https://wa.me/5493855922246" target="_blank" rel="noopener" aria-label="Pedidos por WhatsApp o llamada al 385 592-2246">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>
+        <span class="num">385 592-2246</span>
+      </a>
     </footer>
   </main>
 </div>
