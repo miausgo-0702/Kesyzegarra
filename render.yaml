@@ -41,8 +41,6 @@ services:
         value: "22"
       - key: BELGRANO_DATA_DIR
         value: /var/data
-      - key: BELGRANO_CLAVE
-        generateValue: true  # clave de la farmacia: copiala desde Environment en Render
       - key: ANTHROPIC_API_KEY
         sync: false          # asistente IA: pegá tu clave de https://console.anthropic.com
       - key: BRAVE_API_KEY

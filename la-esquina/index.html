@@ -60,6 +60,17 @@
         <span class="cta-ico"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span>
         <span><b>Escanear en vivo</b><small>Apuntá y se lee solo · va a la carga de hoy</small></span>
       </button>
+      <div class="card equipo" id="equipoCard">
+        <div class="equipo-off" id="equipoOff">
+          <div class="equipo-top"><span class="equipo-ico">📱</span><div><b>Conectar los teléfonos</b><small>Todos ven las mismas cargas y el mismo stock, al instante.</small></div></div>
+          <button class="btn primary big" id="eqUnirme" type="button">📷 Escanear el QR para unirme</button>
+          <button class="link" id="eqPrimero" type="button">Soy el primer teléfono de la farmacia</button>
+        </div>
+        <div class="equipo-on" id="equipoOn" hidden>
+          <div class="equipo-top"><span class="equipo-ico on">📶</span><div><b id="eqTitulo">Teléfonos conectados</b><small id="eqLista"></small></div></div>
+          <button class="btn primary big" id="eqQR" type="button">▦ Mostrar QR para sumar un teléfono</button>
+        </div>
+      </div>
       <div class="stats">
         <button class="stat" data-go="pedidos" data-hoy="1"><span class="stat-n" id="stPedidos">0</span><span class="stat-l">En la carga de hoy</span></button>
         <button class="stat" data-go="vencidos"><span class="stat-n" id="stVencidos">0</span><span class="stat-l">A vencer</span></button>
@@ -451,10 +462,34 @@
     </form>
   </dialog>
 
+  <dialog id="dlgPrimero" class="sheet-dlg">
+    <form method="dialog" id="primeroForm">
+      <h3>Primer teléfono</h3>
+      <p class="muted small">Se hace una sola vez. Después este teléfono muestra un QR y los demás se unen escaneándolo.</p>
+      <label class="fld"><span>Dirección del servidor <em>(la de Render)</em></span><input id="pServidor" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="https://belgrano-stock.onrender.com"></label>
+      <label class="fld"><span>Tu nombre</span><input id="pQuien" placeholder="Ej: Ana" autocomplete="name"></label>
+      <label class="fld" id="pClaveWrap" hidden><span>Clave <em>(este servidor ya está activado)</em></span><input id="pClave" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <p class="status" id="pEstado"></p>
+      <div class="dlg-actions">
+        <button class="btn ghost" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn primary" type="button" id="pActivar">Activar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgNombre" class="sheet-dlg">
+    <form method="dialog">
+      <h3>¡Conectado! ✓</h3>
+      <p class="muted small">Escribí tu nombre: así se ve quién cargó cada producto.</p>
+      <label class="fld"><span>Tu nombre</span><input id="nQuien" placeholder="Ej: Beto" autocomplete="name"></label>
+      <div class="dlg-actions"><button class="btn primary" value="ok" id="nGuardar">Listo</button></div>
+    </form>
+  </dialog>
+
   <dialog id="dlgQR" class="sheet-dlg qr-dlg">
     <form method="dialog">
       <h3>Sumar otro teléfono</h3>
-      <p class="muted small">En el otro teléfono: abrí Belgrano → Ajustes → <b>Conectarme escaneando un QR</b> y apuntá a este código. También sirve la cámara común del teléfono: abre la versión web ya conectada.</p>
+      <p class="muted small">En el otro teléfono abrí Belgrano y tocá <b>“Escanear el QR para unirme”</b> (en Inicio), o apuntá con <b>Escanear</b>. También sirve la cámara común del teléfono.</p>
       <div class="qr-box" id="qrBox"></div>
       <p class="qr-srv" id="qrSrv"></p>
       <p class="qr-aviso">🔒 El QR lleva la clave de la farmacia: mostralo solo al personal.</p>

@@ -36,6 +36,7 @@
     vtos: store.get('le_vtos', {}),   // código → vencimiento del artículo (AAAA-MM-DD)
     imgs: store.get('le_imgs', {}),   // código → foto del artículo (ruta en el servidor)
     cfg: Object.assign({ sucursal: '', dias: 3, autoCal: true, wa: '', mail: '', clientId: '' }, store.get('le_cfg', {})),
+    equipo: [],
     dest: 'pedidos',
     diaSel: null, // carga que se está viendo (AAAA-MM-DD)
     filtro: { pedidos: '', vencidos: '' }
@@ -1920,7 +1921,7 @@
   }
 
   async function llamar(metodo, ruta, cuerpo) {
-    const h = { 'X-Clave': S.cfg.clave, 'X-Quien': encodeURIComponent(S.cfg.quien || '').slice(0, 40) };
+    const h = { 'X-Clave': S.cfg.clave, 'X-Quien': encodeURIComponent(S.cfg.quien || '').slice(0, 40), 'X-Disp': idTelefono() };
     let body;
     if (cuerpo) {
       h['Content-Type'] = 'application/json';
@@ -1978,6 +1979,7 @@
         difSync(); // lo que se cargó mientras tanto
         const hubo = aplicarRemotos(j.cambios || []);
         Sync.seq = j.seq;
+        if (j.equipo) { S.equipo = j.equipo; pintarEquipo(); }
         persistirSync();
         if (hubo) { store.set('le_pedidos', S.pedidos); store.set('le_vencidos', S.vencidos); guardarCatalogo(); render(); pintarArticulos(); }
       } while (Sync.cola.length);
@@ -2000,12 +2002,31 @@
     progT = setTimeout(ciclo, 350);
   }
 
+  function idTelefono() {
+    if (!S.cfg.disp) { S.cfg.disp = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 20); store.set('le_cfg', S.cfg); }
+    return S.cfg.disp;
+  }
+  // Tarjeta de Inicio: conectar teléfonos / quiénes están conectados
+  function pintarEquipo() {
+    const on = syncActivo();
+    $('#equipoOff').hidden = on; $('#equipoOn').hidden = !on;
+    if (!on) return;
+    const eq = S.equipo || [];
+    const ahora = eq.filter(x => x.hace < 180);
+    const nombres = eq.map(x => (x.quien || 'Sin nombre') + (x.yo ? ' (este)' : '') + (x.hace < 180 ? ' ●' : ''));
+    $('#eqTitulo').textContent = Sync.estado === 'ok'
+      ? `${eq.length || 1} teléfono${(eq.length || 1) === 1 ? '' : 's'} conectado${(eq.length || 1) === 1 ? '' : 's'}${ahora.length > 1 ? ` · ${ahora.length} en línea` : ''}`
+      : Sync.estado === 'error' ? 'No se pudo conectar' : Sync.estado === 'offline' ? 'Sin internet: se manda al volver' : 'Conectando…';
+    $('#eqLista').textContent = eq.length ? nombres.join(', ') : 'Sumá los demás teléfonos con el QR.';
+  }
+
   function estadoSync(estado, msg) {
     Sync.estado = estado;
     const p = $('#syncPill');
     p.hidden = !syncActivo();
     p.className = 'sync-pill ' + estado;
     $('#syncTxt').textContent = msg || (estado === 'ok' ? 'Compartido' + (S.cfg.quien ? ' · ' + S.cfg.quien : '') : estado === 'trabajando' ? 'Sincronizando…' : 'Sin conexión');
+    pintarEquipo();
   }
   $('#syncPill').addEventListener('click', () => $('#btnAjustes').click());
 
@@ -2178,26 +2199,76 @@
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
     toast('Conectando al stock compartido…');
     // pedir el nombre para saber quién carga cada cosa
-    setTimeout(() => {
-      $('#btnAjustes').click();
-      const q = $('#aQuien');
-      if (!q.value) { q.focus(); $('#aSyncEst').className = 'status ok'; $('#aSyncEst').textContent = '✓ Conectado con QR. Escribí tu nombre y tocá Guardar.'; }
-    }, 600);
+    setTimeout(() => { if (!S.cfg.quien) pedirNombre(); else toast(`Conectado ✓ como ${S.cfg.quien}`); ir('inicio'); }, 500);
     return true;
   }
+  function pedirNombre() {
+    const d = $('#dlgNombre');
+    $('#nQuien').value = S.cfg.quien || '';
+    d.returnValue = '';
+    d.onclose = () => {
+      const n = $('#nQuien').value.trim().slice(0, 30);
+      if (n) { S.cfg.quien = n; store.set('le_cfg', S.cfg); estadoSync(Sync.estado); toast(`Listo ✓ conectado como ${n}`); ciclo(); }
+    };
+    d.showModal();
+    setTimeout(() => $('#nQuien').focus(), 100);
+  }
+  // Escanear el QR para unirse (desde Inicio o Ajustes)
+  function modoUnirme() {
+    if ($('#dlgAjustes').open) $('#dlgAjustes').close();
+    Cam.unir = true;
+    ir('escanear');
+    setTimeout(() => { pill('Apuntá al QR del otro teléfono', 'ok'); $('#scanStatus').className = 'status'; $('#scanStatus').textContent = 'Modo conectar: apuntá la cámara al QR que muestra el otro teléfono.'; }, 400);
+  }
+  $('#eqUnirme').addEventListener('click', modoUnirme);
+  $('#eqQR').addEventListener('click', mostrarQR);
+
+  // Primer teléfono: activa el servidor (recibe la clave solo) y muestra el QR
+  $('#eqPrimero').addEventListener('click', () => {
+    $('#pQuien').value = S.cfg.quien || '';
+    $('#pClaveWrap').hidden = true; $('#pEstado').textContent = '';
+    $('#dlgPrimero').showModal();
+  });
+  $('#pActivar').addEventListener('click', async () => {
+    const st = $('#pEstado'), srv = normUrl($('#pServidor').value), quien = $('#pQuien').value.trim().slice(0, 30);
+    if (!srv) { st.className = 'status err'; st.textContent = 'Escribí la dirección del servidor.'; return; }
+    if (!quien) { st.className = 'status err'; st.textContent = 'Escribí tu nombre.'; $('#pQuien').focus(); return; }
+    st.className = 'status'; st.textContent = 'Conectando…';
+    $('#pActivar').disabled = true;
+    try {
+      const h = await fetch(srv + '/api/health', { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+      if (!h || h.app !== 'belgrano') throw new Error('En esa dirección no hay un servidor de Belgrano. Revisala (la copiás de Render).');
+      let clave = $('#pClave').value.trim();
+      if (h.libre) {
+        const r = await fetch(srv + '/api/activar', { method: 'POST' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'No se pudo activar.');
+        clave = j.clave;
+      } else if (!clave) {
+        $('#pClaveWrap').hidden = false; $('#pClave').focus();
+        throw new Error('Este servidor ya fue activado. Lo más fácil: escaneá el QR de un teléfono conectado. O escribí la clave.');
+      } else {
+        const r = await fetch(srv + '/api/sync?ping=1', { headers: { 'X-Clave': clave }, cache: 'no-store' });
+        if (r.status === 401) throw new Error('La clave no es correcta.');
+      }
+      S.cfg = Object.assign({}, S.cfg, { servidor: srv, clave, quien });
+      store.set('le_cfg', S.cfg);
+      Sync.listo = false; conectarSync();
+      $('#dlgPrimero').close();
+      toast('¡Servidor activado! ✓ Ahora mostrá el QR a los demás');
+      setTimeout(mostrarQR, 500);
+    } catch (e) {
+      st.className = 'status err';
+      st.textContent = e.name === 'TypeError' ? 'No se pudo llegar al servidor. Revisá la dirección e internet.' : e.message;
+    } finally { $('#pActivar').disabled = false; }
+  });
   $('#aQR').addEventListener('click', () => {
     // si recién escribió servidor/clave sin guardar, se usan esos
     const srv = normUrl($('#aServidor').value), cl = $('#aClave').value.trim();
     if (srv && cl && (srv !== normUrl(S.cfg.servidor) || cl !== S.cfg.clave)) return toast('Tocá Guardar primero, después mostrá el QR');
     mostrarQR();
   });
-  $('#aUnirQR').addEventListener('click', () => {
-    $('#dlgAjustes').close();
-    Cam.unir = true;
-    setDest(S.dest);
-    ir('escanear');
-    setTimeout(() => { pill('Apuntá al QR del otro teléfono', 'ok'); $('#scanStatus').className = 'status'; $('#scanStatus').textContent = 'Modo conectar: apuntá la cámara al QR que muestra el otro teléfono en Ajustes.'; }, 400);
-  });
+  $('#aUnirQR').addEventListener('click', modoUnirme);
   // Abrir el link del QR con la cámara común (versión web)
   (() => {
     const datos = leerLinkUnir(location.href);

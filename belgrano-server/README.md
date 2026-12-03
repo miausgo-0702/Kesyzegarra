@@ -11,16 +11,17 @@ las cargas por día y la planilla A vencer. Los cambios llegan a los demás en u
 
 1. En https://render.com: **New → Blueprint** → elegir este repositorio. Crea el servicio `belgrano-stock`
    (plan *Starter*, unos US$ 7/mes: siempre encendido y con disco para no perder datos).
-2. Cuando termine, copiá la **dirección** (por ejemplo `https://belgrano-stock.onrender.com`) y la **clave**:
-   *Environment → BELGRANO_CLAVE*.
-3. En **el primer celular**: **Ajustes → Stock compartido entre celulares** → pegar servidor y clave, poner el
-   nombre de la persona → *Probar conexión* → *Guardar*.
-4. **Los demás celulares se suman con un QR**: en el primero, *Ajustes → Mostrar QR para sumar otro teléfono*;
-   en el nuevo, *Ajustes → Conectarme escaneando un QR* y apuntar al código (o escanearlo con la cámara común del
-   teléfono: abre la versión web ya conectada). Después solo se escribe el nombre y se toca *Guardar*.
+2. **Primer teléfono** (una sola vez): en Inicio, *Soy el primer teléfono de la farmacia* → la dirección ya viene
+   puesta (`https://belgrano-stock.onrender.com`; si Render te dio otra, cambiala) → tu nombre → **Activar**.
+   El servidor le da la clave solo a ese teléfono y aparece el QR.
+3. **Los demás**: en Inicio, **Escanear el QR para unirme** → apuntar al QR → escribir el nombre → listo.
+   (También sirve la cámara común del teléfono: abre la versión web ya conectada.)
+4. En Inicio se ve cuántos teléfonos están conectados y quiénes. Para sumar otro, cualquiera conectado toca
+   *Mostrar QR para sumar un teléfono*.
 
-La clave es la llave de los datos de la farmacia: compartila solo con el personal. Para cambiarla,
-editá `BELGRANO_CLAVE` en Render y cargá la nueva en cada celular.
+El servidor se puede activar **una sola vez**: después, la única forma de entrar es con el QR (o la clave).
+La clave va dentro del QR: mostralo solo al personal. Si alguna vez necesitás cambiarla, poné una nueva en Render
+(*Environment → BELGRANO_CLAVE*) y volvé a conectar los teléfonos con el QR (en Ajustes del primero, cargá la nueva).
 
 ## Asistente de IA (Claude)
 

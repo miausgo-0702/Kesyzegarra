@@ -426,3 +426,15 @@ body.splash-on{overflow:hidden}
 .qr-box svg{width:100%;height:100%;display:block}
 .qr-srv{margin:4px 0;font-weight:800;color:var(--verde-osc);word-break:break-all}
 .qr-aviso{margin:6px 0 2px;font-size:13px;font-weight:700;color:#8A5B00;background:#FCEFC9;border-radius:12px;padding:8px 10px}
+
+/* ---------- Teléfonos conectados (Inicio) ---------- */
+.equipo{padding:14px 16px}
+.equipo [hidden]{display:none}
+.equipo-off,.equipo-on{display:flex;flex-direction:column;gap:10px}
+.equipo-top{display:flex;align-items:center;gap:12px}
+.equipo-top b{display:block;font-size:16px}
+.equipo-top small{display:block;color:var(--muted);font-weight:700;font-size:13px;line-height:1.35}
+.equipo-ico{width:46px;height:46px;border-radius:15px;background:#F2F7DF;display:grid;place-items:center;font-size:22px;flex:none}
+.equipo-ico.on{background:var(--verde)}
+.equipo .btn.big{margin-top:0}
+.equipo .link{align-self:center;font-size:14px;text-decoration:underline}

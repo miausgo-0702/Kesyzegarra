@@ -4,6 +4,7 @@
    planilla de Pedidos y planilla A vencer.
 
    - GET  /api/health          → diagnóstico (sin clave)
+   - POST /api/activar         → el primer teléfono activa el servidor y recibe la clave (una vez)
    - GET  /api/sync?desde=N    → cambios posteriores a N          (requiere clave)
    - POST /api/sync            → { desde, ops:[…] } aplica y devuelve cambios
    - POST /api/ia              → { mensajes:[…] } asistente Claude (ia.js, requiere clave)
@@ -16,8 +17,8 @@
                                                     (así dos celulares contando a la vez no se pisan)
      { t:'del',   col, key }                       borra
 
-   Clave: cabecera X-Clave. Se toma de BELGRANO_CLAVE; si no hay, se genera una
-   y se guarda en la carpeta de datos (se muestra al iniciar).
+   Clave: cabecera X-Clave. Se toma de BELGRANO_CLAVE; si no hay, el primer teléfono
+   la crea al activar el servidor (/api/activar) y queda en la carpeta de datos.
    Única dependencia: @anthropic-ai/sdk (solo para el asistente; sin ella, la
    sincronización funciona igual).
    ========================================================================== */
@@ -42,15 +43,31 @@ const STARTED = Date.now();
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 // ---------- Clave de la farmacia ----------
+// Sin BELGRANO_CLAVE, el servidor arranca "libre": el primer teléfono que lo activa
+// recibe una clave nueva (una sola vez) y después reparte el QR a los demás.
 let CLAVE = (process.env.BELGRANO_CLAVE || '').trim();
-if (!CLAVE) {
-  try { CLAVE = fs.readFileSync(KEY_FILE, 'utf8').trim(); } catch {}
-  if (!CLAVE) {
-    CLAVE = crypto.randomBytes(6).toString('base64url');
-    fs.writeFileSync(KEY_FILE, CLAVE + '\n', { mode: 0o600 });
-  }
+if (!CLAVE) { try { CLAVE = fs.readFileSync(KEY_FILE, 'utf8').trim(); } catch {} }
+function activar() {
+  CLAVE = crypto.randomBytes(9).toString('base64url');
+  fs.writeFileSync(KEY_FILE, CLAVE + '\n', { mode: 0o600 });
+  return CLAVE;
+}
+// Teléfonos que se conectaron (para mostrar "3 teléfonos conectados")
+const equipo = new Map();
+function anotarTelefono(req, quien) {
+  const id = String(req.headers['x-disp'] || '');
+  if (!/^[a-z0-9]{6,40}$/i.test(id)) return;
+  equipo.set(id, { quien: quien || (equipo.get(id) || {}).quien || '', t: Date.now() });
+  if (equipo.size > 200) { const viejo = [...equipo.entries()].sort((a, b) => a[1].t - b[1].t)[0]; equipo.delete(viejo[0]); }
+}
+function listaEquipo(req) {
+  const yo = String(req.headers['x-disp'] || ''), ahora = Date.now();
+  return [...equipo.entries()].filter(([, v]) => ahora - v.t < 7 * 864e5)
+    .sort((a, b) => b[1].t - a[1].t)
+    .map(([id, v]) => ({ quien: v.quien, hace: Math.round((ahora - v.t) / 1000), yo: id === yo }));
 }
 function claveOk(req) {
+  if (!CLAVE) return false;
   const dada = Buffer.from(String(req.headers['x-clave'] || ''));
   const real = Buffer.from(CLAVE);
   return dada.length === real.length && crypto.timingSafeEqual(dada, real);
@@ -137,7 +154,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Clave, X-Quien');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Clave, X-Quien, X-Disp');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Max-Age', '86400');
 }
@@ -212,13 +229,23 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname.startsWith('/api/')) {
     cors(res);
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
-    if (url.pathname === '/api/health') return json(req, res, 200, { ok: true, app: 'belgrano', seq: db.seq, desde: STARTED, ia: !!(IA && IA.activa()), fotos: !!(IA && IA.fotos()) });
+    if (url.pathname === '/api/health') return json(req, res, 200, { ok: true, app: 'belgrano', seq: db.seq, desde: STARTED, libre: !CLAVE, ia: !!(IA && IA.activa()), fotos: !!(IA && IA.fotos()) });
+    if (url.pathname === '/api/activar') {
+      // Solo funciona una vez: el primer teléfono se queda con la clave nueva
+      if (req.method !== 'POST') return json(req, res, 405, { error: 'método' });
+      if (bloqueado(ip)) return json(req, res, 429, { error: 'demasiados intentos, esperá 10 minutos' });
+      if (CLAVE) { fallo(ip); return json(req, res, 409, { error: 'Este servidor ya está activado: conectate con el QR de otro teléfono.' }); }
+      const clave = activar();
+      console.log('  Servidor activado por el primer teléfono.');
+      return json(req, res, 200, { ok: true, clave });
+    }
     if (url.pathname !== '/api/sync' && url.pathname !== '/api/ia') return json(req, res, 404, { error: 'no existe' });
     if (bloqueado(ip)) return json(req, res, 429, { error: 'demasiados intentos, esperá 10 minutos' });
     if (!claveOk(req)) { fallo(ip); return json(req, res, 401, { error: 'clave incorrecta' }); }
     let quien = String(req.headers['x-quien'] || '');
     try { quien = decodeURIComponent(quien); } catch {}
     quien = quien.replace(/[\u0000-\u001f<>]/g, '').slice(0, 30);
+    anotarTelefono(req, quien);
     if (url.pathname === '/api/sync' && url.searchParams.has('ping')) return json(req, res, 200, { ok: true, seq: db.seq });
     if (url.pathname === '/api/ia') {
       if (req.method !== 'POST') return json(req, res, 405, { error: 'método' });
@@ -244,7 +271,7 @@ const server = http.createServer(async (req, res) => {
         if (aplicados) guardar();
       } else if (req.method !== 'GET') return json(req, res, 405, { error: 'método' });
       if (desde > db.seq) desde = 0; // el servidor se reinició sin datos: mandar todo
-      return json(req, res, 200, { seq: db.seq, aplicados, cambios: cambiosDesde(desde) });
+      return json(req, res, 200, { seq: db.seq, aplicados, cambios: cambiosDesde(desde), equipo: listaEquipo(req) });
     } catch (e) {
       return json(req, res, 400, { error: String(e.message || e) });
     }
@@ -260,6 +287,6 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`  Datos: ${DATA_FILE}`);
   console.log(`  App web: ${WEB_DIR}`);
   if (ips.length) console.log(`  En la red local: ${ips.map(i => `http://${i}:${PORT}`).join('  ')}`);
-  console.log(process.env.BELGRANO_CLAVE ? '  Clave: la de BELGRANO_CLAVE' : `  Clave de la farmacia: ${CLAVE}`);
+  console.log(process.env.BELGRANO_CLAVE ? '  Clave: la de BELGRANO_CLAVE' : CLAVE ? '  Clave: guardada en clave.txt' : '  Esperando al primer teléfono: en la app, "Soy el primer teléfono" activa el servidor.');
   console.log(`  Asistente IA: ${IA && IA.activa() ? 'activo' : 'apagado (falta ANTHROPIC_API_KEY)'} · Fotos: ${IA && IA.fotos() ? 'activas' : 'apagadas (falta BRAVE_API_KEY)'}`);
 });
