@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peña Cena Show</title>
+<style>
+@font-face{font-family:'Archivo Black';src:url(fonts/archivo-black.woff2) format('woff2')}
+@font-face{font-family:'Anton';src:url(fonts/anton.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600 900;src:url(fonts/montserrat.woff2) format('woff2')}
+:root{--bg:#1a0436;--purple:#6a22c4;--card:#7b30d6;--deep:#330863;--gold:#f7c95a;--white:#fff}
+html,body{margin:0;height:100%;background:#0d021c;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#viewport{position:relative;width:1080px;height:1920px;transform-origin:center;overflow:hidden;background:var(--bg)}
+.abs{position:absolute;left:0;top:0}
+#cam{position:absolute;inset:0;transform-origin:50% 45%}
+#bgGrad{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 40%,#7a2cd0 0%,#5a1aa6 45%,#2c0760 100%)}
+.strip{position:absolute;top:0;width:200px;height:1920px;overflow:hidden}
+.strip svg{position:absolute;left:0;top:0}
+#card{position:absolute;left:182px;top:268px;width:726px;height:900px;transform-origin:50% 100%;
+ background:linear-gradient(180deg,#8a3ae6 0%,#7228d0 55%,#5f1cb6 100%);
+ box-shadow:0 30px 60px rgba(18,0,40,.55),0 0 0 2px rgba(255,255,255,.05) inset}
+#card .inner{position:absolute;inset:0;overflow:hidden}
+#topBand{position:absolute;left:130px;top:-48px;width:726px;height:70px}
+#sun{position:absolute;left:540px;top:640px;width:900px;height:900px;margin:-450px 0 0 -450px;mix-blend-mode:screen}
+.txt{position:absolute;left:0;width:1080px;text-align:center;color:#fff;white-space:nowrap;will-change:transform}
+.anton{font-family:'Anton',sans-serif;letter-spacing:1px;text-shadow:0 6px 16px rgba(25,0,55,.55)}
+.big{font-family:'Archivo Black',sans-serif;font-size:142px;line-height:1;letter-spacing:-1px;
+ background:linear-gradient(100deg,#fff 0%,#fff 40%,#ffe7a6 48%,#fff 56%,#fff 100%);background-size:300% 100%;
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 10px 14px rgba(30,0,60,.6))}
+.name{font-family:'Anton',sans-serif;font-size:50px;line-height:1.02;color:#fff;text-align:center;position:absolute;width:360px;margin-left:-180px;
+ text-shadow:0 4px 14px rgba(0,0,0,.7)}
+.name .clip{display:block;overflow:hidden;padding-top:12px;margin-top:-12px}
+.name .clip span{display:block}
+#singers{position:absolute;left:0;top:1013px;width:1080px;height:571px}
+#singers img{position:absolute;left:0;top:0;width:1080px;height:571px}
+#floor{position:absolute;left:0;top:1380px;width:1080px;height:420px;background:linear-gradient(180deg,rgba(51,8,99,0) 0%,rgba(51,8,99,.75) 45%,#330863 85%)}
+#band{position:absolute;left:0;top:1781px;width:1080px;height:139px;background:#330863}
+#band .logo{position:absolute;top:69px;transform-origin:50% 50%}
+#aura{position:absolute;left:540px;top:44px;width:300px;margin-left:-150px}
+#derecho{font-family:'Montserrat',sans-serif;font-weight:800;font-size:25px;letter-spacing:1px;top:1722px;text-shadow:0 3px 10px rgba(0,0,0,.6)}
+canvas{position:absolute;left:0;top:0;pointer-events:none}
+#grain{mix-blend-mode:overlay;opacity:.12}
+#leak{mix-blend-mode:screen}
+#vignette{position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 45%,rgba(0,0,0,0) 60%,rgba(8,0,20,.55) 100%);pointer-events:none}
+#fade{position:absolute;inset:0;background:#12022a;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="viewport">
+ <div id="cam">
+  <div id="bgGrad"></div>
+  <div class="strip" id="stripL" style="left:-10px"></div>
+  <div class="strip" id="stripR" style="left:890px"></div>
+  <div id="card"><div class="inner">
+    <div class="strip" id="cardL" style="left:0;width:120px;height:900px"></div>
+    <div class="strip" id="cardR" style="left:606px;width:120px;height:900px"></div>
+  </div></div>
+  <div id="topBandWrap" class="abs" style="width:1080px;height:300px"></div>
+  <canvas id="fxBack" width="1080" height="1920"></canvas>
+  <svg id="sun" viewBox="-450 -450 900 900"></svg>
+  <canvas id="rings" width="1080" height="1920"></canvas>
+  <img id="aura" src="assets/logo-aura.png" alt="Aura Bar">
+  <div class="txt anton" id="viernes" style="top:330px;font-size:84px">VIERNES 18</div>
+  <div class="txt big" id="w1" style="top:478px">PEÑA</div>
+  <div class="txt big" id="w2" style="top:600px">CENA</div>
+  <div class="txt big" id="w3" style="top:722px">SHOW</div>
+  <div class="txt anton" id="hs" style="top:838px;font-size:70px">22 HS</div>
+  <div class="txt anton" id="bandas" style="top:936px;font-size:70px">3 BANDAS EN VIVO</div>
+  <div id="singers">
+   <img id="sI" src="assets/s-isaias.png" alt="">
+   <img id="sC" src="assets/s-cristian.png" alt="">
+   <img id="sR" src="assets/s-rosario.png" alt="">
+  </div>
+  <div id="floor"></div>
+  <div class="name" id="n1" style="left:211px;top:1585px"><span class="clip"><span>ISAÍAS</span></span><span class="clip"><span>ARANCIBIA</span></span></div>
+  <div class="name" id="n2" style="left:540px;top:1585px"><span class="clip"><span>ROSARIO</span></span><span class="clip"><span>CHÁVEZ</span></span></div>
+  <div class="name" id="n3" style="left:874px;top:1585px"><span class="clip"><span>CRISTIAN</span></span><span class="clip"><span>GÓMEZ</span></span></div>
+  <div class="txt" id="derecho">DERECHO DE ESPECTÁCULO</div>
+  <div id="band">
+   <img class="logo" id="l1" src="assets/logo-speed.png" alt="Speed">
+   <img class="logo" id="l2" src="assets/logo-weisburd.png" alt="Weisburd">
+   <img class="logo" id="l3" src="assets/logo-heineken.png" alt="Heineken">
+   <img class="logo" id="l4" src="assets/logo-carpano.png" alt="Carpano">
+   <img class="logo" id="l5" src="assets/logo-fernet.png" alt="Fernet Branca">
+  </div>
+  <canvas id="fxFront" width="1080" height="1920"></canvas>
+ </div>
+ <canvas id="leak" width="1080" height="1920"></canvas>
+ <div id="vignette"></div>
+ <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+ <div id="fade"></div>
+</div>
+<script>
+const DUR=15, W=1080, H=1920;
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const eOut=p=>1-Math.pow(1-p,3);
+const eOut5=p=>1-Math.pow(1-p,5);
+const eInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const eBack=p=>{const c=1.9,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const eElastic=p=>p===0?0:p===1?1:Math.pow(2,-10*p)*Math.sin((p*10-.75)*(2*Math.PI)/3)+1;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- Andean / pampa motifs (guardas) ---------- */
+const S='stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const motifs=[
+ // rombo escalonado
+ c=>`<path ${S} d="M${c} 20 h16 v16 h16 v16 h16 v16 h-16 v16 h-16 v16 h-16 v-16 h-16 v-16 h-16 v-16 h16 v-16 h16 z" transform="translate(-${c/2-0} 0)"/>`,
+ // greca escalonada
+ c=>`<path ${S} d="M20 110 v-30 h25 v-25 h25 v-25 h25 v25 h25 v25 h25 v30"/><path ${S} d="M60 110 v-15 h25 v-15 h10"/>`,
+ // chakana
+ c=>`<path ${S} d="M62 18 h36 v26 h26 v26 h-0 v20 h-26 v26 h-36 v-26 h-26 v-46 h26 z"/><circle cx="80" cy="67" r="12" stroke="#fff" stroke-width="9" fill="none"/>`,
+ // barras (telar)
+ c=>`<path ${S} d="M30 25 h100 M30 50 h100 M30 75 h100 M30 100 h100 M30 25 v75"/>`,
+ // zigzag / triángulos
+ c=>`<path ${S} d="M18 95 l24 -50 l24 50 l24 -50 l24 50 l24 -50"/><path ${S} d="M30 115 h100"/>`,
+ // ojo / sol pequeño
+ c=>`<circle cx="80" cy="65" r="34" ${S}/><circle cx="80" cy="65" r="12" fill="#fff"/><path ${S} d="M80 10 v12 M80 108 v12 M25 65 h12 M123 65 h12"/>`,
+];
+function stripSVG(w,cells,seed){
+ const r=rng(seed),k=w/160; let s=`<svg data-period="${cells*130*k}" width="${w}" height="${cells*130*k*2}" viewBox="0 0 160 ${cells*130*2}">`;
+ const seq=[];for(let i=0;i<cells;i++)seq.push(Math.floor(r()*motifs.length));
+ for(let k=0;k<2;k++)seq.forEach((m,i)=>{const y=(k*cells+i)*130;const rot=r()<.3?` rotate(${r()<.5?90:-90} 80 65)`:'';
+  s+=`<g transform="translate(0 ${y})${rot}" opacity="${.8+r()*.2}">${motifs[m](80)}</g>`});
+ return s+'</svg>';
+}
+$('stripL').innerHTML=stripSVG(200,16,7);
+$('stripR').innerHTML=stripSVG(200,16,19);
+$('cardL').innerHTML=stripSVG(120,12,31);
+$('cardR').innerHTML=stripSVG(120,12,43);
+// top band of motifs above the card (horizontal)
+(function(){let s='<svg width="1080" height="300" viewBox="0 0 1080 300">';const r=rng(77);
+ for(let i=0;i<6;i++){s+=`<g id="tb${i}" transform="translate(${200+i*118} 200) scale(.62)" opacity=".95">${motifs[[0,2,4,0,1,5][i]](80)}</g>`}
+ $('topBandWrap').innerHTML=s+'</svg>'})();
+
+/* ---------- Sol de Mayo ---------- */
+(function(){let s='<defs><radialGradient id="sg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset=".35" stop-color="#f7c95a" stop-opacity=".22"/><stop offset="1" stop-color="#f7c95a" stop-opacity="0"/></radialGradient></defs><g id="sunRays">';
+ for(let i=0;i<32;i++){const a=i*360/32;s+=i%2?`<path d="M-10 -120 Q -26 -260 0 -420 Q 26 -260 10 -120 Z" fill="#ffd877" opacity=".22" transform="rotate(${a})"/>`
+  :`<path d="M-14 -120 L0 -430 L14 -120 Z" fill="#fff1c2" opacity=".28" transform="rotate(${a})"/>`}
+ s+='</g><circle r="440" fill="url(#sg)"/>';$('sun').innerHTML=s})();
+
+/* ---------- logos layout ---------- */
+const logos=[['l1',178,.70],['l2',317,.70],['l3',504,.70],['l4',718,.70],['l5',883,.70]];
+function placeLogos(){logos.forEach(([id,x,sc])=>{const im=$(id);im.style.width=(im.naturalWidth*sc)+'px';im.style.left=(x-im.naturalWidth*sc/2)+'px';im.style.marginTop=(-im.naturalHeight*sc/2)+'px'})}
+
+/* ---------- canvases ---------- */
+const fb=$('fxBack').getContext('2d'), ff=$('fxFront').getContext('2d'), rc=$('rings').getContext('2d'), lc=$('leak').getContext('2d'), gc=$('grain').getContext('2d');
+const R=rng(1234);
+const embers=[...Array(70)].map(()=>({x:R()*W,y:R()*H,s:1.5+R()*4.5,sp:(1+Math.floor(R()*3)),ph:R()*6.28,a:.35+R()*.6,sw:10+R()*40}));
+const panu=[{y:1080,s:1.1,ph:0,dir:1,off:0},{y:420,s:.8,ph:2,dir:-1,off:.45},{y:760,s:.95,ph:4,dir:1,off:.72}];
+const grainImg=gc.createImageData(540,960);
+
+function drawPanuelo(ctx,x,y,s,t,ph){
+ // pañuelo de zamba: cloth with 4 waving corners
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(Math.sin(t*2+ph)*.35);
+ const w=(i)=>Math.sin(t*6+ph+i*1.7)*16;
+ const p=[[-60,-50+w(0)],[60+w(1)*.6,-60],[70,55+w(2)],[-55+w(3)*.6,60]];
+ ctx.beginPath();ctx.moveTo(...p[0]);
+ for(let i=0;i<4;i++){const a=p[i],b=p[(i+1)%4];const mx=(a[0]+b[0])/2+w(i+2)*.9,my=(a[1]+b[1])/2+w(i+5)*.9;ctx.quadraticCurveTo(mx,my,b[0],b[1])}
+ const g=ctx.createLinearGradient(-60,-60,70,60);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(230,220,255,.75)');g.addColorStop(1,'rgba(255,255,255,.9)');
+ ctx.fillStyle=g;ctx.shadowColor='rgba(20,0,50,.35)';ctx.shadowBlur=20;ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='rgba(120,60,200,.25)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(p[0][0]*.6,p[0][1]*.6);ctx.quadraticCurveTo(w(7),w(8),p[2][0]*.6,p[2][1]*.6);ctx.stroke();
+ ctx.restore();
+}
+
+/* ---------- beats (ritmo de chacarera, 6/8 ~ 120bpm) ---------- */
+const hits=[1.55,1.95,2.35]; // slams of PEÑA CENA SHOW
+function shake(t){let x=0,y=0,z=0;for(const h of hits){const d=t-h;if(d>=0&&d<.45){const k=Math.exp(-d*11);x+=Math.sin(d*90)*14*k;y+=Math.cos(d*77)*10*k;z+=.03*k}}
+ // gentle bombo pulse every 1.5s after intro (chacarera accent)
+ if(t>5.5&&t<14.3){const d=((t-5.5)%1.5);z+=.008*Math.exp(-d*8);const d2=((t-5.5+.75)%1.5);z+=.004*Math.exp(-d2*10)}
+ return{x,y,z}}
+
+function setT(el,tr,op){el.style.transform=tr;if(op!==undefined)el.style.opacity=op}
+
+function render(t){
+ t=((t%DUR)+DUR)%DUR;
+ const sh=shake(t);
+ const zoom=1+.035*eInOut(seg(t,0,14.4))+sh.z;
+ setT($('cam'),`translate(${sh.x}px,${sh.y}px) scale(${zoom})`);
+
+ // background & strips
+ const bgIn=eOut(seg(t,0,.8));
+ $('bgGrad').style.opacity=bgIn;
+ $('bgGrad').style.filter=`hue-rotate(${Math.sin(t/DUR*Math.PI*2)*8}deg) brightness(${1+.06*Math.sin(t*4.19)*(t>5.5?1:0)})`;
+ const stripIn=eOut5(seg(t,.1,1.1));
+ const per=id=>+$(id).firstChild.dataset.period, f=t/DUR;
+ setT($('stripL'),`translate(${-220*(1-stripIn)}px,0)`,stripIn*.9);
+ $('stripL').firstChild.style.transform=`translateY(${-f*per('stripL')}px)`;
+ setT($('stripR'),`translate(${220*(1-stripIn)}px,0)`,stripIn*.9);
+ $('stripR').firstChild.style.transform=`translateY(${(f-1)*per('stripR')}px)`;
+ $('cardL').firstChild.style.transform=`translateY(${-f*per('cardL')}px)`;
+ $('cardR').firstChild.style.transform=`translateY(${(f-1)*per('cardR')}px)`;
+
+ // card flip
+ const cp=seg(t,.35,1.25);
+ const cardRot=lerp(78,0,eBack(cp)), cardS=lerp(.7,1,eOut(cp));
+ const floatY=Math.sin(t*1.3)*4*(t>2?1:0);
+ setT($('card'),`perspective(1400px) translateY(${floatY}px) rotateX(${cardRot}deg) scale(${cardS}) rotateZ(${Math.sin(t*.9)*.25}deg)`,clamp(cp*3));
+ // top band motifs pop one by one
+ for(let i=0;i<6;i++){const p=seg(t,.9+i*.07,1.4+i*.07);const g=$('tb'+i);
+  g.setAttribute('transform',`translate(${236+i*118} ${232+(1-eBack(p))*40+Math.sin(t*3+i)*3}) scale(${.62*eBack(p)}) translate(-80 -65)`);g.setAttribute('opacity',clamp(p*2)*.95)}
+
+ // sun
+ const sunIn=eOut(seg(t,1.4,2.6));
+ setT($('sun'),`rotate(${t*9}deg) scale(${.4+.6*sunIn+.04*Math.sin(t*2.1)})`,sunIn*(.85+.15*Math.sin(t*3)));
+
+ // AURA neon flicker
+ const fl=[.75,.8,.9,.95,1.05,1.12,1.3];let on=t>=1.3?1:0;
+ for(let i=0;i<fl.length-1;i++)if(t>=fl[i]&&t<fl[i+1])on=i%2?0.15:0.9;
+ if(t<.75)on=0;
+ const glow=8+6*Math.sin(t*5);
+ setT($('aura'),`translateY(${(1-eOut(seg(t,.7,1.3)))*-30}px) scale(${1+.015*Math.sin(t*2.5)})`,on);
+ $('aura').style.filter=`drop-shadow(0 0 ${glow}px rgba(200,120,255,.9)) drop-shadow(0 0 ${glow*2.5}px rgba(160,60,255,.6))`;
+
+ // VIERNES 18
+ const vp=seg(t,1.15,1.65);
+ setT($('viernes'),`translateY(${(1-eBack(vp))*-60}px)`,clamp(vp*2.5));
+ $('viernes').style.letterSpacing=`${lerp(30,1,eOut(vp))}px`;
+
+ // PEÑA CENA SHOW slams
+ ['w1','w2','w3'].forEach((id,i)=>{const h=hits[i];const p=seg(t,h-.22,h);const el=$(id);
+  const after=t-h;let bounce=after>0&&after<.5?Math.sin(after*22)*Math.exp(-after*9)*.06:0;
+  const beat=t>5.5?.012*Math.exp(-(((t-5.5-i*.25)%1.5))*7):0;
+  const s=lerp(3.2,1,eOut5(p))+bounce+beat;
+  const wob=t>2.6?Math.sin(t*1.7+i*1.3)*1.2:0;
+  setT(el,`translateY(${Math.sin(t*1.3)*4*(t>2?1:0)}px) scale(${s}) rotate(${wob}deg)`,clamp(p*1.6));
+  el.style.filter=`blur(${(1-eOut(p))*14}px) drop-shadow(0 10px 14px rgba(30,0,60,.6))`;
+  // golden shine sweep
+  const sw=[3.0,7.6,12.1];let pos=100;for(const s0 of sw){const q=seg(t,s0+i*.12,s0+i*.12+.9);if(q>0&&q<1)pos=lerp(100,0,eInOut(q))}
+  el.style.backgroundPosition=`${pos}% 0`;
+ });
+
+ // 22 HS
+ const hp=seg(t,2.75,3.2);
+ setT($('hs'),`scale(${eBack(hp)*(1+(t>5.5?.02*Math.exp(-((t-5.5+.4)%1.5)*7):0))}) rotate(${(1-eOut(hp))*-12}deg)`,clamp(hp*3));
+
+ // 3 BANDAS EN VIVO (mask from center + tracking)
+ const bp=seg(t,3.05,3.65);const ins=50*(1-eOut(bp));
+ $('bandas').style.clipPath=`inset(0 ${ins}% 0 ${ins}%)`;
+ $('bandas').style.letterSpacing=`${lerp(14,1,eOut(bp))}px`;
+ setT($('bandas'),`translateY(${Math.sin(t*1.3)*4*(t>2?1:0)}px)`,bp>0?1:0);
+
+ // singers
+ const sp=seg(t,3.3,4.5);
+ const sy=(1-eOut5(sp))*420;
+ setT($('singers'),`translateY(${sy}px) scale(${lerp(1.12,1,eOut(sp))})`,clamp(sp*2));
+ $('singers').style.filter=`blur(${(1-eOut(sp))*16}px) brightness(${lerp(.3,1,eOut(sp))})`;
+ // spotlight cycle: Isaías -> Rosario -> Cristian
+ const spots=[['sI',7.0,'n1'],['sR',8.9,'n2'],['sC',10.8,'n3']];
+ const anyOn=spots.reduce((m,[,a])=>Math.max(m,Math.sin(Math.PI*seg(t,a,a+1.9))),0);
+ spots.forEach(([id,a,nid],i)=>{const k=Math.sin(Math.PI*seg(t,a,a+1.9));
+  const breathe=Math.sin(t*2.2+i*2)*.004;
+  const ox=[260,540,880][i], oy=560;
+  const el=$(id);el.style.transformOrigin=`${ox}px ${oy}px`;
+  el.style.transform=`scale(${1+breathe+k*.025}) translateY(${-k*6}px)`;
+  el.style.filter=`brightness(${1-anyOn*.28+k*.38}) saturate(${1+k*.15}) drop-shadow(0 0 ${k*28}px rgba(247,201,90,${k*.55}))`;
+  const n=$(nid);n.style.color=k>.01?`rgb(255,${Math.round(255-k*55)},${Math.round(255-k*165)})`:'#fff';
+  n.dataset.k=k;
+ });
+
+ // names reveal
+ ['n1','n2','n3'].forEach((id,i)=>{const lines=$(id).querySelectorAll('.clip>span');const k=+$(id).dataset.k||0;
+  lines.forEach((ln,j)=>{const p=eOut5(seg(t,4.15+i*.16+j*.09,4.7+i*.16+j*.09));ln.style.transform=`translateY(${(1-p)*110}%)`});
+  $(id).style.transform=`scale(${1+k*.12})`;
+  $(id).style.textShadow=`0 4px 14px rgba(0,0,0,.7), 0 0 ${k*24}px rgba(247,201,90,${k*.8})`;
+ });
+
+ // derecho
+ const dp=seg(t,4.75,5.35);
+ setT($('derecho'),`translateY(${(1-eOut(dp))*20}px)`,dp);
+ $('derecho').style.letterSpacing=`${lerp(12,1,eOut(dp))}px`;
+
+ // sponsors band
+ const bandP=eOut5(seg(t,4.5,5.1));
+ setT($('band'),`translateY(${(1-bandP)*160}px)`);
+ logos.forEach(([id],i)=>{const p=seg(t,4.85+i*.09,5.35+i*.09);const sheen=[8.4,12.6].reduce((m,s0)=>Math.max(m,Math.sin(Math.PI*seg(t,s0+i*.1,s0+i*.1+.45))),0);
+  setT($(id),`scale(${eBack(p)*(1+sheen*.08)}) rotate(${(1-eOut(p))*(i%2?14:-14)}deg)`,clamp(p*2));
+  $(id).style.filter=`brightness(${1+sheen*.6}) drop-shadow(0 0 ${sheen*14}px rgba(255,255,255,.7))`});
+
+ /* --- fx back: pañuelos de zamba --- */
+ fb.clearRect(0,0,W,H);
+ if(t>2.2)panu.forEach((p,i)=>{const life=((t-2.2)/(DUR-2.2)+p.off)%1;const fade=Math.min(1,Math.sin(Math.PI*life)*2.2)*clamp((t-2.2)*2)*clamp((14.4-t)*2+.0);
+  const x=p.dir>0?lerp(-160,W+160,life):lerp(W+160,-160,life);const y=p.y+Math.sin(life*Math.PI*3+p.ph)*70;
+  fb.globalAlpha=Math.max(0,fade)*.85;drawPanuelo(fb,x,y,p.s,t,p.ph)});
+ fb.globalAlpha=1;
+
+ /* --- bombo rings behind title --- */
+ rc.clearRect(0,0,W,H);
+ const ringTimes=[...hits];for(let b=5.5;b<14;b+=1.5)ringTimes.push(b);
+ for(const rt of ringTimes){const d=t-rt;if(d<0||d>1.2)continue;const p=d/1.2;
+  rc.save();rc.translate(540,640);rc.strokeStyle=`rgba(255,${rt<3?240:215},${rt<3?255:140},${(1-p)*.5})`;rc.lineWidth=10*(1-p)+1;
+  rc.setLineDash([24,14]);rc.lineDashOffset=-d*120;rc.beginPath();rc.arc(0,0,180+eOut(p)*(rt<3?420:330),0,Math.PI*2);rc.stroke();rc.restore()}
+
+ /* --- fx front: brasas del fogón --- */
+ ff.clearRect(0,0,W,H);
+ const emIn=clamp((t-1.5)/1.5)*clamp((14.6-t)/.5);
+ ff.globalCompositeOperation='lighter';
+ for(const e of embers){const y=((e.y-(t/DUR)*H*e.sp)%H+H)%H;const x=e.x+Math.sin(t*1.5+e.ph)*e.sw;
+  const tw=.6+.4*Math.sin(t*7+e.ph*3);const a=e.a*tw*emIn;if(a<.02)continue;
+  const g=ff.createRadialGradient(x,y,0,x,y,e.s*4);g.addColorStop(0,`rgba(255,236,170,${a})`);g.addColorStop(.35,`rgba(247,180,70,${a*.6})`);g.addColorStop(1,'rgba(247,150,40,0)');
+  ff.fillStyle=g;ff.beginPath();ff.arc(x,y,e.s*4,0,Math.PI*2);ff.fill()}
+ ff.globalCompositeOperation='source-over';
+
+ /* --- light leak --- */
+ lc.clearRect(0,0,W,H);
+ for(const [a,b,c] of [[0,1.6,'255,140,60'],[6.2,8.0,'255,90,200'],[13.4,15,'255,170,80']]){const p=seg(t,a,b);if(p<=0||p>=1)continue;
+  const k=Math.sin(Math.PI*p);const x=lerp(-300,W+300,p),y=lerp(300,1500,p);
+  const g=lc.createRadialGradient(x,y,0,x,y,700);g.addColorStop(0,`rgba(${c},${.55*k})`);g.addColorStop(1,`rgba(${c},0)`);lc.fillStyle=g;lc.fillRect(0,0,W,H)}
+
+ /* --- film grain (seeded per frame) --- */
+ const gr=rng(Math.floor(t*30)+1),d=grainImg.data;for(let i=0;i<d.length;i+=4){const v=gr()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ gc.putImageData(grainImg,0,0);
+
+ // global fade in/out (loop)
+ $('fade').style.opacity=Math.max(1-seg(t,0,.45),seg(t,14.45,15));
+}
+
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);$('viewport').style.transform=`scale(${s})`}
+const params=new URLSearchParams(location.search);
+window.renderAt=render;
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{placeLogos();render(0);return true});
+if(params.has('render')){$('viewport').style.transform='none';document.body.style.display='block'}
+else{addEventListener('resize',fit);fit();window.ready.then(()=>{const t0=performance.now();(function loop(){render((performance.now()-t0)/1000);requestAnimationFrame(loop)})()})}
+</script>
+</body>
+</html>
