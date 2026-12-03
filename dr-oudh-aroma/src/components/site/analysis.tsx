@@ -296,19 +296,40 @@ export function AnalysisView({ a, compact = false }: { a: Analysis; compact?: bo
 }
 
 function ReferenceCard({ r }: { r: NonNullable<Analysis["reference"]> }) {
+  const label = r.confidence === "baja" ? "Casa reconocida" : "Perfume identificado"
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-4 rounded-2xl bg-ink p-4 text-plaster [.theme-dark_&]:bg-tint-strong">
-      <span className="grid size-12 flex-none place-items-center rounded-xl bg-saffron text-ink">
-        <BadgeCheck className="size-6" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-saffron">Perfume identificado · confianza {r.confidence}</p>
-        <p className="mt-0.5 font-display text-xl uppercase leading-tight">{r.name}</p>
-        <p className="text-sm text-plaster/70">
-          {[r.brand, r.year, r.family].filter(Boolean).join(" · ")}
-          {r.perfumer ? ` · Perfumista: ${r.perfumer}` : ""}
-        </p>
+    <div className="mb-5 rounded-2xl bg-ink p-4 text-plaster [.theme-dark_&]:bg-tint-strong">
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="grid size-12 flex-none place-items-center rounded-xl bg-saffron text-ink">
+          <BadgeCheck className="size-6" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-saffron">
+            {label} · confianza {r.confidence}
+          </p>
+          <p className="mt-0.5 font-display text-xl uppercase leading-tight">{r.name}</p>
+          <p className="text-sm text-plaster/70">
+            {[r.brand, r.country, r.year, r.family].filter(Boolean).join(" · ")}
+            {r.perfumer ? ` · Perfumista: ${r.perfumer}` : ""}
+          </p>
+        </div>
+        {r.inspiredBy ? (
+          <span className="rounded-full bg-plaster/10 px-3 py-1.5 text-[12.5px] ring-1 ring-plaster/20">
+            Inspirado en <span className="font-semibold text-saffron">{r.inspiredBy}</span>
+          </span>
+        ) : null}
       </div>
+      {r.note ? <p className="mt-3 border-t border-plaster/15 pt-3 text-[13px] text-plaster/75">{r.note}</p> : null}
+      {r.sources?.length ? (
+        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-plaster/15 pt-3 text-[12px] text-plaster/60">
+          <Globe2 className="size-3.5" /> Verificado en la web:
+          {r.sources.map((s) => (
+            <a key={s.url} href={s.url} target="_blank" rel="noreferrer noopener" className="max-w-[220px] truncate underline underline-offset-2 hover:text-saffron">
+              {s.title || new URL(s.url).hostname}
+            </a>
+          ))}
+        </p>
+      ) : null}
     </div>
   )
 }

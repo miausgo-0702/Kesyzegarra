@@ -27,6 +27,7 @@ export default function Notes() {
   const [open, setOpen] = useState<Note | null>(null)
   const [tab, setTab] = useState<"notas" | "perfumes">("notas")
   const [pq, setPq] = useState("")
+  const [origin, setOrigin] = useState<"todos" | "arabes" | "otros">("todos")
   const [store, setStore] = useState<Perfume[]>([])
 
   useEffect(() => {
@@ -41,8 +42,8 @@ export default function Notes() {
 
   const perfumes = useMemo(() => {
     const f = norm(pq.trim())
-    return WORLD_PERFUMES.filter((p) => !f || norm(`${p.name} ${p.brand} ${p.family} ${p.perfumer ?? ""} ${[...p.notes.top, ...p.notes.heart, ...p.notes.base].join(" ")}`).includes(f)).sort((a, b) => a.brand.localeCompare(b.brand, "es") || a.name.localeCompare(b.name, "es"))
-  }, [pq])
+    return WORLD_PERFUMES.filter((p) => (origin === "todos" || (origin === "arabes") === p.arab) && (!f || norm(`${p.name} ${p.brand} ${p.family} ${p.perfumer ?? ""} ${[...p.notes.top, ...p.notes.heart, ...p.notes.base].join(" ")}`).includes(f))).sort((a, b) => a.brand.localeCompare(b.brand, "es") || a.name.localeCompare(b.name, "es"))
+  }, [pq, origin])
 
   return (
     <>
@@ -117,6 +118,19 @@ export default function Notes() {
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={pq} onChange={(e) => setPq(e.target.value)} placeholder="Buscar por perfume, marca, perfumista o nota…" className="h-12 rounded-full pl-11" aria-label="Buscar perfume" />
           </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {(
+              [
+                ["todos", `Todos · ${WORLD_PERFUMES.length}`],
+                ["arabes", `Árabes · ${WORLD_PERFUMES.filter((p) => p.arab).length}`],
+                ["otros", `Diseñador y nicho · ${WORLD_PERFUMES.filter((p) => !p.arab).length}`],
+              ] as const
+            ).map(([id, label]) => (
+              <button key={id} onClick={() => setOrigin(id)} className={cn("rounded-full px-3.5 py-2 text-[12.5px] font-semibold ring-1 transition", origin === id ? "bg-ink text-plaster ring-ink" : "bg-card ring-line hover:ring-primary/50")}>
+                {label}
+              </button>
+            ))}
+          </div>
           <p className="mt-6 text-sm text-muted-foreground">{perfumes.length} perfumes · Tocá uno para analizarlo con la IA</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {perfumes.map((p) => (
@@ -129,6 +143,9 @@ export default function Notes() {
                     </span>
                     <span className="flex-none rounded-full bg-tint px-2.5 py-1 text-xs tabular-nums">{p.year > 1950 ? p.year : "Clásico"}</span>
                   </span>
+                  {p.inspiredBy ? (
+                    <span className="mt-2 inline-flex w-fit rounded-full bg-saffron/20 px-2.5 py-1 text-[12px] font-semibold">Inspirado en {p.inspiredBy}</span>
+                  ) : null}
                   <span className="mt-2 text-[13px] text-muted-foreground">
                     {p.family}
                     {p.perfumer ? ` · ${p.perfumer}` : ""}
@@ -147,7 +164,7 @@ export default function Notes() {
               </Reveal>
             ))}
           </div>
-          <p className="mt-10 text-center text-xs text-muted-foreground">Pirámides tomadas de fuentes públicas; pueden variar según la edición o el lote. Con la IA de Claude activada, el laboratorio reconoce también perfumes fuera de esta lista.</p>
+          <p className="mt-10 text-center text-xs text-muted-foreground">Pirámides tomadas de fuentes públicas; pueden variar según la edición o el lote. Con la IA de Claude activada, el laboratorio busca en la web y reconoce cualquier perfume, aunque no esté en esta lista.</p>
         </section>
       )}
 

@@ -1,7 +1,7 @@
 // Motor olfativo propio: funciona sin conexión, en el servidor y en el navegador.
 import type { Accord, Analysis, AnalyzeInput, Gender, PyramidNote, Season } from "./types.js"
 import { FAMILY_COLORS, NOTES, detectNotes, findNote, type Note } from "./notes.js"
-import { findWorldPerfume, similarWorldPerfumes, type WorldPerfume } from "./perfumes-world.js"
+import { ARAB_HOUSES, WORLD_PERFUMES, findArabHouse, findWorldPerfume, similarWorldPerfumes, type WorldPerfume } from "./perfumes-world.js"
 
 export const SEASONS: Season[] = ["primavera", "verano", "otono", "invierno"]
 export const clamp = (v: number, a = 0, b = 100) => Math.max(a, Math.min(b, v))
@@ -21,19 +21,63 @@ export function engineAnalyze(input: AnalyzeInput): Analysis {
 }
 
 /** Agrega el perfume reconocido y los parecidos del mundo. */
+/** Si el texto nombra una casa árabe pero no un perfume de la base, lo decimos con honestidad. */
+const STOP = new Set(["de", "del", "el", "la", "los", "las", "un", "una", "por", "para", "con", "que", "quiero", "algo", "como", "perfume", "fragancia", "parfum", "eau", "edp", "edt", "the", "for", "him", "her", "men", "women", "pour", "homme", "femme", "intense"])
+const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim()
+
+function houseRef(input: AnalyzeInput): Analysis["reference"] {
+  const text = [input.name, input.text].filter(Boolean).join(" ")
+  const house = findArabHouse(text)
+  if (!house) return undefined
+  const name = (input.name || input.text || "").replace(new RegExp(house.name, "i"), "").replace(/\b(de|by|perfume)\b/gi, "").trim() || `Perfume de ${house.name}`
+  return {
+    name: name.length > 48 ? `Perfume de ${house.name}` : name,
+    brand: house.name,
+    country: house.country,
+    confidence: "baja",
+    note: "Reconocemos la casa, pero este perfume no está en nuestra base sin conexión: la lectura se basa en las notas que mencionaste. Con la IA de Claude activada se identifica con búsqueda en la web.",
+  }
+}
+
 function withWorld(a: Analysis, input: AnalyzeInput, ref?: WorldPerfume): Analysis {
   const world = ref ?? (input.notes && [...(input.notes.top ?? []), ...(input.notes.heart ?? []), ...(input.notes.base ?? [])].length ? undefined : findWorldPerfume([input.name, input.text].filter(Boolean).join(" ")))
   const all = [...a.pyramid.top, ...a.pyramid.heart, ...a.pyramid.base].map((n) => n.name)
-  const similar = similarWorldPerfumes(all, { exclude: world?.name, limit: 6 }).map(({ p, match, shared }) => ({
-    name: p.name,
-    brand: p.brand,
-    year: p.year > 1950 ? p.year : undefined,
-    match,
-    why: `Comparte ${shared.slice(0, 4).join(", ").toLowerCase()}`,
-  }))
+  const yr = (p: WorldPerfume) => (p.year > 1950 ? p.year : undefined)
+  const same = (x: string, y: string) => x.toLowerCase().replace(/[^a-z0-9]/g, "") === y.toLowerCase().replace(/[^a-z0-9]/g, "")
+  // Primero: el original que inspira esta versión, o las alternativas árabes de un clásico.
+  const linked: NonNullable<Analysis["similar"]> = world
+    ? [
+        ...WORLD_PERFUMES.filter((p) => world.inspiredBy && same(p.name, world.inspiredBy)).map((p) => ({ name: p.name, brand: p.brand, year: yr(p), match: 95, why: "Es el perfume que inspira esta versión" })),
+        ...WORLD_PERFUMES.filter((p) => p.inspiredBy && same(p.inspiredBy, world.name)).map((p) => ({ name: p.name, brand: p.brand, year: yr(p), match: 92, why: "Alternativa árabe inspirada en este perfume" })),
+      ]
+    : []
+  const similar = [
+    ...linked,
+    ...similarWorldPerfumes(all, { exclude: world?.name, limit: 8 })
+      .filter(({ p }) => !linked.some((l) => l.name === p.name))
+      .map(({ p, match, shared }) => ({ name: p.name, brand: p.brand, year: yr(p), match, why: `Comparte ${shared.slice(0, 4).join(", ").toLowerCase()}` })),
+  ].slice(0, world || a.notesDetected.length ? 6 : 0)
+  // ¿El nombre pedido tiene palabras de más? Puede ser un flanker distinto al de la base.
+  const asked = norm(input.name || input.text || "").split(" ").filter((w) => w.length > 2 && !STOP.has(w))
+  const known = world ? new Set(norm(`${world.name} ${world.brand} ${world.aliases.join(" ")} ${world.year}`).split(" ")) : new Set<string>()
+  const extra = world && asked.length <= 7 ? asked.filter((w) => !known.has(w) && !findNote(w)) : []
   return {
     ...a,
-    reference: world ? { name: world.name, brand: world.brand, year: world.year > 1950 ? world.year : undefined, perfumer: world.perfumer, family: world.family, confidence: "alta" } : a.reference,
+    reference: world
+      ? {
+          name: world.name,
+          brand: world.brand,
+          year: world.year > 1950 ? world.year : undefined,
+          perfumer: world.perfumer,
+          family: world.family,
+          confidence: "alta",
+          inspiredBy: world.inspiredBy,
+          country: ARAB_HOUSES.find((h) => h.name === world.brand)?.country,
+          ...(extra.length
+            ? { confidence: "media" as const, note: `Lo más cercano en nuestra base es ${world.name}. Si buscás otra edición o variante («${extra.join(" ")}»), la pirámide puede cambiar.` }
+            : {}),
+        }
+      : houseRef(input) ?? a.reference,
     similar,
   }
 }
@@ -138,7 +182,7 @@ function engineFromNotes(input: AnalyzeInput, top: Note[], heart: Note[], base: 
     .join(" ")
 
   const summary =
-    `${opener} de perfil ${familyText}, de carácter ${intensity.toLowerCase()}. ` +
+    `${opener} de perfil ${familyText}, de intensidad ${intensity.toLowerCase()}. ` +
     `${bestSeasons.length ? `Brilla en ${list(bestSeasons)}` : "Es versátil durante todo el año"}` +
     `${noche >= 62 ? " y se luce sobre todo de noche" : dia >= 62 ? " y rinde mejor de día" : ", tanto de día como de noche"}. ` +
     `Duración estimada: ${["muy corta", "corta", "moderada", "larga", "muy larga"][longevity - 1]}; estela ${["íntima", "suave", "moderada", "notable", "enorme"][sillage - 1]}.` +

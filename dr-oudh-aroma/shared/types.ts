@@ -41,7 +41,22 @@ export interface Analysis {
   tips: string[]
   notesDetected: string[]
   /** Perfume del mundo reconocido en la consulta (marca, año, perfumista). */
-  reference?: { name: string; brand: string; year?: number; perfumer?: string; family?: string; confidence: "alta" | "media" | "baja" }
+  reference?: {
+    name: string
+    brand: string
+    year?: number
+    perfumer?: string
+    family?: string
+    confidence: "alta" | "media" | "baja"
+    /** Perfume en el que se inspira (versiones árabes de clásicos). */
+    inspiredBy?: string
+    /** País de la casa, si se conoce. */
+    country?: string
+    /** Aclaración para el cliente (p. ej., datos parciales). */
+    note?: string
+    /** Fuentes web consultadas por la IA. */
+    sources?: { title: string; url: string }[]
+  }
   /** Perfumes del mundo con un ADN olfativo parecido. */
   similar?: { name: string; brand: string; year?: number; match: number; why: string }[]
 }

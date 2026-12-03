@@ -2,6 +2,7 @@
 // Pirámides según fuentes públicas de las marcas; pueden variar entre ediciones y lotes.
 // Formato: [nombre, marca, año, género m/f/u, familia, salida, corazón, fondo, perfumista, alias]
 import type { Gender } from "./types.js"
+import { ARAB_HOUSES, ARAB_ROWS } from "./perfumes-arab.js"
 
 export interface WorldPerfume {
   name: string
@@ -12,9 +13,12 @@ export interface WorldPerfume {
   notes: { top: string[]; heart: string[]; base: string[] }
   perfumer?: string
   aliases: string[]
+  /** Perfume de referencia que inspira esta versión (habitual en las casas árabes). */
+  inspiredBy?: string
+  arab: boolean
 }
 
-type R = [string, string, number, "m" | "f" | "u", string, string, string, string, string?, string?]
+type R = [string, string, number, "m" | "f" | "u", string, string, string, string, string?, string?, string?]
 
 const ROWS: R[] = [
   // ---------------------------------------------------------------- nicho
@@ -147,8 +151,8 @@ const ROWS: R[] = [
   ["Yara", "Lattafa", 2020, "f", "Ambarado gourmand", "Orquídea|Heliotropo|Mandarina", "Caramelo|Frutas tropicales", "Vainilla|Almizcle blanco|Sándalo", "", "lattafa yara"],
   ["Ana Abiyedh", "Lattafa", 2019, "u", "Almizclado", "Bergamota|Pimienta rosa|Peonía", "Almizcle blanco|Lirio de los valles|Jazmín", "Vainilla|Ámbar|Sándalo", "", "ana abiyedh"],
   ["Fakhar Black", "Lattafa", 2022, "m", "Aromático fougère", "Manzana|Jengibre|Bergamota", "Salvia|Enebro|Geranio", "Haba tonka|Ámbar|Cedro|Vetiver", "", "fakhar"],
-  ["Club de Nuit Intense Man", "Armaf", 2015, "m", "Chipre afrutado", "Limón|Piña|Bergamota|Grosella negra|Manzana", "Abedul|Jazmín|Rosa", "Almizcle blanco|Ámbar gris|Pachulí|Vainilla", "", "cdnim|club de nuit"],
-  ["Club de Nuit Untold", "Armaf", 2022, "u", "Ambarado floral", "Azafrán|Jazmín", "Ámbar gris|Cedro", "Resina de pino|Musgo de roble", "", "untold"],
+  ["Club de Nuit Intense Man", "Armaf", 2015, "m", "Chipre afrutado", "Limón|Piña|Bergamota|Grosella negra|Manzana", "Abedul|Jazmín|Rosa", "Almizcle blanco|Ámbar gris|Pachulí|Vainilla", "", "cdnim|club de nuit", "Aventus"],
+  ["Club de Nuit Untold", "Armaf", 2022, "u", "Ambarado floral", "Azafrán|Jazmín", "Ámbar gris|Cedro", "Resina de pino|Musgo de roble", "", "untold", "Baccarat Rouge 540"],
   ["Hawas for Him", "Rasasi", 2015, "m", "Acuático aromático", "Manzana|Bergamota|Limón|Canela", "Ciruela|Azahar|Cardamomo", "Ámbar gris|Almizcle blanco|Pachulí|Madera seca", "", "hawas"],
   ["Shaghaf Oud", "Swiss Arabian", 2016, "u", "Ambarado amaderado", "Azafrán", "Rosa|Praliné", "Oud|Vainilla|Sándalo", "", "shaghaf"],
   ["Amber Oud Gold Edition", "Al Haramain", 2017, "u", "Ambarado afrutado", "Bergamota|Notas verdes", "Melón|Piña|Ámbar", "Almizcle blanco|Vainilla|Madera seca", "", "amber oud gold"],
@@ -169,7 +173,9 @@ const ROWS: R[] = [
 const g = { m: "masculino", f: "femenino", u: "unisex" } as const
 const split = (s: string) => s.split("|").map((x) => x.trim()).filter(Boolean)
 
-export const WORLD_PERFUMES: WorldPerfume[] = ROWS.map(([name, brand, year, gender, family, top, heart, base, perfumer, aliases]) => ({
+const HOUSE_NAMES = new Set(ARAB_HOUSES.map((h) => h.name))
+
+export const WORLD_PERFUMES: WorldPerfume[] = [...ROWS, ...ARAB_ROWS].map(([name, brand, year, gender, family, top, heart, base, perfumer, aliases, inspiredBy]) => ({
   name,
   brand,
   year,
@@ -178,6 +184,8 @@ export const WORLD_PERFUMES: WorldPerfume[] = ROWS.map(([name, brand, year, gend
   notes: { top: split(top), heart: split(heart), base: split(base) },
   perfumer: perfumer || undefined,
   aliases: split((aliases ?? "").toLowerCase()),
+  inspiredBy: inspiredBy || undefined,
+  arab: HOUSE_NAMES.has(brand),
 }))
 
 const norm = (s: string) =>
@@ -193,12 +201,39 @@ const KEYS = WORLD_PERFUMES.flatMap((p) => [norm(p.name), norm(`${p.brand} ${p.n
   .filter((x) => x.k.length >= 3)
   .sort((a, b) => b.k.length - a.k.length)
 
-/** Reconoce un perfume célebre dentro de un texto libre ("quiero algo como el Sauvage de Dior"). */
+/** Distancia de edición acotada, para tolerar errores de tipeo ("bacarat", "khamra"). */
+function close(a: string, b: string): boolean {
+  if (a === b) return true
+  if (/\d/.test(a) || /\d/.test(b)) return false
+  const max = Math.min(a.length, b.length) >= 8 ? 2 : Math.min(a.length, b.length) >= 5 ? 1 : 0
+  if (!max || Math.abs(a.length - b.length) > max) return false
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return prev[b.length] <= max
+}
+
+/** Reconoce un perfume célebre dentro de un texto libre ("quiero algo como el Sauvage de Dior"), con tolerancia a errores. */
 export function findWorldPerfume(text?: string): WorldPerfume | undefined {
   if (!text) return undefined
   const q = ` ${norm(text)} `
-  return KEYS.find(({ k }) => q.includes(` ${k} `))?.p
+  const exact = KEYS.find(({ k }) => q.includes(` ${k} `))?.p
+  if (exact) return exact
+  const words = q.trim().split(" ")
+  return KEYS.find(({ k }) => k.length >= 6 && k.split(" ").every((kw) => words.some((w) => close(w, kw))))?.p
 }
+
+/** Casa árabe mencionada en el texto, aunque el perfume concreto no esté en la base. */
+export function findArabHouse(text?: string): { name: string; country: string } | undefined {
+  if (!text) return undefined
+  const q = ` ${norm(text)} `
+  return ARAB_HOUSES.find((h) => [h.name, ...(h.aliases ?? [])].some((k) => q.includes(` ${norm(k)} `)))
+}
+
+export { ARAB_HOUSES }
 
 /** Búsqueda para autocompletar por nombre, marca o alias. */
 export function searchWorldPerfumes(q: string, limit = 8): WorldPerfume[] {
@@ -207,7 +242,8 @@ export function searchWorldPerfumes(q: string, limit = 8): WorldPerfume[] {
   const words = n.split(" ")
   return WORLD_PERFUMES.map((p) => {
     const hay = norm(`${p.name} ${p.brand} ${p.aliases.join(" ")}`)
-    if (!words.every((w) => hay.includes(w))) return null
+    const tokens = hay.split(" ")
+    if (!words.every((w) => hay.includes(w) || tokens.some((t) => close(t, w)))) return null
     const score = (norm(p.name).startsWith(n) ? 4 : 0) + (` ${hay}`.includes(` ${n}`) ? 2 : 0) + (hay.includes(n) ? 1 : 0)
     return { p, score }
   })

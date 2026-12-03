@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import type { Accord, Analysis, AnalyzeInput, Gender, PyramidNote, Season, Suggestion } from "../shared/types.js"
 import { SEASONS, accordName, clamp, engineAnalyze, NOTE_NAMES } from "../shared/engine.js"
 import { FAMILY_COLORS, findNote } from "../shared/notes.js"
-import { findWorldPerfume } from "../shared/perfumes-world.js"
+import { findArabHouse, findWorldPerfume } from "../shared/perfumes-world.js"
 
 export { engineAnalyze, NOTE_NAMES }
 
@@ -83,7 +83,7 @@ const ANALYSIS_SCHEMA = {
     reference: {
       type: "object",
       additionalProperties: false,
-      required: ["identified", "name", "brand", "year", "perfumer", "family", "confidence"],
+      required: ["identified", "name", "brand", "year", "perfumer", "family", "confidence", "inspiredBy", "country"],
       properties: {
         identified: { type: "boolean" },
         name: { type: "string" },
@@ -92,6 +92,8 @@ const ANALYSIS_SCHEMA = {
         perfumer: { type: "string" },
         family: { type: "string" },
         confidence: { type: "string", enum: ["alta", "media", "baja"] },
+        inspiredBy: { type: "string" },
+        country: { type: "string" },
       },
     },
     similar: {
@@ -106,15 +108,17 @@ const ANALYSIS_SCHEMA = {
   },
 } as const
 
-const SYSTEM = `Sos el perfumista jefe de "Dr Oudh Aroma", una casa de perfumería árabe y de nicho en Argentina, con formación de nariz y conocimiento enciclopédico de la perfumería mundial: casas de diseñador, nicho, artesanales y árabes (Lattafa, Armaf, Rasasi, Al Haramain, Ajmal, Arabian Oud, Swiss Arabian, Amouage), sus lanzamientos, años, perfumistas, flankers, reformulaciones y clones conocidos.
+const SYSTEM = `Sos el perfumista jefe de "Dr Oudh Aroma", una casa de perfumería árabe y de nicho en Argentina, con formación de nariz y conocimiento enciclopédico de la perfumería mundial: casas de diseñador, nicho, artesanales y, sobre todo, árabes y del Golfo (Lattafa, Lattafa Pride, Armaf, Afnan, Rasasi, Al Haramain, Ajmal, Arabian Oud, Swiss Arabian, Amouage, Maison Alhambra, Fragrance World, French Avenue, Paris Corner, Rayhaan, Zimaya, Ard Al Zaafaran, Al Rehab, Abdul Samad Al Qurashi, Ibraheem Al Qurashi, Khadlaj, Nabeel, Al Wataniah, Emper, Asdaaf, Kayali y attars tradicionales), sus lanzamientos, años, perfumistas, flankers, reformulaciones y en qué perfume se inspira cada versión árabe.
 
 Cómo trabajás:
 - Si la consulta nombra un perfume existente, identificalo (nombre exacto, marca, año, perfumista) y usá su pirámide oficial publicada por la marca. Si hay varias versiones (EDT, EDP, Parfum, Elixir), elegí la nombrada o la más conocida y decilo en el resumen.
 - Si sólo te dan notas o una descripción, componé la lectura técnica de esa combinación y marcá reference.identified = false.
-- Nunca inventes datos de marca: si no conocés el año o el perfumista, poné 0 o "" y bajá la confianza.
+- Tenés búsqueda web. Usala cuando el perfume sea poco conocido, reciente, un flanker o una casa árabe chica, o si dudás de su pirámide: buscá en la web de la marca, Fragrantica, Parfumo o tiendas oficiales y contrastá. Si es famoso y lo conocés bien, no hace falta buscar.
+- Nunca inventes datos de marca: si no conocés el año o el perfumista, poné 0 o "" y bajá la confianza. Si de verdad no existe o no lo encontrás, decilo en el resumen y marcá identified = false.
+- En reference.inspiredBy poné el perfume en que se inspira (ej. "Baccarat Rouge 540 de Maison Francis Kurkdjian") si es una versión o alternativa conocida; si no, "". En reference.country, el país de la casa.
 - Clasificá con criterio profesional (rueda de Michael Edwards): familia principal y subfamilias (ej. "Ambarado especiado", "Chipre afrutado", "Aromático fougère").
 - Nombrá las notas en español, como en las enciclopedias olfativas: cítricos, frutas y frutos secos, flores, flores blancas, verdes y fougères, especias, gourmand, maderas y musgos, resinas y bálsamos, almizcles y ámbar, bebidas, moléculas sintéticas (Iso E Super, Ambroxan, Hedione, Cashmeran…). Describí cada nota en una frase corta y sensorial.
-- En "similar" listá de 4 a 6 perfumes reales del mundo con ADN parecido (incluí alternativas árabes accesibles cuando existan), con match 0-100 y un "why" breve.
+- En "similar" listá de 4 a 6 perfumes reales del mundo con ADN parecido. Si el perfume es un clásico de diseñador o nicho, incluí primero sus alternativas árabes más conocidas; si es árabe, incluí el original que lo inspira. match 0-100 y un "why" breve.
 - Escribí en español rioplatense: cálido y evocador, pero técnico y preciso. Nada de relleno ni frases de marketing vacías.
 Rangos: accords.value, seasons y daytime de 0 a 100; longevity y sillage de 1 a 5. intensity: "Suave", "Moderada", "Intensa" o "Muy intensa". Entre 4 y 7 acordes, 3 a 5 ocasiones, 3 o 4 consejos de uso y layering.`
 
@@ -123,7 +127,7 @@ const hasKey = () => !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_A
 export const aiMode = () => (hasKey() ? "claude" : "motor")
 
 function getClient() {
-  if (!client) client = new Anthropic({ timeout: 60_000, maxRetries: 1 })
+  if (!client) client = new Anthropic({ timeout: 120_000, maxRetries: 1 })
   return client
 }
 
@@ -148,22 +152,41 @@ function describeInput(input: AnalyzeInput) {
     .join("\n")
 }
 
-async function askClaude(content: Anthropic.ContentBlockParam[], schema: object, effort: "low" | "medium" = "low"): Promise<unknown> {
-  const params = {
-    model: MODEL,
-    max_tokens: 16000,
-    system: SYSTEM,
-    output_config: { effort, format: { type: "json_schema", schema } },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    messages: [{ role: "user", content }],
+type Source = { title: string; url: string }
+
+async function askClaude(content: Anthropic.ContentBlockParam[], schema: object, effort: "low" | "medium" = "low", web = false): Promise<{ data: unknown; sources: Source[] }> {
+  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }]
+  const sources: Source[] = []
+  // La búsqueda web corre en los servidores de Anthropic; si el turno se pausa, lo reanudamos.
+  for (let turn = 0; turn < 4; turn++) {
+    const params = {
+      model: MODEL,
+      max_tokens: 16000,
+      system: SYSTEM,
+      output_config: { effort, format: { type: "json_schema", schema } },
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      ...(web ? { tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 4 }] } : {}),
+      messages,
+    }
+    // Los campos nuevos (fallbacks, web_search_20260209) pueden no estar tipados en esta versión del SDK.
+    const res = (await getClient().beta.messages.create(params as never)) as Anthropic.Beta.BetaMessage
+    for (const b of res.content) {
+      if (b.type === "web_search_tool_result" && Array.isArray(b.content)) {
+        for (const r of b.content) if (r.type === "web_search_result" && !sources.some((x) => x.url === r.url)) sources.push({ title: r.title, url: r.url })
+      }
+    }
+    if (res.stop_reason === "pause_turn") {
+      messages.push({ role: "assistant", content: res.content })
+      continue
+    }
+    if (res.stop_reason === "refusal") throw new Error("refusal")
+    const texts = res.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
+    const text = texts[texts.length - 1]?.text
+    if (!text) throw new Error("respuesta vacía")
+    return { data: JSON.parse(text), sources }
   }
-  // Los campos nuevos (fallbacks) pueden no estar tipados en esta versión del SDK.
-  const res = (await getClient().beta.messages.create(params as never)) as Anthropic.Beta.BetaMessage
-  if (res.stop_reason === "refusal") throw new Error("refusal")
-  const text = res.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")?.text
-  if (!text) throw new Error("respuesta vacía")
-  return JSON.parse(text)
+  throw new Error("la búsqueda no terminó")
 }
 
 export async function analyze(input: AnalyzeInput): Promise<Analysis> {
@@ -181,8 +204,12 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
         `Nuestro motor interno detectó estas notas: ${engine.notesDetected.join(", ") || "ninguna"}.` +
         (ref ? `\nNuestra base de referencia reconoce «${ref.name}» de ${ref.brand} (${ref.year}${ref.perfumer ? `, ${ref.perfumer}` : ""}) con salida ${ref.notes.top.join(", ") || "—"}; corazón ${ref.notes.heart.join(", ") || "—"}; fondo ${ref.notes.base.join(", ") || "—"}. Verificala con tu conocimiento.` : ""),
     })
-    const r = (await askClaude(content, ANALYSIS_SCHEMA, "medium")) as Omit<Analysis, "source" | "accords" | "pyramid" | "notesDetected" | "reference"> & {
-      reference: { identified: boolean; name: string; brand: string; year: number; perfumer: string; family: string; confidence: "alta" | "media" | "baja" }
+    // Con perfumes que no están en la base (o sólo reconocemos la casa), Claude busca en la web.
+    const asksForPerfume = !ref && !!(input.name || input.text) && !engine.notesDetected.length
+    const unknownName = !ref && (!!input.name || !!findArabHouse([input.name, input.text].filter(Boolean).join(" ")) || asksForPerfume)
+    const { data, sources } = await askClaude(content, ANALYSIS_SCHEMA, "medium", unknownName || !!engine.reference?.note)
+    const r = data as Omit<Analysis, "source" | "accords" | "pyramid" | "notesDetected" | "reference"> & {
+      reference: { identified: boolean; name: string; brand: string; year: number; perfumer: string; family: string; confidence: "alta" | "media" | "baja"; inspiredBy: string; country: string }
       accords: { name: string; value: number }[]
       pyramid: Record<"top" | "heart" | "base", { name: string; description: string }[]>
     }
@@ -202,7 +229,17 @@ export async function analyze(input: AnalyzeInput): Promise<Analysis> {
       pyramid: { top: r.pyramid.top.map(pn), heart: r.pyramid.heart.map(pn), base: r.pyramid.base.map(pn) },
       notesDetected: engine.notesDetected,
       reference: r.reference.identified && r.reference.name
-        ? { name: r.reference.name, brand: r.reference.brand, year: r.reference.year || undefined, perfumer: r.reference.perfumer || undefined, family: r.reference.family || undefined, confidence: r.reference.confidence }
+        ? {
+            name: r.reference.name,
+            brand: r.reference.brand,
+            year: r.reference.year || undefined,
+            perfumer: r.reference.perfumer || undefined,
+            family: r.reference.family || undefined,
+            confidence: r.reference.confidence,
+            inspiredBy: r.reference.inspiredBy || undefined,
+            country: r.reference.country || undefined,
+            sources: sources.length ? sources.slice(0, 4) : undefined,
+          }
         : engine.reference,
       similar: (r.similar?.length ? r.similar : engine.similar ?? []).slice(0, 6).map((x) => ({ ...x, year: x.year || undefined, match: clamp(x.match) })),
     }
@@ -267,7 +304,7 @@ export async function suggest(input: AnalyzeInput): Promise<Suggestion> {
         `Completá la ficha de producto de este perfume para nuestra tienda. Si se ve la etiqueta en la foto, leé nombre y marca. ` +
         `La descripción: 2 o 3 frases vendedoras y elegantes. Notas: nombres en español. Etiquetas: 3 a 5 palabras cortas.\n\n${describeInput(input) || "(sólo la foto)"}`,
     })
-    return (await askClaude(content, SUGGEST_SCHEMA)) as Suggestion
+    return (await askClaude(content, SUGGEST_SCHEMA, "low", !!(input.name || input.text))).data as Suggestion
   } catch (err) {
     console.warn("[ia] sugerencia con Claude no disponible:", (err as Error).message)
     return fromEngine()

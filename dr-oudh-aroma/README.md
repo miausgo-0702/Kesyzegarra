@@ -9,7 +9,7 @@ Tienda web completa para **Dr Oudh Aroma**: una parte para clientes y otra para 
 - **Colección** con búsqueda por nombre o nota y filtros por familia, género, temporada y precio.
 - **Ficha de cada perfume**: fotos, precio, stock, notas, análisis completo de la IA, favoritos, compartir, consultar a los dueños o escribir por WhatsApp.
 - **Laboratorio IA**: describí un perfume, escribí su nombre, combiná ingredientes o (con cuenta) subí la foto de un frasco y la IA dice a qué huele, para qué época es y cómo evoluciona. Reconoce perfumes famosos por su nombre (marca, año, perfumista, pirámide) y sugiere perfumes del mundo con ADN parecido, además de los de la colección. Tiene autocompletado de perfumes y una biblioteca de notas por grupos.
-- **Enciclopedia de notas** (`/notas`): 369 materias primas organizadas en 12 grupos (cítricos, flores, flores blancas, maderas, resinas, almizcles, bebidas, sintéticas…), con ficha de cada nota, los perfumes célebres que la llevan y un directorio de 144 perfumes del mundo.
+- **Enciclopedia de notas** (`/notas`): 369 materias primas organizadas en 12 grupos (cítricos, flores, flores blancas, maderas, resinas, almizcles, bebidas, sintéticas…), con ficha de cada nota, los perfumes célebres que la llevan y un directorio de más de 200 perfumes del mundo, con filtro de perfumes árabes y en qué clásico se inspira cada uno.
 - **Contacto**: conversaciones con los dueños, como visitante o con cuenta, con las respuestas en la misma web.
 - **Registro opcional** y **Mi cuenta**: favoritos, mensajes y datos personales.
 
@@ -100,7 +100,7 @@ DATA_DIR=/ruta/a/datos ADMIN_EMAIL=dueños@tu-dominio.com AUTH_SECRET=un-secreto
 |---|---|
 | `ADMIN_EMAIL` | Email (o varios separados por coma) que es administrador. **Obligatorio en producción.** |
 | `AUTH_SECRET` | Firma las sesiones. Si falta, se genera uno y se guarda en la carpeta de datos. |
-| `ANTHROPIC_API_KEY` | Activa Claude para los análisis y la lectura de fotos. Con ella, Claude actúa como perfumista experto y reconoce prácticamente cualquier perfume del mundo. Sin ella funciona el motor olfativo propio (369 notas y 144 perfumes célebres). |
+| `ANTHROPIC_API_KEY` | Activa Claude para los análisis y la lectura de fotos. Con ella, Claude actúa como perfumista experto, busca en la web cuando el perfume es poco conocido o reciente y reconoce prácticamente cualquier perfume del mundo, citando las fuentes. Sin ella funciona el motor olfativo propio (369 notas, más de 200 perfumes célebres —85 árabes— y 36 casas árabes reconocidas). |
 | `DATA_DIR` | Carpeta de datos y fotos en servidores con disco (por defecto `.data`). |
 | `BLOB_READ_WRITE_TOKEN` | Guarda datos y fotos en Vercel Blob. |
 | `PORT` | Puerto del servidor (por defecto 8787). |

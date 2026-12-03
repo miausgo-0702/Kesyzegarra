@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Input, Textarea } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 
-const EXAMPLES = ["Baccarat Rouge 540", "Sauvage de Dior", "Lattafa Khamrah", "Oud, rosa de Taif, azafrán y ámbar", "Aventus de Creed", "Vainilla, haba tonka, canela y sándalo", "La Vie Est Belle"]
+const EXAMPLES = ["Baccarat Rouge 540", "Lattafa Khamrah", "Afnan 9PM", "Sauvage de Dior", "Club de Nuit Iconic", "Oud, rosa de Taif, azafrán y ámbar", "Yara Tous"]
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
@@ -56,7 +56,7 @@ export default function Lab() {
       setText(q)
       run(q)
     } else if (nota) setNotes([nota])
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [params.toString()]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = useMemo(() => {
     const f = norm(filter.trim())
