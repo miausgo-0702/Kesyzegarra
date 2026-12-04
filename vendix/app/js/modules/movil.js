@@ -1,0 +1,155 @@
+/* ============================================================
+   VendiX · Acceso móvil
+   QR con el link (y la clave de acceso) para abrir VendiX en el celular.
+   ============================================================ */
+App.register('movil', {
+  title: 'Acceso móvil',
+  render(root) {
+    let via = 'lan', target = 'full', lanIdx = 0, info = null;
+    let secure = true;   // en el Wi-Fi, usar el acceso https (cámara en vivo para escanear)
+
+    const head = App.pageHead('📱 Acceso móvil', 'Escaneá el código con el celular para usar VendiX desde cualquier dispositivo');
+
+    if (!DB.shared) {
+      root.innerHTML = head + `<div class="card card-body">${App.empty('📱', 'El acceso móvil necesita el servidor de VendiX',
+        'Abrí VendiX con el ícono <b>VendiX</b> del Escritorio de la PC principal y volvé a esta pantalla para ver el código QR.')}</div>`;
+      return;
+    }
+
+    const TARGETS = [['envivo', '📈 Ventas en vivo'], ['full', '🖥 Sistema completo'], ['terminal', '🧾 Terminal de venta'], ['camaras', '📹 Cámaras']];
+    const STATES = { listo: '🟢 Encendido', iniciando: '🟡 Conectando…', preparando: '🟡 Preparando el link…', apagado: '⚪ Apagado' };
+    let refresh = null;
+    root._termCleanup = () => clearTimeout(refresh);
+
+    const useHttps = () => via === 'lan' && secure && info.lanHttps.length > 0;
+    const link = () => {
+      const base = via === 'online' ? info.online : useHttps() ? info.lanHttps[lanIdx] : info.lan[lanIdx];
+      if (!base) return '';
+      return base.replace(/\/+$/, '') + '/?k=' + encodeURIComponent(info.key)
+        + (target === 'terminal' ? '&terminal=1' : '') + (target === 'camaras' ? '#camaras' : '') + (target === 'envivo' ? '#envivo' : '');
+    };
+
+    const draw = () => {
+      const url = link();
+      let warn = '';
+      if (via === 'lan' && !info.network) warn = 'VendiX está funcionando <b>solo en esta PC</b>. Volvé a ejecutar el instalador <b>VendiX-Setup</b> y aceptá el permiso de administrador para que el celular y otras PCs puedan conectarse por Wi-Fi.';
+      else if (via === 'lan' && !info.lan.length) warn = 'Esta PC no está conectada a ninguna red. Conectala al Wi-Fi o al router del local.';
+      else if (useHttps() && !info.httpsFirewall) warn = 'Falta un permiso de Windows para el acceso seguro. Cerrá VendiX (Inicio → VendiX → Apagar VendiX), abrilo con el ícono del Escritorio y aceptá el permiso que pide (una sola vez).';
+      const firstTime = useHttps() ? `<div class="term-note" style="margin-top:12px;text-align:left">
+          <b>📷 Acceso seguro: el celular escanea códigos en vivo.</b><br>
+          La <b>primera vez</b> el celular avisa «La conexión no es privada». Es normal: es la red de tu local con un certificado propio de VendiX.
+          <ul style="margin:6px 0 0;padding-left:18px;line-height:1.7">
+            <li><b>Android (Chrome):</b> tocá <b>Configuración avanzada</b> → <b>Acceder a ${U.esc((info.lanHttps[lanIdx] || '').replace('https://', '').replace(/:\d+$/, ''))} (no seguro)</b>.</li>
+            <li><b>iPhone (Safari):</b> tocá <b>Mostrar detalles</b> → <b>visitar este sitio web</b> → <b>Visitar sitio web</b>.</li>
+          </ul></div>` : '';
+
+      root.innerHTML = head + `<div class="grid g2">
+        <div class="card"><div class="card-head"><h2>Escaneá con la cámara del celular</h2></div>
+          <div class="card-body" style="text-align:center">
+            ${url ? `<div class="qr-box">${QR.svg(url)}</div>
+              <div class="mono qr-link" id="qrLink">${U.esc(url)}</div>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+                <button class="btn" id="qrCopy">📋 Copiar link</button>
+                <button class="btn" id="qrPrint">🖨 Imprimir QR</button>
+              </div>`
+            : via === 'online'
+              ? (info.onlineEnabled
+                ? App.empty('🌐', STATES[info.onlineState] || ('🟠 ' + info.onlineState), 'El acceso por internet se está encendiendo. El código aparece acá solo en menos de un minuto.')
+                : App.empty('🌐', 'El acceso por internet está apagado', info.admin ? 'Encendelo con el interruptor de la derecha («Acceso por internet»).' : 'Pedile al administrador que encienda el acceso por internet.'))
+              : App.empty('📶', 'Sin dirección de red', 'Conectá esta PC a la red del local.')}
+            ${warn ? `<div class="term-note" style="margin-top:12px;text-align:left;border-color:#f3c2c2;background:var(--red-soft)">${warn}</div>` : ''}
+            ${firstTime}
+          </div></div>
+
+        <div class="card"><div class="card-head"><h2>Opciones</h2><div class="right"><button class="btn sm" id="qrReload">⟳ Actualizar</button></div></div>
+          <div class="card-body">
+            <label class="muted" style="font-size:12px;font-weight:600">¿Desde dónde se conecta el celular?</label>
+            <div style="margin:6px 0 14px">
+              <button class="chip ${via === 'lan' ? 'active' : ''}" data-via="lan">📶 Mismo Wi-Fi del local</button>
+              <button class="chip ${via === 'online' ? 'active' : ''}" data-via="online">🌐 Desde cualquier lugar ${info.online ? '' : '(apagado)'}</button>
+            </div>
+            ${via === 'lan' && info.lan.length > 1 ? `<label class="muted" style="font-size:12px;font-weight:600">Red</label>
+              <div style="margin:6px 0 14px">${info.lan.map((u, i) => `<button class="chip ${i === lanIdx ? 'active' : ''}" data-lan="${i}">${U.esc(u.replace('http://', ''))}</button>`).join('')}</div>` : ''}
+            ${via === 'lan' && info.lanHttps.length ? `<label class="muted" style="font-size:12px;font-weight:600">Tipo de conexión</label>
+              <div style="margin:6px 0 14px">
+                <button class="chip ${secure ? 'active' : ''}" data-sec="1">🔒 Segura · escanea con la cámara en vivo</button>
+                <button class="chip ${!secure ? 'active' : ''}" data-sec="0">Simple · sin aviso, escanea con foto</button>
+              </div>` : ''}
+            ${info.admin ? `<div class="card card-body" style="background:var(--surface-2);margin-bottom:14px">
+              <label style="display:flex;gap:9px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" id="onOn" ${info.onlineEnabled ? 'checked' : ''}>
+                <span><b>🌐 Acceso por internet</b> · ${STATES[info.onlineState] || U.esc(info.onlineState)}<br><span class="muted" style="font-size:12px">Para ver VendiX desde cualquier red (datos móviles, tu casa). Se mantiene encendido y se reconecta solo.</span></span></label>
+              <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" id="onAuto" ${info.autostart ? 'checked' : ''}>
+                <span><b>⚡ Encender VendiX al prender la PC</b><br><span class="muted" style="font-size:12px">Arranca solo (con el acceso por internet si está encendido), sin abrir ventanas.</span></span></label>
+            </div>` : ''}
+            <label class="muted" style="font-size:12px;font-weight:600">¿Qué se abre al escanear?</label>
+            <div style="margin:6px 0 16px">${TARGETS.map(([id, l]) => `<button class="chip ${target === id ? 'active' : ''}" data-target="${id}">${l}</button>`).join('')}</div>
+            <ol style="line-height:1.8;font-size:13px;padding-left:18px;margin:0 0 14px">
+              <li>Abrí la cámara del celular y apuntá al código.</li>
+              <li>Tocá el link que aparece.</li>
+              <li>Ingresá con tu <b>usuario y PIN</b> y marcá <b>Recordarme</b>.</li>
+              <li>Opcional: en el menú del navegador elegí <b>Agregar a pantalla de inicio</b> para tenerlo como una app.</li>
+            </ol>
+            <div class="term-note">🔒 El código incluye la <b>clave de acceso</b> del servidor. No lo publiques ni lo mandes a desconocidos:
+              igual cada persona necesita su usuario y PIN, y vos controlás qué puede hacer desde <b>Usuarios y privilegios</b>.
+              ${via === 'online' ? '<br>El link de internet se mantiene mientras la PC esté prendida. Si la PC se reinicia o se corta del todo, el link cambia: volvé a escanear el QR de esta pantalla.' : ''}</div>
+          </div></div>
+      </div>`;
+
+      root.querySelectorAll('[data-via]').forEach(b => b.onclick = () => { via = b.dataset.via; draw(); });
+      root.querySelectorAll('[data-lan]').forEach(b => b.onclick = () => { lanIdx = +b.dataset.lan; draw(); });
+      root.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { secure = b.dataset.sec === '1'; draw(); });
+      const setOnline = async (body) => {
+        try {
+          const { j } = await DB.api('/api/online', { method: 'POST', body });
+          if (!j.ok) return U.toast(j.error || 'No se pudo cambiar', 'err');
+          Object.assign(info, { onlineEnabled: j.onlineEnabled, autostart: j.autostart, onlineState: j.onlineState });
+          if (body.enabled) { via = 'online'; U.toast('Encendiendo el acceso por internet…', 'ok'); }
+          draw(); schedule();
+        } catch (e) { U.toast('No se pudo conectar con el servidor', 'err'); }
+      };
+      const on = root.querySelector('#onOn'); if (on) on.onchange = () => setOnline({ enabled: on.checked });
+      const au = root.querySelector('#onAuto'); if (au) au.onchange = () => setOnline({ autostart: au.checked });
+      root.querySelectorAll('[data-target]').forEach(b => b.onclick = () => { target = b.dataset.target; draw(); });
+      root.querySelector('#qrReload').onclick = load;
+      const copy = root.querySelector('#qrCopy');
+      if (copy) copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(url); U.toast('Link copiado', 'ok'); }
+        catch (e) {
+          // Sin HTTPS el navegador no deja copiar: se selecciona el texto para copiarlo a mano
+          const r = document.createRange(); r.selectNodeContents(root.querySelector('#qrLink'));
+          const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+          U.toast('Link seleccionado: copialo con Ctrl + C', 'info');
+        }
+      };
+      const print = root.querySelector('#qrPrint');
+      if (print) print.onclick = () => U.printHTML(`<div style="text-align:center;font-family:sans-serif">
+          <h2>${U.esc(DB.state.meta.business.name || 'VendiX')}</h2>
+          <p>Escaneá para abrir ${U.esc((TARGETS.find(t => t[0] === target) || [])[1] || 'VendiX')}</p>
+          <div style="width:70mm;margin:10px auto">${QR.svg(url)}</div>
+          <p style="font-size:11px">Ingresá con tu usuario y PIN</p></div>`);
+    };
+
+    // Mientras el acceso por internet se enciende, la pantalla se actualiza sola hasta que esté el QR
+    const schedule = () => {
+      clearTimeout(refresh);
+      if (info && info.onlineEnabled && info.onlineState !== 'listo' && root.isConnected) refresh = setTimeout(() => load(true), 4000);
+    };
+
+    const load = async (quiet) => {
+      if (!quiet) root.innerHTML = head + '<div class="card card-body muted">Cargando…</div>';
+      try {
+        const { j } = await DB.api('/api/access');
+        if (!j.ok) { root.querySelector('.card').textContent = j.error || 'No se pudo obtener la dirección del servidor'; return; }
+        info = { key: j.key, lan: j.lan || [], online: j.online || null, network: !!j.network, lanHttps: j.lanHttps || [], httpsFirewall: !!j.httpsFirewall,
+          onlineEnabled: !!j.onlineEnabled, onlineState: j.onlineState || 'apagado', autostart: !!j.autostart, admin: !!j.admin };
+        if (info.onlineState === 'listo' && !info.online) info.onlineState = 'preparando';
+        if (lanIdx >= info.lan.length) lanIdx = 0;
+        // Si la PC no está en red pero el túnel está activo, se ofrece directamente internet
+        if (!quiet && via === 'lan' && (!info.lan.length || !info.network) && info.online) via = 'online';
+        if (!quiet && location.hash.includes('online')) via = 'online';
+        draw(); schedule();
+      } catch (e) { if (!quiet) root.querySelector('.card').textContent = 'No se pudo conectar con el servidor'; }
+    };
+    load();
+  }
+});
