@@ -99,7 +99,7 @@ const Brand = (() => {
   const logo = () => business().logo || '';
   const name = () => get().appName || 'VendiX';
   const c = (k) => { const b = get(); return hexOk(b[k]) ? b[k] : DEFAULTS()[k]; };   // color actual, para gráficos
-  const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+  const isDark = () => document.documentElement.getAttribute('data-vx-theme') === 'dark';
 
   /* ---------- Variables CSS ---------- */
   const vars = (b, dark) => {
@@ -186,7 +186,7 @@ const Brand = (() => {
     const root = document.documentElement;
     const v = vars(b, dark);
     Object.keys(v).forEach(k => root.style.setProperty(k, v[k]));
-    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    root.setAttribute('data-vx-theme', dark ? 'dark' : 'light');
     root.setAttribute('data-sidebar', b.sidebarStyle || 'dark');
     root.classList.toggle('no-ai-fab', b.aiFab === false);
     root.classList.toggle('no-scanner-pill', b.scannerPill === false);
@@ -240,7 +240,7 @@ const Brand = (() => {
       const full = Object.assign(DEFAULTS(), b || {});
       const root = document.documentElement, v = vars(full, resolveDark(full));
       Object.keys(v).forEach(k => root.style.setProperty(k, v[k]));
-      root.setAttribute('data-theme', resolveDark(full) ? 'dark' : 'light');
+      root.setAttribute('data-vx-theme', resolveDark(full) ? 'dark' : 'light');
       document.title = full.appName || 'VendiX';
       if (lg) { const f = document.querySelector('link[rel="icon"]'); if (f) f.href = lg; }
     } catch (e) { }

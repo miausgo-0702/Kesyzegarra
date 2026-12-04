@@ -1,0 +1,89 @@
+<title>VendiX Demo</title>
+<meta name="theme-color" content="#111827">
+<meta name="description" content="VendiX: sistema de ventas, inventario y gestión para cualquier comercio, 100% personalizable (versión de prueba)">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+  body{background:var(--bg,#f4f6fa)}
+  #demoBar{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+    background:var(--term-1,#111827);color:#fff;font-size:12.5px;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+  #demoBar b{background:var(--primary,#2563eb);color:var(--on-primary,#fff);border-radius:20px;padding:3px 10px;font-size:11px;letter-spacing:.3px}
+  #demoBar span{flex:1;min-width:0;opacity:.9}
+  #demoBar code{background:rgba(255,255,255,.14);border-radius:4px;padding:1px 5px;font-size:12px}
+  #demoBar button{border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;min-height:34px}
+  .is-demo .content{padding-bottom:110px}
+  .is-demo .ai-fab{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  .is-demo #toasts{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  .is-demo .sidebar{bottom:52px}
+  .is-demo.term-mode #demoBar{display:none}
+  #demoBar i{font-style:normal}
+  @media(max-width:600px){#demoBar{gap:8px}#demoBar .demo-long{display:none}#demoBar span{font-size:11.5px}.is-demo .ai-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px))}.is-demo #toasts{bottom:calc(92px + env(safe-area-inset-bottom,0px));left:12px;right:12px}}
+</style>
+<div id="app">
+  <div style="padding:60px 16px;text-align:center;color:#6b7688">Cargando VendiX…</div>
+</div>
+<!-- Librería Excel local (funciona sin internet) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- Núcleo -->
+  <script src="js/utils.js"></script>
+  <script src="js/brand.js"></script>
+  <script src="js/qr.js"></script>
+  <script src="js/barcode.js"></script>
+  <script src="js/precios.js"></script>
+  <script src="js/ventas-core.js"></script>
+  <script src="js/migracion.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/ai-ui.js"></script>
+
+  <!-- Módulos -->
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/ventas.js"></script>
+  <script src="js/modules/terminal.js"></script>
+  <script src="js/modules/productos.js"></script>
+  <script src="js/modules/compras.js"></script>
+  <script src="js/modules/vencimientos.js"></script>
+  <script src="js/modules/remitos.js"></script>
+  <script src="js/modules/consultas.js"></script>
+  <script src="js/modules/finanzas.js"></script>
+  <script src="js/modules/finanzas-analisis.js"></script>
+  <script src="js/modules/entidades.js"></script>
+  <script src="js/modules/importar.js"></script>
+  <script src="js/modules/config.js"></script>
+  <script src="js/modules/apariencia.js"></script>
+  <script src="js/modules/usuarios.js"></script>
+  <script src="js/modules/caja.js"></script>
+  <script src="js/modules/envivo.js"></script>
+  <script src="js/modules/camaras.js"></script>
+  <script src="js/modules/movil.js"></script>
+
+  <script src="demo.js"></script>
+  <script>
+    window.VENDIX_DEMO = true;
+    (function () {
+      DB.load();
+      Brand.apply(true);
+      var q = new URLSearchParams(location.search);
+      if (q.has('terminal') || q.get('modo') === 'terminal' || q.get('vista') === 'terminal' || q.get('pantalla') === 'venta') {
+        location.hash = '#terminal';
+      }
+      App.buildShell();
+      Scanner.init();
+      Auth.init(function () {
+        App.render();
+        AI.checkLowStock();
+        Apariencia.maybeWizard();
+      });
+      DB.initRemote().then(function () {
+        Auth.ensureMaster();
+        Auth.guard();
+        App.render();
+        AI.checkLowStock();
+        Apariencia.maybeWizard();
+      });
+    })();
+  </script>

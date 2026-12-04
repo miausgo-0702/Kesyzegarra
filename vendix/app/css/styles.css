@@ -828,16 +828,16 @@ button.fa-kpi:hover{transform:translateY(-1px)}
 /* ============================================================
    2.4 · Marca, apariencia y modo oscuro
    ============================================================ */
-html[data-theme=dark]{color-scheme:dark}
-html[data-theme=dark] body{background:var(--bg)}
-html[data-theme=dark] .field input,html[data-theme=dark] .field select,html[data-theme=dark] .field textarea,
-html[data-theme=dark] .pos-search input,html[data-theme=dark] .ai-input-row input,html[data-theme=dark] .qty input{background:var(--input-bg);color:var(--text)}
-html[data-theme=dark] .modal{background:var(--surface);color:var(--text)}
-html[data-theme=dark] .kpi,html[data-theme=dark] .card{box-shadow:none}
-html[data-theme=dark] img.inv-dark{filter:invert(1) hue-rotate(180deg)}
-html[data-theme=dark] ::-webkit-scrollbar{width:10px;height:10px}
-html[data-theme=dark] ::-webkit-scrollbar-thumb{background:#2f394b;border-radius:10px}
-html[data-theme=dark] ::-webkit-scrollbar-track{background:transparent}
+html[data-vx-theme=dark]{color-scheme:dark}
+html[data-vx-theme=dark] body{background:var(--bg)}
+html[data-vx-theme=dark] .field input,html[data-vx-theme=dark] .field select,html[data-vx-theme=dark] .field textarea,
+html[data-vx-theme=dark] .pos-search input,html[data-vx-theme=dark] .ai-input-row input,html[data-vx-theme=dark] .qty input{background:var(--input-bg);color:var(--text)}
+html[data-vx-theme=dark] .modal{background:var(--surface);color:var(--text)}
+html[data-vx-theme=dark] .kpi,html[data-vx-theme=dark] .card{box-shadow:none}
+html[data-vx-theme=dark] img.inv-dark{filter:invert(1) hue-rotate(180deg)}
+html[data-vx-theme=dark] ::-webkit-scrollbar{width:10px;height:10px}
+html[data-vx-theme=dark] ::-webkit-scrollbar-thumb{background:#2f394b;border-radius:10px}
+html[data-vx-theme=dark] ::-webkit-scrollbar-track{background:transparent}
 .no-ai-fab .ai-fab{display:none!important}
 .no-scanner-pill .scanner-pill{display:none!important}
 .brand-mark.has-logo,.term-logo.has-logo,.login-logo.has-logo{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:3px}

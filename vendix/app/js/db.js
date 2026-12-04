@@ -327,7 +327,7 @@ const DB = (() => {
   };
 
   const initRemote = async () => {
-    if (location.protocol === 'file:') { ready = true; return false; }
+    if (location.protocol === 'file:' || window.VENDIX_DEMO) { ready = true; return false; }
     try {
       const ping = await fetch('/api/ping', { cache: 'no-store' });
       const pj = await ping.json();
