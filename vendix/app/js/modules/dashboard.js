@@ -26,7 +26,7 @@ App.register('dashboard', {
         <button class="btn" data-go="ventas">💵 Ir a vender</button>
         <button class="btn" data-go="productos">📦 Cargar productos</button>`)}
 
-      <div class="grid g4" style="margin-bottom:16px">
+      <div data-w="kpis" class="grid g4" style="margin-bottom:16px">
         <div class="kpi blue"><div class="k-ico">💵</div><div class="k-label">Ventas de hoy</div><div class="k-value">${U.money(sum(todaySales))}</div><div class="k-foot">${todaySales.length} operaciones</div></div>
         <div class="kpi green"><div class="k-ico">📈</div><div class="k-label">Ventas del mes</div><div class="k-value">${U.money(sum(sales.filter(s => (s.date || '').slice(0, 7) === today.slice(0, 7))))}</div><div class="k-foot">${sales.length} ventas registradas</div></div>
         <div class="kpi purple"><div class="k-ico">📦</div><div class="k-label">Inventario</div><div class="k-value">${prods.length}</div><div class="k-foot">Valor: ${U.money(inv)}</div></div>
@@ -35,7 +35,7 @@ App.register('dashboard', {
 
       ${(() => {
         const tips = AI.advice().slice(0, 3);
-        return `<div class="card" style="margin-bottom:16px;border-left:3px solid var(--accent)">
+        return `<div data-w="advice" class="card" style="margin-bottom:16px;border-left:3px solid var(--accent)">
           <div class="card-head"><h2>✨ Asesoría inteligente</h2><div class="right"><button class="btn sm" id="dashAI">Abrir asistente →</button></div></div>
           <div class="card-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
             ${tips.map(t => `<div><div style="font-size:19px">${t.icon}</div><b style="font-size:12px">${U.esc(t.title)}</b><p class="muted" style="font-size:11px;line-height:1.45;margin:4px 0 0">${U.esc(t.text.slice(0, 120))}${t.text.length > 120 ? '…' : ''}</p></div>`).join('')}
@@ -44,7 +44,7 @@ App.register('dashboard', {
       })()}
       ${Auth.can('module:entidades') ? (() => {
         const ds = AI.debtors();
-        return `<div class="card" style="margin-bottom:16px;border-left:3px solid #f59e0b">
+        return `<div data-w="cuentas" class="card" style="margin-bottom:16px;border-left:3px solid #f59e0b">
           <div class="card-head"><h2>💳 Cuenta corriente · personas que sacan a cuenta</h2>
             <div class="right"><span class="badge amber">${U.money(AI.debtorsTotal())}</span>
               <button class="btn sm primary" id="dashAddDebt">＋ Agregar a cuenta</button>
@@ -57,7 +57,7 @@ App.register('dashboard', {
           </div></div>`;
       })() : ''}
 
-      <div class="grid g2" style="margin-bottom:16px">
+      <div data-w="charts" class="grid g2" style="margin-bottom:16px">
         <div class="card">
           <div class="card-head"><h2>Ventas de los últimos 7 días</h2><div class="right"><span class="badge blue">${U.money(sum(days))}</span></div></div>
           <div class="card-body">
@@ -94,7 +94,7 @@ App.register('dashboard', {
         </div>
       </div>
 
-      <div class="grid g2">
+      <div data-w="lists" class="grid g2">
         <div class="card">
           <div class="card-head"><h2>Últimas ventas</h2><div class="right"><button class="btn sm" data-go="ventas">Ver historial →</button></div></div>
           <div class="table-wrap"><table><thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th class="num">Total</th></tr></thead><tbody>
@@ -109,6 +109,9 @@ App.register('dashboard', {
         </div>
       </div>`;
 
+    // Bloques ocultos desde Configuración → Apariencia → Panel de control
+    const hid = Brand.get().dashHidden || [];
+    root.querySelectorAll('[data-w]').forEach(el => { if (hid.includes(el.dataset.w)) el.remove(); });
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => App.go(b.dataset.go));
     const dai = root.querySelector('#dashAI'); if (dai) dai.onclick = () => AIUI.showInsights();
     const addDebt = root.querySelector('#dashAddDebt'); if (addDebt) addDebt.onclick = () => AIUI.openDebtorForm();

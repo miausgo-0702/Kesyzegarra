@@ -6,8 +6,27 @@
    - Vista previa de una venta para mostrar debajo de los listados
    ============================================================ */
 const Sales = (() => {
-  const PAY = [['Efectivo', '💵'], ['Tarjeta débito', '💳'], ['Tarjeta crédito', '💳'], ['Transferencia', '🏦'], ['Mercado Pago', '📲'], ['Cuenta corriente', '📒']];
-  const icon = (m) => (PAY.find(p => p[0] === m) || ['', '💰'])[1];
+  /* Medios de pago: editables en Configuración → Medios de pago (nombre, ícono, color, activo).
+     "Efectivo" y "Cuenta corriente" tienen lógica propia (vuelto, deuda del cliente): no se renombran. */
+  const PAY_DEFAULTS = [
+    { name: 'Efectivo', icon: '💵', color: '#16a34a', locked: true }, { name: 'Tarjeta débito', icon: '💳', color: '#2563eb' },
+    { name: 'Tarjeta crédito', icon: '💳', color: '#7c3aed' }, { name: 'Transferencia', icon: '🏦', color: '#0891b2' },
+    { name: 'Mercado Pago', icon: '📲', color: '#0ea5e9' }, { name: 'Cuenta corriente', icon: '📒', color: '#d97706', locked: true }];
+  const PAY = [];
+  const payMethods = () => {
+    const cfg = typeof DB !== 'undefined' && DB.state && DB.state.meta && DB.state.meta.payments;
+    const list = Array.isArray(cfg) && cfg.length ? cfg.filter(p => p && p.name) : PAY_DEFAULTS;
+    if (!list.some(p => p.name === 'Efectivo')) list.unshift(PAY_DEFAULTS[0]);
+    return list.map(p => Object.assign({}, PAY_DEFAULTS.find(d => d.name === p.name) || {}, p));
+  };
+  // Se actualiza en el lugar para que quien guardó la referencia vea los cambios
+  const refreshPay = () => {
+    PAY.length = 0;
+    payMethods().forEach(p => { if (p.enabled !== false || p.name === 'Efectivo') PAY.push([p.name, p.icon || '💰']); });
+  };
+  refreshPay();
+  const icon = (m) => (payMethods().find(p => p.name === m) || { icon: m === 'Nota de crédito' ? '🧾' : '💰' }).icon || '💰';
+  const payColor = (m) => (payMethods().find(p => p.name === m) || {}).color || (m === 'Nota de crédito' ? '#94a3b8' : '#64748b');
   const money = (v) => U.money(v);
   const r2 = (v) => Math.round(U.n(v) * 100) / 100;
   const r3 = (v) => Math.round(U.n(v) * 1000) / 1000;
@@ -268,5 +287,5 @@ const Sales = (() => {
     </div>`;
   };
 
-  return { PAY, icon, paymentsOf, payLabel, amountBy, line, cartTotal, isWeight, isRecipe, fmtQty, unitCost, recipeCost, available, moveStock, makeItem, addToCart, askWeight, scaleCfg, parseScale, refreshCart, payModal, build, commit, cancel, previewHTML };
+  return { PAY, PAY_DEFAULTS, payMethods, refreshPay, payColor, icon, paymentsOf, payLabel, amountBy, line, cartTotal, isWeight, isRecipe, fmtQty, unitCost, recipeCost, available, moveStock, makeItem, addToCart, askWeight, scaleCfg, parseScale, refreshCart, payModal, build, commit, cancel, previewHTML };
 })();

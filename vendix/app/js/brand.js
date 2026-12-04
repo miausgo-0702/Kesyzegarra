@@ -59,7 +59,7 @@ const Brand = (() => {
   };
 
   /* Módulos que se pueden ocultar o renombrar (configuración nunca se oculta) */
-  const HIDEABLE = ['dashboard', 'envivo', 'ventas', 'terminal', 'caja', 'productos', 'compras', 'vencimientos', 'remitos', 'consultas', 'finanzas', 'entidades', 'importar', 'camaras', 'movil', 'usuarios'];
+  const HIDEABLE = ['dashboard', 'asistente', 'envivo', 'ventas', 'terminal', 'caja', 'productos', 'compras', 'vencimientos', 'remitos', 'consultas', 'finanzas', 'entidades', 'importar', 'camaras', 'movil', 'usuarios'];
 
   const DEFAULTS = () => ({
     appName: 'VendiX', tagline: 'Gestión integral', showName: true, logoShape: 'rounded',
@@ -68,6 +68,7 @@ const Brand = (() => {
     mode: 'light', sidebarStyle: 'dark', topbar: 'light', font: 'system', fontSize: 14, radius: 12,
     loginMessage: '', welcome: '', aiFab: true, scannerPill: true,
     hiddenModules: [], navLabels: {}, setupDone: false,
+    density: 'normal', loginBg: '', loginDim: 45, customCSS: '', dashHidden: [], animations: true,
     ticket: { paper: '80', showLogo: true, logo: '', logoSize: 60, grayscale: true, fontSize: 12, header: '', footer2: '', showCuit: true, showAddress: true, showPhone: true, showContact: true, showPowered: true, showTaxDetail: false }
   });
 
@@ -220,10 +221,23 @@ const Brand = (() => {
   };
 
   /* Aplica todo: variables, título, ícono y bloque de marca del menú */
+  // Densidad, animaciones y CSS propio: se reaplican siempre (descartan vistas previas sin guardar)
+  const applyExtras = (b) => {
+    const root = document.documentElement;
+    root.setAttribute('data-density', b.density || 'normal');
+    root.classList.toggle('no-anim', b.animations === false);
+    let cs = document.getElementById('vxCustomCSS');
+    const css = String(b.customCSS || '').replace(/<\/?style[^>]*>/gi, '');
+    if (css) { if (!cs) { cs = document.createElement('style'); cs.id = 'vxCustomCSS'; document.head.appendChild(cs); } if (cs.textContent !== css) cs.textContent = css; }
+    else if (cs) cs.remove();
+  };
+
   const apply = (force) => {
     const b = get(), lg = logo();
     const changed = applyVars(b, lg, force);
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ b, lg: lg && lg.length < 250000 ? lg : '', biz: business().name || '' })); } catch (e) { }
+    applyExtras(b);
+    if (typeof Sales !== 'undefined' && Sales.refreshPay) Sales.refreshPay();
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ b: Object.assign({}, b, { loginBg: '' }), lg: lg && lg.length < 250000 ? lg : '', biz: business().name || '' })); } catch (e) { }
     const box = document.getElementById('brandBox');
     if (box && (changed || force || !box.dataset.drawn)) renderBox(b, lg);
     const foot = document.getElementById('brandFoot');

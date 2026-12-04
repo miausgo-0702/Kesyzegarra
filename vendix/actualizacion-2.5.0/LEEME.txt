@@ -1,0 +1,40 @@
+﻿VendiX 2.5.0 - Actualizacion "Asistente IA profesional + mas personalizacion"
+==============================================================================
+
+Incluye TODO lo de la 2.4.0 (personalizacion total), asi que se puede instalar
+directamente sobre la 2.3.2 o sobre la 2.4.0.
+
+Que trae la 2.5.0:
+ - Asistente IA a pantalla completa (menu > Asistente IA) y panel flotante renovado.
+ - Elegis el motor: ChatGPT (OpenAI), Gemini (Google), Claude (Anthropic), OpenRouter,
+   Groq, DeepSeek, Ollama/LM Studio (local, sin internet) u otro compatible con OpenAI.
+ - Respuestas en tiempo real, con tablas, listas y codigo.
+ - Consulta los datos reales del negocio (ventas, ranking, stock, margenes, clientes,
+   proveedores, finanzas y cajas) respetando los permisos de cada usuario. No modifica datos.
+ - Conversaciones guardadas, buscar, renombrar, fijar, exportar e imprimir.
+ - Detener, regenerar, editar preguntas, imagenes adjuntas, dictado y lectura en voz alta.
+ - Personalidad: nombre, icono, estilo, instrucciones propias del negocio y sugerencias.
+ - Configuracion > Mas opciones: medios de pago a medida (agregar, ordenar, icono, color,
+   activar/desactivar), bloques del panel de control, densidad de la interfaz,
+   animaciones, fondo de la pantalla de ingreso y CSS propio.
+
+Tus datos NO se tocan:
+ - Solo se reemplazan y agregan archivos del programa. Productos, ventas, clientes,
+   cajas y usuarios quedan igual.
+ - Sin configurar nada, el asistente sigue funcionando en modo local como antes.
+ - Los medios de pago arrancan iguales que antes hasta que los cambies.
+
+Como generar el .vxu (igual que la 2.3.2 y la 2.4.0):
+ 1. Descomprimi esta carpeta dentro de tu carpeta de desarrollo de VendiX
+    (la que tiene la carpeta _build con clave-privada.xml).
+ 2. Doble clic en FIRMAR.bat.
+ 3. Aparece VendiX-Actualizacion-2.5.0.vxu en esta misma carpeta.
+
+Como instalarlo:
+ Entra con el usuario maestro > Configuracion > Actualizar VendiX >
+ Elegir archivo de actualizacion > VendiX-Actualizacion-2.5.0.vxu
+
+Para conectar la IA:
+ Configuracion > Asistente IA > elegi el proveedor, pega tu API Key, Guardar y
+ "Probar conexion". Las claves se consiguen en la pagina de cada proveedor
+ (por ejemplo platform.openai.com, aistudio.google.com o console.anthropic.com).

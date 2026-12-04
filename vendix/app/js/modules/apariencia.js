@@ -540,5 +540,151 @@ const Apariencia = (() => {
 
   const CURRENCIES = [['ARS', 'Peso argentino'], ['USD', 'Dólar estadounidense'], ['EUR', 'Euro'], ['UYU', 'Peso uruguayo'], ['CLP', 'Peso chileno'], ['PYG', 'Guaraní'], ['BOB', 'Boliviano'], ['BRL', 'Real'], ['PEN', 'Sol peruano'], ['COP', 'Peso colombiano'], ['MXN', 'Peso mexicano'], ['VES', 'Bolívar'], ['GTQ', 'Quetzal'], ['CRC', 'Colón costarricense'], ['DOP', 'Peso dominicano'], ['HNL', 'Lempira'], ['NIO', 'Córdoba'], ['PAB', 'Balboa'], ['CAD', 'Dólar canadiense'], ['GBP', 'Libra esterlina']];
 
-  return { appearance, rubroMenu, ticketTab, wizard, maybeWizard, applyRubroModal, CURRENCIES };
+  /* ============================================================
+     MÁS OPCIONES (2.5): medios de pago, panel de control, interfaz, ingreso y CSS propio
+     ============================================================ */
+  const DASH_W = [['kpis', '📊 Indicadores (ventas de hoy, del mes, inventario, stock bajo)'], ['advice', '✨ Asesoría inteligente'], ['cuentas', '💳 Cuenta corriente'], ['charts', '📈 Gráfico de 7 días y estado del negocio'], ['lists', '🧾 Últimas ventas y productos a reponer']];
+
+  const extras = (root) => {
+    let pays = Sales.payMethods().map(p => Object.assign({ enabled: true }, p));
+    const b = Brand.get();
+    let loginBg = b.loginBg || '';
+    root.innerHTML = `
+      <div class="card"><div class="card-head"><h2>💳 Medios de pago</h2><div class="right"><button class="btn sm" id="payAdd">＋ Agregar medio</button></div></div><div class="card-body">
+        <p class="muted" style="margin-top:0">Los que aparecen al cobrar en la terminal, el punto de venta, la caja y los reportes. Podés cambiarles el ícono y el color, ordenarlos, desactivar los que no usás y agregar otros (por ejemplo: <i>Cuenta DNI</i>, <i>MODO</i>, <i>Ualá</i>, <i>Vale</i>, <i>Cheque</i>).</p>
+        <div class="pay-ed" id="payEd"></div>
+        <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="paySave">💾 Guardar medios de pago</button><button class="btn" id="payReset">Restablecer</button></div>
+      </div></div>
+
+      <div class="grid g2 mt16">
+        <div class="card"><div class="card-head"><h2>🧩 Panel de control</h2></div><div class="card-body">
+          <p class="muted" style="margin-top:0">Elegí qué bloques se ven en el panel de inicio.</p>
+          ${DASH_W.map(([k, l]) => `<label class="chk"><input type="checkbox" data-dw="${k}" ${(b.dashHidden || []).includes(k) ? '' : 'checked'}> ${l}</label>`).join('')}
+          <div class="field mt10"><label>Mensaje de bienvenida</label><input id="exWelcome" value="${esc(b.welcome || '')}" placeholder="¡Hola! Bienvenido a {negocio}"><small class="muted">Podés usar {negocio} y {usuario}</small></div>
+          <button class="btn primary mt10" id="dwSave">💾 Guardar</button>
+        </div></div>
+
+        <div class="card"><div class="card-head"><h2>🖐 Interfaz</h2></div><div class="card-body">
+          <div class="field"><label>Densidad</label><div class="seg" id="exDensity">${[['compacta', 'Compacta · entra más'], ['normal', 'Normal'], ['amplia', 'Amplia · pantallas táctiles']].map(([k, l]) => `<button type="button" data-den="${k}" class="${(b.density || 'normal') === k ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+          <label class="chk"><input type="checkbox" id="exAnim" ${b.animations !== false ? 'checked' : ''}> Animaciones y transiciones (desactivalas en PCs lentas)</label>
+          <label class="chk"><input type="checkbox" id="exFab" ${b.aiFab !== false ? 'checked' : ''}> Botón flotante del asistente IA</label>
+          <label class="chk"><input type="checkbox" id="exPill" ${b.scannerPill !== false ? 'checked' : ''}> Indicador de la pistola lectora en la barra superior</label>
+          <button class="btn primary mt10" id="uiSave">💾 Guardar</button>
+        </div></div>
+      </div>
+
+      <div class="grid g2 mt16">
+        <div class="card"><div class="card-head"><h2>🔑 Pantalla de ingreso</h2></div><div class="card-body">
+          <div class="field"><label>Imagen de fondo (foto del local, góndola, logo grande…)</label>
+            <div class="logo-drop" id="lbDrop" style="min-height:120px;background-size:cover;background-position:center"></div>
+            <input type="file" id="lbFile" accept="image/*" hidden>
+            <div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" id="lbPick">📁 Elegir imagen</button><button class="btn sm" id="lbDel">Quitar</button></div></div>
+          <div class="field"><label>Oscurecer la imagen: <b id="lbDimV">${U.n(b.loginDim ?? 45)}%</b></label><input type="range" id="lbDim" min="0" max="85" value="${U.n(b.loginDim ?? 45)}"></div>
+          <div class="field"><label>Mensaje en el ingreso</label><input id="lbMsg" value="${esc(b.loginMessage || '')}" placeholder="Ingresá con tu usuario y PIN para continuar."></div>
+          <button class="btn primary" id="lbSave">💾 Guardar</button>
+        </div></div>
+
+        <div class="card"><div class="card-head"><h2>🧑‍💻 CSS propio (avanzado)</h2></div><div class="card-body">
+          <p class="muted" style="margin-top:0">Para diseñadores: reglas CSS que se aplican en todo el sistema. Ejemplo: <code>.kpi .k-value{font-size:30px}</code>. Si algo se rompe, borrá el texto y guardá.</p>
+          <textarea id="exCSS" rows="9" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder=".sidebar{background-image:linear-gradient(180deg,#111,#333)}">${esc(b.customCSS || '')}</textarea>
+          <div style="display:flex;gap:7px;margin-top:10px"><button class="btn primary" id="cssSave">💾 Aplicar y guardar</button><button class="btn" id="cssTry">👁 Probar sin guardar</button></div>
+        </div></div>
+      </div>`;
+    const q = s => root.querySelector(s);
+    const after = (tabMsg) => { U.toast(tabMsg, 'ok'); App.configTab = 'mas'; App.render(); };
+
+    /* ---- Medios de pago ---- */
+    const drawPays = () => {
+      q('#payEd').innerHTML = pays.map((p, i) => `<div class="pay-row ${p.enabled === false ? 'off' : ''}" data-i="${i}">
+        <span class="drag" title="Orden">⋮⋮</span>
+        <input type="text" class="pay-ic" data-k="icon" value="${esc(p.icon || '💰')}" maxlength="4" title="Ícono (emoji)">
+        <input type="text" data-k="name" value="${esc(p.name)}" ${p.locked ? 'readonly title="Este medio tiene lógica propia y no se puede renombrar"' : ''} maxlength="30" placeholder="Nombre">
+        <input type="color" data-k="color" value="${esc(p.color || '#64748b')}" title="Color en gráficos">
+        <label class="chk" style="margin:0" title="${p.name === 'Efectivo' ? 'Efectivo siempre está activo' : 'Mostrar al cobrar'}"><input type="checkbox" data-k="enabled" ${p.enabled !== false ? 'checked' : ''} ${p.name === 'Efectivo' ? 'disabled' : ''}> Activo</label>
+        <span class="pay-mv"><button data-mv="-1" title="Subir">↑</button><button data-mv="1" title="Bajar">↓</button>${p.locked ? '' : '<button data-rm title="Quitar">✕</button>'}</span>
+      </div>`).join('');
+      q('#payEd').querySelectorAll('.pay-row').forEach(row => {
+        const i = +row.dataset.i;
+        row.querySelectorAll('[data-k]').forEach(inp => inp.oninput = inp.onchange = () => {
+          const k = inp.dataset.k;
+          pays[i][k] = k === 'enabled' ? inp.checked : inp.value;
+          if (k === 'enabled') row.classList.toggle('off', !inp.checked);
+        });
+        row.querySelectorAll('[data-mv]').forEach(btn => btn.onclick = () => { const j = i + +btn.dataset.mv; if (j < 0 || j >= pays.length) return; [pays[i], pays[j]] = [pays[j], pays[i]]; drawPays(); });
+        const rm = row.querySelector('[data-rm]');
+        if (rm) rm.onclick = () => { pays.splice(i, 1); drawPays(); };
+      });
+    };
+    drawPays();
+    q('#payAdd').onclick = () => { pays.push({ name: '', icon: '💰', color: '#' + Math.floor(Math.random() * 0xaaaaaa + 0x222222).toString(16).padStart(6, '0'), enabled: true }); drawPays(); const ins = q('#payEd').querySelectorAll('[data-k="name"]'); ins[ins.length - 1].focus(); };
+    q('#payReset').onclick = () => { pays = Sales.PAY_DEFAULTS.map(p => Object.assign({ enabled: true }, p)); drawPays(); };
+    q('#paySave').onclick = () => {
+      if (!guard()) return;
+      const clean = pays.map(p => ({ name: String(p.name || '').trim(), icon: String(p.icon || '💰').trim() || '💰', color: p.color || '#64748b', enabled: p.name === 'Efectivo' ? true : p.enabled !== false, ...(p.locked ? { locked: true } : {}) })).filter(p => p.name);
+      const names = clean.map(p => U.normalize(p.name));
+      if (names.some((n, k) => names.indexOf(n) !== k)) return U.toast('Hay dos medios de pago con el mismo nombre', 'err');
+      if (clean.some(p => ['nota de credito'].includes(U.normalize(p.name)))) return U.toast('«Nota de crédito» es un nombre reservado del sistema', 'err');
+      DB.state.meta.payments = clean;
+      DB.save(); DB.log('Configuración', 'Medios de pago: ' + clean.filter(p => p.enabled).map(p => p.name).join(', '));
+      Sales.refreshPay();
+      after('Medios de pago guardados');
+    };
+
+    /* ---- Panel de control ---- */
+    q('#dwSave').onclick = () => {
+      if (!guard()) return;
+      const dashHidden = [...root.querySelectorAll('[data-dw]')].filter(x => !x.checked).map(x => x.dataset.dw);
+      Brand.save({ dashHidden, welcome: q('#exWelcome').value.trim() }, 'Panel de control personalizado');
+      after('Panel de control guardado');
+    };
+
+    /* ---- Interfaz ---- */
+    let density = b.density || 'normal';
+    root.querySelectorAll('[data-den]').forEach(x => x.onclick = () => {
+      density = x.dataset.den; root.querySelectorAll('[data-den]').forEach(y => y.classList.toggle('active', y === x));
+      document.documentElement.setAttribute('data-density', density);
+    });
+    q('#uiSave').onclick = () => {
+      if (!guard()) return;
+      Brand.save({ density, animations: q('#exAnim').checked, aiFab: q('#exFab').checked, scannerPill: q('#exPill').checked }, 'Interfaz: densidad ' + density);
+      after('Interfaz guardada');
+    };
+
+    /* ---- Ingreso ---- */
+    const drawBg = () => {
+      const dim = U.n(q('#lbDim').value) / 100;
+      q('#lbDrop').style.backgroundImage = loginBg ? `linear-gradient(rgba(10,14,24,${dim}),rgba(10,14,24,${dim})),url("${loginBg}")` : '';
+      q('#lbDrop').innerHTML = loginBg ? '' : '<span class="muted">Arrastrá una imagen acá o tocá «Elegir imagen»</span>';
+      q('#lbDimV').textContent = q('#lbDim').value + '%';
+    };
+    drawBg();
+    const setBg = async (f) => { try { loginBg = await Brand.readImage(f, 1600); drawBg(); } catch (e) { U.toast(e.message, 'err'); } };
+    q('#lbPick').onclick = () => q('#lbFile').click();
+    q('#lbFile').onchange = () => { if (q('#lbFile').files[0]) setBg(q('#lbFile').files[0]); };
+    q('#lbDrop').onclick = () => q('#lbFile').click();
+    q('#lbDrop').ondragover = e => e.preventDefault();
+    q('#lbDrop').ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) setBg(e.dataTransfer.files[0]); };
+    q('#lbDel').onclick = () => { loginBg = ''; drawBg(); };
+    q('#lbDim').oninput = drawBg;
+    q('#lbSave').onclick = () => {
+      if (!guard()) return;
+      if (loginBg.length > 900000) return U.toast('La imagen es demasiado pesada: elegí una más chica', 'err');
+      Brand.save({ loginBg, loginDim: U.n(q('#lbDim').value), loginMessage: q('#lbMsg').value.trim() }, 'Pantalla de ingreso personalizada');
+      after('Pantalla de ingreso guardada');
+    };
+
+    /* ---- CSS propio ---- */
+    q('#cssTry').onclick = () => {
+      let cs = document.getElementById('vxCustomCSS');
+      if (!cs) { cs = document.createElement('style'); cs.id = 'vxCustomCSS'; document.head.appendChild(cs); }
+      cs.textContent = q('#exCSS').value; U.toast('Vista previa aplicada (se descarta al salir si no guardás)', 'ok');
+    };
+    q('#cssSave').onclick = () => {
+      if (!guard()) return;
+      Brand.save({ customCSS: q('#exCSS').value.slice(0, 20000) }, 'CSS propio actualizado');
+      Brand.apply(true); after('CSS guardado');
+    };
+  };
+
+  return { appearance, rubroMenu, ticketTab, extras, wizard, maybeWizard, applyRubroModal, CURRENCIES };
 })();

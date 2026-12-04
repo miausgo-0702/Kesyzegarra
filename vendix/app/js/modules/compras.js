@@ -174,7 +174,7 @@ App.register('compras', {
           <div class="table-wrap scroll"><table><thead><tr><th>Producto</th><th>Cantidad</th><th>Costo unit.</th><th>Vencimiento 1</th><th>Vencimiento 2</th><th class="num">Subtotal</th><th></th></tr></thead><tbody id="purItems"></tbody></table></div>
           <div class="form-row" style="margin-top:14px">
             <div class="field"><label>Gastos / flete</label><input id="purExp" type="number" value="0" step="0.01"></div>
-            <div class="field"><label>Forma de pago</label><select id="purPay"><option>Efectivo</option><option>Transferencia</option><option>Cuenta corriente</option><option>Tarjeta</option></select></div>
+            <div class="field"><label>Forma de pago</label><select id="purPay">${[...new Set(Sales.PAY.map(p => p[0]).concat(['Efectivo', 'Transferencia', 'Cuenta corriente', 'Tarjeta']))].map(p => `<option>${U.esc(p)}</option>`).join('')}</select></div>
           </div>
           <div class="field"><label>Observaciones</label><textarea id="purNotes"></textarea></div>
           <div style="display:flex;justify-content:flex-end;gap:30px;font-size:16px"><span>Subtotal <b id="purSub">$0</b></span><span style="font-size:20px">Total <b id="purTotal">$0</b></span></div>`,

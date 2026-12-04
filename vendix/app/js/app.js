@@ -8,6 +8,7 @@ const App = (() => {
   const nav = [
     { group: 'GENERAL' },
     { id: 'dashboard', label: 'Panel de control', icon: '▦', key: '' },
+    { id: 'asistente', label: 'Asistente IA', icon: '✨', key: '' },
     { id: 'envivo', label: 'Ventas en vivo', icon: '📈', key: '' },
     { id: 'ventas', label: 'Punto de venta', icon: '▤', key: 'F2' },
     { id: 'terminal', label: 'Terminal de venta', icon: '🖥', key: 'F1' },
@@ -94,6 +95,7 @@ const App = (() => {
     const root = document.getElementById('view');
     if (root._termCleanup) { root._termCleanup(); root._termCleanup = null; }
     document.body.classList.toggle('term-mode', current === 'terminal');
+    document.body.classList.toggle('ai-page', current === 'asistente');
     root.innerHTML = '';
     try { mod.render(root); }
     catch (e) { console.error(e); root.innerHTML = `<div class="card card-body"><h2>Error al cargar el módulo</h2><p class="muted">${U.esc(e.message)}</p></div>`; }

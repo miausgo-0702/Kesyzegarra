@@ -8,7 +8,7 @@ App.register('config', {
       root.innerHTML = `
         ${App.pageHead('Configuración', 'Personalizá el sistema según tu negocio', Auth.can('module:usuarios') ? '<button class="btn primary" id="cfgUsers">👥 Usuarios y privilegios</button>' : '')}
         <div class="tabs">
-          ${[['negocio', '🏪 Datos del negocio'], ['apariencia', '🎨 Apariencia y marca'], ['rubro', '🗂 Rubro y menú'], ['ticket', '🧾 Ticket'], ['precios', '💲 Precios'], ...(Auth.isMaster || Auth.can('*') ? [['update', '🔄 Actualizar VendiX']] : []), ['ia', '✨ Asistente IA'], ['respaldo', 'Respaldo y restauración'], ['logs', 'Historial de actividad'], ['info', 'Acerca de']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-t="${id}">${l}</button>`).join('')}
+          ${[['negocio', '🏪 Datos del negocio'], ['apariencia', '🎨 Apariencia y marca'], ['rubro', '🗂 Rubro y menú'], ['ticket', '🧾 Ticket'], ['mas', '🧩 Más opciones'], ['precios', '💲 Precios'], ...(Auth.isMaster || Auth.can('*') ? [['update', '🔄 Actualizar VendiX']] : []), ['ia', '✨ Asistente IA'], ['respaldo', 'Respaldo y restauración'], ['logs', 'Historial de actividad'], ['info', 'Acerca de']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-t="${id}">${l}</button>`).join('')}
         </div><div id="cfgBody"></div>`;
       root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; Brand.apply(true); draw(); });
       const cu = root.querySelector('#cfgUsers');
@@ -18,6 +18,7 @@ App.register('config', {
       else if (tab === 'apariencia') Apariencia.appearance(b);
       else if (tab === 'rubro') Apariencia.rubroMenu(b);
       else if (tab === 'ticket') Apariencia.ticketTab(b);
+      else if (tab === 'mas') Apariencia.extras(b);
       else if (tab === 'precios') precios(b);
       else if (tab === 'update') actualizar(b);
       else if (tab === 'ia') ia(b);
@@ -27,57 +28,121 @@ App.register('config', {
     };
 
     const ia = (b) => {
-      const c = DB.state.meta.ai;
-      b.innerHTML = `<div class="grid g2">
-        <div class="card"><div class="card-head"><h2>Asistente local (siempre disponible)</h2><span class="badge green">Activo</span></div><div class="card-body">
-          <p class="muted">Funciona sin internet ni configuración. Analiza tus datos para responder consultas y dar consejos.</p>
-          <ul style="line-height:1.8;font-size:13px;margin-bottom:14px">
-            <li>Búsquedas en lenguaje natural</li>
-            <li>Autocompletado de fichas de productos</li>
-            <li>Diagnóstico de stock, márgenes y ventas</li>
-            <li>Accesos rápidos a módulos</li>
-          </ul>
-          <button class="btn primary" id="openAI">💬 Abrir asistente</button>
-          <button class="btn" id="openInsights">💡 Ver insights</button>
+      const c = AI.config();
+      const P = AI.PROVIDERS;
+      const canEdit = Auth.isMaster || Auth.can('action:settings');
+      const AVATARS = ['✨', '🤖', '🧠', '💡', '🦉', '🧑‍💼', '👩‍💼', '🛒', '🏪', '⚡', '🌟', '🐝'];
+      b.innerHTML = `<div class="ia-cfg">
+        <div class="card ia-hero"><div class="card-body">
+          <div class="ia-hero-ico">${U.esc(c.avatar)}</div>
+          <div style="flex:1;min-width:0"><h2 style="margin:0 0 4px">${U.esc(c.name)} · tu asistente de inteligencia artificial</h2>
+            <p class="muted" style="margin:0">Respuestas en tiempo real, consultas a tus datos reales (ventas, stock, clientes, finanzas), memoria de conversaciones, imágenes y voz. Elegí el cerebro: ChatGPT, Gemini, Claude, modelos gratuitos o locales.</p></div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn primary" id="openAIPage">💬 Abrir asistente</button><button class="btn" id="openInsights">💡 Insights</button></div>
         </div></div>
-        <div class="card"><div class="card-head"><h2>IA externa (opcional)</h2></div><div class="card-body">
-          <p class="muted">Conectá un modelo compatible con la API de OpenAI (OpenAI, Groq, DeepSeek, OpenRouter, LM Studio local, etc.) para respuestas más avanzadas.</p>
-          <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="aiOn" ${c.enabled ? 'checked' : ''}> Usar IA externa cuando esté disponible</label>
-          <div class="field"><label>Endpoint (URL)</label><input id="aiEnd" value="${U.esc(c.endpoint)}"></div>
-          <div class="form-row">
-            <div class="field"><label>Modelo</label><input id="aiModel" value="${U.esc(c.model)}"></div>
-            <div class="field"><label>Timeout (seg.)</label><input id="aiTime" type="number" value="${U.n(c.timeout) || 20}"></div>
-          </div>
-          <div class="field"><label>API Key</label><input id="aiKey" type="password" value="${U.esc(c.apiKey)}" placeholder="sk-..."></div>
-          <div class="card" style="background:var(--amber-soft);border-color:#f3d9a8"><div class="card-body" style="font-size:12px">
-            <b>Privacidad:</b> si activás la IA externa, se enviará un resumen de tus datos (productos, ventas, stock) al proveedor del modelo. La API Key queda guardada en la PC servidor y solo la ven los usuarios con permiso para modificar la configuración. Si no la configurás, el asistente local sigue funcionando.
+        ${canEdit ? '' : '<div class="card mt16"><div class="card-body muted">Solo los usuarios con permiso para modificar la configuración pueden cambiar la IA.</div></div>'}
+        <div class="grid g2 mt16" ${canEdit ? '' : 'style="display:none"'}>
+          <div class="card"><div class="card-head"><h2>🧠 Motor de IA</h2><label class="switch-l"><input type="checkbox" id="aiOn" ${c.enabled ? 'checked' : ''}> Conectada</label></div><div class="card-body">
+            <div class="ia-provs">${Object.entries(P).map(([k, p]) => `<button class="ia-prov ${c.provider === k ? 'active' : ''}" data-prov="${k}"><span>${p.icon}</span><b>${U.esc(p.label)}</b></button>`).join('')}</div>
+            <div class="field mt10"><label>Modelo</label><input id="aiModel" list="aiModels" value="${U.esc(c.model)}" placeholder="Nombre del modelo"><datalist id="aiModels"></datalist><small class="muted" id="aiModelHint"></small></div>
+            <div class="field"><label>API Key <span class="muted" id="aiKeyHint"></span></label>
+              <div style="display:flex;gap:6px"><input id="aiKey" type="password" value="${U.esc(c.apiKey || '')}" placeholder="Pegá tu clave acá" autocomplete="off" style="flex:1"><button class="btn" id="aiKeyShow" type="button" title="Mostrar / ocultar">👁</button></div></div>
+            <div class="field" id="aiEndWrap"><label>URL del servicio (endpoint)</label><input id="aiEnd" value="${U.esc(c.endpoint)}"></div>
+            <details class="ia-adv"><summary>Opciones avanzadas</summary>
+              <div class="form-row mt10">
+                <div class="field"><label>Creatividad (temperatura)</label><select id="aiTemp">${[['', 'Automática (recomendado)'], ['0.1', 'Precisa'], ['0.4', 'Equilibrada'], ['0.8', 'Creativa']].map(([v, l]) => `<option value="${v}" ${String(c.temperature ?? '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                <div class="field" id="aiEffortWrap"><label>Esfuerzo de razonamiento (Claude)</label><select id="aiEffort">${[['low', 'Bajo · más rápido'], ['medium', 'Medio (recomendado)'], ['high', 'Alto'], ['xhigh', 'Muy alto'], ['max', 'Máximo · más lento']].map(([v, l]) => `<option value="${v}" ${c.effort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>Largo máximo de respuesta (tokens)</label><input id="aiMax" type="number" min="512" step="512" value="${U.n(c.maxTokens) || 16000}"></div>
+                <div class="field"><label>Espera máxima sin respuesta (seg.)</label><input id="aiTime" type="number" min="10" value="${U.n(c.timeout) || 60}"></div>
+              </div>
+              <div class="field"><label>Memoria: intercambios que recuerda de la conversación</label><input id="aiMem" type="number" min="2" max="200" value="${U.n(c.memory) || 30}"></div>
+              <label class="chk"><input type="checkbox" id="aiStream" ${c.stream !== false ? 'checked' : ''}> Mostrar la respuesta mientras se escribe (streaming)</label>
+              <label class="chk"><input type="checkbox" id="aiTools" ${c.tools !== false ? 'checked' : ''}> Permitir que consulte los datos del negocio (herramientas)</label>
+            </details>
+            <div style="display:flex;gap:7px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" id="aiSave">💾 Guardar</button><button class="btn" id="aiTest">🔌 Probar conexión</button></div>
+            <div id="aiTestMsg" class="mt10" style="font-size:12px"></div>
           </div></div>
-          <div style="display:flex;gap:7px;margin-top:12px"><button class="btn primary" id="aiSave">Guardar</button><button class="btn" id="aiTest">Probar conexión</button></div>
-          <div id="aiTestMsg" class="muted mt10" style="font-size:12px"></div>
+
+          <div class="card"><div class="card-head"><h2>🎭 Personalidad</h2></div><div class="card-body">
+            <div class="field"><label>Nombre del asistente</label><input id="aiName" value="${U.esc(c.name)}" maxlength="30" placeholder="Ej: Sofía, Max, Asistente"></div>
+              <div class="field"><label>Ícono</label><div class="ia-avs">${AVATARS.map(a => `<button type="button" class="ia-av ${a === c.avatar ? 'active' : ''}" data-av="${a}">${a}</button>`).join('')}<input id="aiAv" value="${U.esc(c.avatar)}" maxlength="4" style="width:52px;text-align:center" title="O escribí cualquier emoji"></div></div>
+            <div class="field"><label>Estilo de respuesta</label><div class="seg" id="aiTone">${Object.keys(AI.TONES).map(k => `<button type="button" data-tone="${k}" class="${c.tone === k ? 'active' : ''}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div></div>
+            <div class="field"><label>Instrucciones para la IA (lo que tiene que saber de tu negocio)</label>
+              <textarea id="aiInstr" rows="5" placeholder="Ej: Abrimos de 8 a 21. Hacemos envíos gratis desde $20.000. Aceptamos todas las tarjetas. Nuestro fuerte son los productos sin TACC. Tratá a los clientes de usted.">${U.esc(c.instructions || '')}</textarea></div>
+            <div class="field"><label>Sugerencias rápidas (una por línea)</label><textarea id="aiChips" rows="5">${U.esc((c.chips || []).join('\n'))}</textarea></div>
+            <label class="chk"><input type="checkbox" id="aiSpeak" ${c.autoSpeak ? 'checked' : ''}> Leer las respuestas en voz alta automáticamente</label>
+            <label class="chk"><input type="checkbox" id="aiFabOn" ${Brand.get().aiFab !== false ? 'checked' : ''}> Mostrar el botón flotante del asistente</label>
+          </div></div>
+        </div>
+
+        <div class="card mt16" ${canEdit ? '' : 'style="display:none"'}><div class="card-head"><h2>🔐 Privacidad y seguridad</h2></div><div class="card-body" style="font-size:12.5px;line-height:1.65">
+          <ul style="margin:0;padding-left:18px">
+            <li>Sin IA conectada funciona el <b>asistente local</b>: no sale nada de la PC.</li>
+            <li>Con IA conectada, solo se envía lo que la IA consulta para responder (por ejemplo, el resumen de ventas pedido) y respetando los <b>permisos de cada usuario</b>: un vendedor no puede ver finanzas a través de la IA.</li>
+            <li>La IA <b>no puede modificar</b> datos: solo consultar y abrir pantallas.</li>
+            <li>La API Key queda en la PC servidor y solo la ven los usuarios con permiso de configuración. Las conversaciones se guardan en cada equipo, por usuario.</li>
+            <li>Ollama / LM Studio funcionan 100% locales (sin internet). Para usarlos desde el navegador, iniciá Ollama con <code>OLLAMA_ORIGINS=*</code>.</li>
+          </ul>
         </div></div>
-      </div>
-      <div class="card mt16"><div class="card-head"><h2>📡 Lectores de código de barras</h2><div class="right"><button class="btn sm" id="openScanner">Configurar y probar →</button></div></div>
-        <div class="card-body"><p class="muted">Compatible con pistolas láser USB (funcionan como teclado). Captura global, búsqueda por EAN/UPC/Code 39 y carga rápida de códigos nuevos. ${(DB.state.meta.scanner.mode || 'auto') === 'off' ? '<span class="badge red">Desactivado</span>' : '<span class="badge green">Activo · modo ' + U.esc(DB.state.meta.scanner.mode || 'auto') + '</span>'}</p></div></div>`;
-      b.querySelector('#openAI').onclick = () => AIUI.open();
-      b.querySelector('#openInsights').onclick = () => AIUI.showInsights();
-      b.querySelector('#openScanner').onclick = () => Scanner.openPanel();
-      b.querySelector('#aiSave').onclick = () => {
-        DB.state.meta.ai = {
-          enabled: b.querySelector('#aiOn').checked, endpoint: b.querySelector('#aiEnd').value.trim(),
-          model: b.querySelector('#aiModel').value.trim(), apiKey: b.querySelector('#aiKey').value.trim(),
-          timeout: U.n(b.querySelector('#aiTime').value) || 20
-        };
-        DB.save(); DB.log('Configuración', 'Asistente IA actualizado'); U.toast('Configuración guardada', 'ok');
+
+        <div class="card mt16"><div class="card-head"><h2>📡 Lectores de código de barras</h2><div class="right"><button class="btn sm" id="openScanner">Configurar y probar →</button></div></div>
+          <div class="card-body"><p class="muted">Compatible con pistolas láser USB (funcionan como teclado). Captura global, búsqueda por EAN/UPC/Code 39 y carga rápida de códigos nuevos. ${(DB.state.meta.scanner.mode || 'auto') === 'off' ? '<span class="badge red">Desactivado</span>' : '<span class="badge green">Activo · modo ' + U.esc(DB.state.meta.scanner.mode || 'auto') + '</span>'}</p></div></div>
+      </div>`;
+
+      let prov = c.provider, tone = c.tone;
+      const $ = s => b.querySelector(s);
+      const syncProv = (changed) => {
+        const p = P[prov] || P.custom;
+        b.querySelectorAll('.ia-prov').forEach(x => x.classList.toggle('active', x.dataset.prov === prov));
+        $('#aiModels').innerHTML = p.models.map(m => `<option value="${m}">`).join('');
+        if (changed) { $('#aiModel').value = p.models[0] || ''; $('#aiEnd').value = p.endpoint || ''; }
+        $('#aiModelHint').textContent = p.models.length ? 'Sugeridos: ' + p.models.join(' · ') : 'Escribí el nombre exacto del modelo';
+        $('#aiKeyHint').innerHTML = p.noKey ? '(no hace falta)' : p.key ? `(conseguila en <b>${p.key}</b>)` : '';
+        $('#aiEndWrap').style.display = prov === 'custom' || prov === 'ollama' ? '' : 'none';
+        $('#aiEffortWrap').style.display = p.kind === 'anthropic' ? '' : 'none';
       };
-      b.querySelector('#aiTest').onclick = async () => {
-        const msg = b.querySelector('#aiTestMsg');
-        DB.state.meta.ai = {
-          enabled: true, endpoint: b.querySelector('#aiEnd').value.trim(), model: b.querySelector('#aiModel').value.trim(),
-          apiKey: b.querySelector('#aiKey').value.trim(), timeout: U.n(b.querySelector('#aiTime').value) || 20
-        };
-        msg.textContent = 'Probando conexión…';
-        const r = await AI.ask('Respondí solamente: OK');
-        msg.innerHTML = `<b>${U.esc(r.source)}</b><br>${U.esc(r.text.slice(0, 260))}`;
+      syncProv(false);
+      b.querySelectorAll('[data-prov]').forEach(x => x.onclick = () => { const ch = prov !== x.dataset.prov; prov = x.dataset.prov; syncProv(ch); if (!$('#aiOn').checked && ch) $('#aiOn').checked = true; });
+      b.querySelectorAll('[data-av]').forEach(x => x.onclick = () => { $('#aiAv').value = x.dataset.av; b.querySelectorAll('[data-av]').forEach(y => y.classList.toggle('active', y === x)); });
+      b.querySelectorAll('[data-tone]').forEach(x => x.onclick = () => { tone = x.dataset.tone; b.querySelectorAll('[data-tone]').forEach(y => y.classList.toggle('active', y === x)); });
+      $('#aiKeyShow').onclick = () => { const k = $('#aiKey'); k.type = k.type === 'password' ? 'text' : 'password'; };
+      const read = () => ({
+        enabled: $('#aiOn').checked, provider: prov, endpoint: $('#aiEnd').value.trim() || (P[prov] || {}).endpoint || '',
+        customEndpoint: prov === 'custom' || prov === 'ollama', model: $('#aiModel').value.trim(), apiKey: $('#aiKey').value.trim(),
+        timeout: Math.max(10, U.n($('#aiTime').value) || 60), maxTokens: Math.max(512, U.n($('#aiMax').value) || 16000),
+        temperature: $('#aiTemp').value === '' ? null : U.n($('#aiTemp').value), effort: $('#aiEffort').value,
+        memory: Math.max(2, U.n($('#aiMem').value) || 30), stream: $('#aiStream').checked, tools: $('#aiTools').checked,
+        name: $('#aiName').value.trim() || 'Asistente', avatar: $('#aiAv').value.trim() || '✨', tone,
+        instructions: $('#aiInstr').value.trim().slice(0, 4000),
+        chips: $('#aiChips').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12), autoSpeak: $('#aiSpeak').checked
+      });
+      $('#openAIPage').onclick = () => App.go('asistente');
+      $('#openInsights').onclick = () => AIUI.showInsights();
+      $('#openScanner').onclick = () => Scanner.openPanel();
+      $('#aiSave').onclick = () => {
+        const v = read();
+        if (v.enabled && !v.apiKey && !(P[prov] || {}).noKey) return U.toast('Pegá la API Key del proveedor o desactivá la conexión', 'err');
+        if (v.enabled && !v.model) return U.toast('Indicá el modelo', 'err');
+        DB.state.meta.ai = v;
+        if ($('#aiFabOn').checked !== (Brand.get().aiFab !== false)) Brand.save({ aiFab: $('#aiFabOn').checked });
+        DB.save(); DB.log('Configuración', 'Asistente IA: ' + (v.enabled ? (P[prov] || {}).label + ' · ' + v.model : 'asistente local'));
+        U.toast('Asistente IA guardado', 'ok');
+        AIUI.refresh();
+        App.configTab = 'ia'; App.render();
+      };
+      $('#aiTest').onclick = async () => {
+        const msg = $('#aiTestMsg');
+        const prev = DB.state.meta.ai;
+        DB.state.meta.ai = Object.assign(read(), { enabled: true, tools: false });
+        msg.innerHTML = '<span class="muted">⏳ Probando conexión con ' + U.esc((P[prov] || {}).label) + '…</span>';
+        const t0 = Date.now();
+        let out = '';
+        const r = await AI.converse([{ role: 'user', text: 'Respondé solamente con la palabra OK.' }], { onDelta: d => { out += d; } });
+        DB.state.meta.ai = prev;
+        msg.innerHTML = r.error
+          ? `<div class="ia-test err">❌ <b>No se pudo conectar</b><br>${U.esc(r.error)}</div>`
+          : `<div class="ia-test ok">✅ <b>Conexión correcta</b> · ${U.esc(r.source)} · ${((Date.now() - t0) / 1000).toFixed(1)} s<br><span class="muted">Respuesta: ${U.esc((r.text || out).slice(0, 120))}</span></div>`;
       };
     };
 

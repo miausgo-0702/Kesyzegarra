@@ -552,3 +552,45 @@ _build/crear-instalador.ps1 (genera VendiX-Setup.exe; no se instala)
 - La facturación electrónica (AFIP/ARCA) no está implementada: los comprobantes son internos e imprimibles.
 - Al actualizar con `VendiX-Setup.exe`, la carpeta `datos` de la instalación existente
   (base de datos, clave de acceso, cámaras y sesiones) **no se toca**.
+
+## Asistente IA profesional y más personalización (2.5.0)
+
+### ✨ Asistente IA (nivel ChatGPT / Gemini)
+- **Pantalla completa** en el menú (*Asistente IA*) y también el **panel flotante** (`Ctrl + /`).
+- **Elegí el cerebro**: OpenAI (ChatGPT), Google Gemini, Anthropic (Claude), OpenRouter, Groq, DeepSeek,
+  Ollama / LM Studio (100% local, sin internet) o cualquier servicio compatible con OpenAI.
+  Se configura en *Configuración → Asistente IA* con el botón **Probar conexión**.
+- **Respuestas en tiempo real** (se van escribiendo), con formato profesional: títulos, listas, **tablas**,
+  bloques de código con botón «Copiar» y citas.
+- **Consulta tus datos reales** con herramientas: búsqueda de productos, resumen de ventas (por día, mes,
+  medio de pago, vendedor, categoría, hora o día de la semana), ranking de productos, stock bajo con
+  proveedores, márgenes, clientes y deudas, proveedores, finanzas, cajas abiertas y diagnóstico.
+  Se ve qué consultó en cada respuesta («📊 Consultó ventas»). Puede **abrir pantallas** si se lo pedís.
+- **Respeta los permisos**: cada usuario solo puede consultar lo que tiene habilitado (un vendedor no ve
+  finanzas a través de la IA). La IA **no modifica** datos.
+- **Conversaciones guardadas** (por usuario y equipo): nueva, buscar, renombrar, fijar, borrar,
+  exportar a Markdown o imprimir/PDF. Memoria configurable de la conversación.
+- **Detener**, **regenerar**, **editar** una pregunta y reenviarla, **copiar** respuestas.
+- **Imágenes**: adjuntá, pegá o arrastrá fotos (facturas, góndolas, productos) con modelos con visión.
+- **Voz**: dictado por micrófono y lectura en voz alta (manual o automática).
+- **Personalidad**: nombre e ícono del asistente, estilo (profesional, cercano, breve, detallado, vendedor),
+  **instrucciones propias del negocio** (horarios, envíos, políticas…) y sugerencias rápidas editables.
+- Opciones avanzadas: creatividad, esfuerzo de razonamiento (Claude), largo máximo, tiempo de espera y streaming.
+- Sin IA conectada (o si falla la conexión) responde el **asistente local**, como siempre.
+- Con Claude se usa el modelo recomendado `claude-opus-5-5`; ante un rechazo del modelo, el servicio
+  reintenta automáticamente con un modelo de respaldo.
+
+> En modo red, la API Key solo la reciben los usuarios con permiso *Modificar configuración*:
+> para el resto el asistente funciona en modo local.
+
+### 🧩 Configuración → Más opciones
+- **Medios de pago a medida**: agregá los tuyos (Cuenta DNI, MODO, Ualá, vales, cheques…), cambiá ícono y
+  color (se usa en los gráficos), ordenalos y desactivá los que no usás. Se aplican en la terminal, el punto
+  de venta, la caja, las compras y los reportes. *Efectivo* y *Cuenta corriente* no se renombran porque tienen
+  lógica propia (vuelto y deuda del cliente).
+- **Panel de control**: elegí qué bloques se ven (indicadores, asesoría, cuenta corriente, gráficos, listas)
+  y el mensaje de bienvenida.
+- **Interfaz**: densidad compacta, normal o amplia (pantallas táctiles), animaciones on/off, botón del asistente
+  e indicador de la pistola.
+- **Pantalla de ingreso**: imagen de fondo (foto del local) con nivel de oscurecido y mensaje propio.
+- **CSS propio** (avanzado) para diseñadores, con vista previa antes de guardar.

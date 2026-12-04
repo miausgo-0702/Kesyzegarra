@@ -103,7 +103,7 @@ const Caja = (() => {
   };
 
   /* Cobros de cuenta corriente: se suman a la caja abierta del usuario */
-  const payField = () => `<div class="field"><label>Forma de cobro</label><select id="cobroPay">${PAYS.filter(p => p !== 'Cuenta corriente' && p !== 'Nota de crédito').map(p => `<option>${p}</option>`).join('')}</select></div>`;
+  const payField = () => `<div class="field"><label>Forma de cobro</label><select id="cobroPay">${Sales.PAY.map(p => p[0]).filter(p => p !== 'Cuenta corriente' && p !== 'Nota de crédito').map(p => `<option>${U.esc(p)}</option>`).join('')}</select></div>`;
   const registerCobro = (amount, method, who) => {
     const s = mine();
     if (s) addMovement(s, 'cobro', amount, 'Cobro cta. cte. · ' + who, method);

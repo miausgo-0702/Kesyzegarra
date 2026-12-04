@@ -10,7 +10,7 @@ const Auth = (() => {
   const MASTER_PIN = '1234';
 
   const MODULES = [
-    ['dashboard', 'Panel de control'], ['envivo', 'Ventas en vivo'], ['ventas', 'Punto de venta'], ['terminal', 'Terminal de venta'], ['caja', 'Caja (apertura y cierre)'],
+    ['dashboard', 'Panel de control'], ['asistente', 'Asistente IA'], ['envivo', 'Ventas en vivo'], ['ventas', 'Punto de venta'], ['terminal', 'Terminal de venta'], ['caja', 'Caja (apertura y cierre)'],
     ['productos', 'Carga de productos'], ['compras', 'Compras'], ['vencimientos', 'Vencimientos'], ['remitos', 'Remitos'],
     ['consultas', 'Consultas y reportes'], ['entidades', 'Clientes y proveedores'],
     ['importar', 'Importar / Migrar'], ['camaras', 'Cámaras de seguridad'], ['movil', 'Acceso móvil (QR)'],
@@ -70,6 +70,8 @@ const Auth = (() => {
     const perms = u.permissions || [];
     // Usuarios creados antes de los vencimientos: los ve quien puede cargar compras o productos
     if (perm === 'module:vencimientos' && (perms.includes('module:compras') || perms.includes('module:productos'))) return true;
+    // Usuarios creados antes del Asistente IA a pantalla completa: lo ve quien ve el panel de control
+    if (perm === 'module:asistente' && perms.includes('module:dashboard')) return true;
     return perms.includes(perm);
   };
 
@@ -194,6 +196,8 @@ const Auth = (() => {
       }
     });
     loginModal.el.id = 'vendixLogin';
+    const lb = typeof Brand !== 'undefined' ? Brand.get() : {};
+    if (lb.loginBg) { const d = Math.min(90, Math.max(0, U.n(lb.loginDim))) / 100; loginModal.el.style.background = `linear-gradient(rgba(10,14,24,${d}),rgba(10,14,24,${d})),url("${lb.loginBg}") center/cover no-repeat`; loginModal.el.classList.add('has-bg'); }
     return false;
   };
 

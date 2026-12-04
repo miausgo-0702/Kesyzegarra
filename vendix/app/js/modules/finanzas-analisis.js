@@ -31,7 +31,7 @@ const FinAnalisis = (() => {
   const BC = () => Brand.c('primary');
   const TRK = () => (Brand.isDark() ? '#2a3344' : '#eef2f7');
   const SURF = () => (Brand.isDark() ? '#161b24' : '#ffffff');
-  const PAY_COL = { 'Efectivo': '#16a34a', 'Tarjeta débito': '#2563eb', 'Tarjeta crédito': '#7c3aed', 'Transferencia': '#0891b2', 'Mercado Pago': '#0ea5e9', 'Cuenta corriente': '#d97706', 'Nota de crédito': '#94a3b8' };
+  const PAY_COL = {};   // los colores salen de Configuración → Medios de pago (Sales.payColor)
   const DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const DOWL = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'];
   const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -391,9 +391,9 @@ const FinAnalisis = (() => {
             <div class="fa-donut-wrap">${payL.length ? (() => {
               const r = 46, c = 2 * Math.PI * r; let acc = 0;
               return `<div class="fa-donut"><svg width="124" height="124" viewBox="0 0 120 120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="${r}" fill="none" stroke-width="14" stroke="${TRK()}"/>
-                ${payL.map(([k, v], i) => { const s = v / payT; const el = `<circle data-pi="${i}" cx="60" cy="60" r="${r}" fill="none" stroke-width="14" stroke="${PAY_COL[k] || '#64748b'}" stroke-dasharray="${Math.max(0, s * c - 2).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-acc * c).toFixed(2)}"/>`; acc += s; return el; }).join('')}</svg>
+                ${payL.map(([k, v], i) => { const s = v / payT; const el = `<circle data-pi="${i}" cx="60" cy="60" r="${r}" fill="none" stroke-width="14" stroke="${PAY_COL[k] || Sales.payColor(k)}" stroke-dasharray="${Math.max(0, s * c - 2).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-acc * c).toFixed(2)}"/>`; acc += s; return el; }).join('')}</svg>
                 <div class="fa-dc"><b data-dv>${compact(payT)}</b><span data-dl>cobrado</span></div></div>
-                <div class="fa-dleg">${payL.map(([k, v], i) => `<div data-pi="${i}" data-pv="${(v / payT * 100).toFixed(0)}%" data-pk="${esc(k)}"><i style="background:${PAY_COL[k] || '#64748b'}"></i><span>${Sales.icon(k)} ${esc(k)}</span><b>${(v / payT * 100).toFixed(0)}%</b></div>`).join('')}</div>`;
+                <div class="fa-dleg">${payL.map(([k, v], i) => `<div data-pi="${i}" data-pv="${(v / payT * 100).toFixed(0)}%" data-pk="${esc(k)}"><i style="background:${PAY_COL[k] || Sales.payColor(k)}"></i><span>${Sales.icon(k)} ${esc(k)}</span><b>${(v / payT * 100).toFixed(0)}%</b></div>`).join('')}</div>`;
             })() : '<p class="fa-empty">Sin cobros en el período.</p>'}</div>
           </section>
           <section class="fa-panel">

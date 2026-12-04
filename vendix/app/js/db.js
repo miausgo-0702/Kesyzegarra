@@ -238,7 +238,7 @@ const DB = (() => {
     const out = normalizeState(U.clone(r));
     collections.forEach(c => { out[c] = mergeList(b[c], l[c], r[c]); });
     if (out.logs.length > 500) out.logs.length = 500;
-    ['business', 'ai', 'scanner', 'pricing', 'scale', 'brand'].forEach(k => { if (!same(l.meta[k], b.meta[k])) out.meta[k] = l.meta[k]; });
+    ['business', 'ai', 'scanner', 'pricing', 'scale', 'brand', 'payments'].forEach(k => { if (!same(l.meta[k], b.meta[k])) out.meta[k] = l.meta[k]; });
 
     // Numeración: si otra PC usó el mismo número de comprobante, el de esta PC pasa al siguiente libre
     const seq = out.meta.sequence;
