@@ -114,7 +114,7 @@ const Caja = (() => {
   const printClose = (s) => {
     const r = s.summary || summary(s), m = U.money, b = DB.state.meta.business;
     const line = (l, v) => `<div class="r"><span>${l}</span><span>${v}</span></div>`;
-    U.printHTML(`<div class="c b">${U.esc(b.name)}</div><div class="c">CIERRE DE CAJA ${U.esc(s.number)}</div><hr>
+    U.printHTML(`${U.ticketHeader(b, { showContact: false })}<hr><div class="c b">CIERRE DE CAJA ${U.esc(s.number)}</div><hr>
       ${line('Cajero', U.esc(s.userName))}${line('Apertura', U.date(s.openedAt, true))}${line('Cierre', s.closedAt ? U.date(s.closedAt, true) : 'ABIERTA')}<hr>
       ${line('Ventas', r.count)}${line('Total vendido', m(r.total))}${r.devs ? line('Devoluciones', m(r.devTotal)) : ''}${r.cancelled ? line('Anuladas', r.cancelled) : ''}<hr>
       ${Object.entries(r.byPay).map(([k, v]) => line(U.esc(k) + ' (' + v.count + ')', m(v.total))).join('')}<hr>

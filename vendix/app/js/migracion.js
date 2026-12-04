@@ -65,7 +65,9 @@ const Migrate = (() => {
     const seqI = (imp.meta && imp.meta.sequence) || {};
     Object.keys(seqI).forEach(k => { cur.meta.sequence[k] = Math.max(U.n(cur.meta.sequence[k]), U.n(seqI[k])); });
     // Datos del negocio: solo si los actuales son los de ejemplo
-    if (imp.meta && imp.meta.business && U.normalize(cur.meta.business.name) === 'mikiosco') cur.meta.business = Object.assign({}, cur.meta.business, imp.meta.business);
+    if (imp.meta && imp.meta.business && ['mikiosco', 'minegocio'].includes(U.normalize(cur.meta.business.name))) cur.meta.business = Object.assign({}, cur.meta.business, imp.meta.business);
+    // Apariencia: solo si este VendiX todavía no se personalizó
+    if (imp.meta && imp.meta.brand && !Object.keys(cur.meta.brand || {}).length) cur.meta.brand = imp.meta.brand;
     DB.log('Migración', 'Datos traídos de otro VendiX: ' + COLLS.filter(c => p.add[c].length).map(c => p.add[c].length + ' ' + (LABELS[c] || c)).join(', '));
     DB.save();
     // Usuarios (con sus PIN): los agrega el servidor, que es el único que maneja las claves

@@ -166,7 +166,7 @@ App.register('ventas', {
             <span class="s-hint">Enter · pistola láser lista 📡</span>
           </div>
           <div id="catChips" style="margin-top:11px">
-            <span class="chip" id="posAI" style="cursor:pointer;border-color:#c4b5fd;color:#7c3aed">✨ Buscar con IA</span>
+            <span class="chip" id="posAI" style="cursor:pointer;border-color:var(--accent);color:var(--accent)">✨ Buscar con IA</span>
             <span class="chip active" data-cat="">Todos</span>
             ${DB.all('categories').map(c => `<span class="chip" data-cat="${c.id}">${U.esc(c.name)}</span>`).join('')}
           </div>

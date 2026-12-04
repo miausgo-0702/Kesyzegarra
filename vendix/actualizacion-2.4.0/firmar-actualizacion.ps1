@@ -1,7 +1,7 @@
 ﻿# ============================================================
-# VendiX - Firmar la actualizacion 2.3.2
+# VendiX - Firmar la actualizacion de VendiX
 # Toma el paquete "SIN-FIRMA", lo firma con tu clave privada (_build\clave-privada.xml)
-# y deja listo VendiX-Actualizacion-2.3.2.vxu para instalar como siempre.
+# y deja listo VendiX-Actualizacion-X.Y.Z.vxu para instalar como siempre.
 # Antes de entregarlo comprueba la firma con la clave publica que ya tienen tus VendiX:
 # si la clave no es la correcta, no genera nada.
 # La clave NO se copia a ningun lado ni se incluye en el paquete.

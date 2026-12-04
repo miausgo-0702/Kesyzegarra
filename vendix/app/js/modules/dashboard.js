@@ -21,7 +21,7 @@ App.register('dashboard', {
     const max = Math.max(...days.map(d => d.total), 1);
 
     root.innerHTML = `
-      ${App.pageHead(`¡Hola! Bienvenido a ${U.esc(DB.state.meta.business.name)}`, 'Resumen general de tu negocio hoy · ' + U.date(today), `
+      ${App.pageHead(U.esc(Brand.get().welcome || '¡Hola! Bienvenido a {negocio}').replace(/\{negocio\}/g, U.esc(DB.state.meta.business.name)).replace(/\{usuario\}/g, U.esc((Auth.current() || {}).name || '')), 'Resumen general de tu negocio hoy · ' + U.date(today), `
         <button class="btn primary" data-go="terminal">🖥 Abrir terminal de venta</button>
         <button class="btn" data-go="ventas">💵 Ir a vender</button>
         <button class="btn" data-go="productos">📦 Cargar productos</button>`)}
@@ -35,7 +35,7 @@ App.register('dashboard', {
 
       ${(() => {
         const tips = AI.advice().slice(0, 3);
-        return `<div class="card" style="margin-bottom:16px;border-left:3px solid #7c3aed">
+        return `<div class="card" style="margin-bottom:16px;border-left:3px solid var(--accent)">
           <div class="card-head"><h2>✨ Asesoría inteligente</h2><div class="right"><button class="btn sm" id="dashAI">Abrir asistente →</button></div></div>
           <div class="card-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
             ${tips.map(t => `<div><div style="font-size:19px">${t.icon}</div><b style="font-size:12px">${U.esc(t.title)}</b><p class="muted" style="font-size:11px;line-height:1.45;margin:4px 0 0">${U.esc(t.text.slice(0, 120))}${t.text.length > 120 ? '…' : ''}</p></div>`).join('')}
@@ -61,11 +61,11 @@ App.register('dashboard', {
         <div class="card">
           <div class="card-head"><h2>Ventas de los últimos 7 días</h2><div class="right"><span class="badge blue">${U.money(sum(days))}</span></div></div>
           <div class="card-body">
-            <div style="display:flex;align-items:flex-end;gap:12px;height:180px;padding-top:10px">
-              ${days.map(d => `<div style="flex:1;text-align:center">
-                <div style="font-size:10px;color:var(--muted);margin-bottom:4px">${d.total ? U.money(d.total) : ''}</div>
+            <div style="display:flex;align-items:flex-end;gap:clamp(4px,1.5vw,12px);height:180px;padding-top:10px">
+              ${days.map(d => `<div style="flex:1;min-width:0;text-align:center">
+                <div style="font-size:10px;color:var(--muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.total ? U.money(d.total) : ''}</div>
                 <div class="bar blue" style="height:${Math.max(4, d.total / max * 120)}px;width:100%;display:flex;align-items:flex-end;border-radius:5px 5px 0 0;background:transparent">
-                  <i style="width:100%;height:100%;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:5px 5px 0 0"></i></div>
+                  <i style="width:100%;height:100%;background:linear-gradient(180deg,var(--primary-light),var(--primary));border-radius:5px 5px 0 0"></i></div>
                 <div style="font-size:11px;margin-top:6px;text-transform:capitalize">${d.label}</div>
               </div>`).join('')}
             </div>

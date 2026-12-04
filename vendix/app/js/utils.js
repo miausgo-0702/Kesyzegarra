@@ -10,7 +10,7 @@ const U = (() => {
   const n = (v) => { const x = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(x) ? x : 0; };
 
   const money = (v, currency) => {
-    const cur = currency || (window.DB && DB.state && DB.state.meta.business.currency) || 'ARS';
+    const cur = currency || (typeof DB !== 'undefined' && DB.state && DB.state.meta.business.currency) || 'ARS';
     try { return new Intl.NumberFormat('es-AR', { style: 'currency', currency: cur, minimumFractionDigits: 2 }).format(n(v)); }
     catch (e) { return '$ ' + n(v).toFixed(2); }
   };
@@ -162,9 +162,11 @@ const U = (() => {
     document.body.appendChild(f);
     const d = f.contentDocument;
     d.open();
+    const tp = ticketPaper();
     d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Imprimir</title><style>
-      @page{size:80mm auto;margin:3mm}
-      body{font-family:'Courier New',monospace;font-size:12px;color:#000;margin:0;padding:4px;width:74mm}
+      @page{size:${tp.page};margin:3mm}
+      body{font-family:'Courier New',monospace;font-size:${tp.font}px;color:#000;margin:0;padding:4px;width:${tp.width}}
+      img{display:block;margin:0 auto 4px}
       .c{text-align:center}.r{display:flex;justify-content:space-between}.b{font-weight:bold}
       hr{border:none;border-top:1px dashed #000;margin:6px 0}
       table{width:100%;border-collapse:collapse}td{padding:2px 0;vertical-align:top}
@@ -176,33 +178,67 @@ const U = (() => {
     }, 300);
   };
 
-  const ticket = (sale, business) => {
+  /* ---------- Ticket: cabecera y pie configurables (Configuración → Ticket) ---------- */
+  const tcfg = () => (typeof Brand !== 'undefined' ? Brand.get().ticket : {}) || {};
+  const ticketPaper = () => {
+    const t = tcfg();
+    if (t.paper === '58') return { page: '58mm auto', width: '50mm', font: n(t.fontSize) || 11, px: 210 };
+    if (t.paper === 'A4') return { page: 'A4', width: '180mm', font: n(t.fontSize) || 12, px: 520 };
+    return { page: '80mm auto', width: '74mm', font: n(t.fontSize) || 12, px: 290 };
+  };
+  const ticketHeader = (business, opt = {}) => {
+    const b = business || DB.state.meta.business, t = Object.assign({}, tcfg(), opt);
+    const c = v => `<div class="c">${esc(v)}</div>`;
+    const out = [];
+    const lg = t.logo || b.logo;
+    if (t.showLogo !== false && lg) out.push(`<img src="${esc(lg)}" alt="" style="max-width:${Math.min(100, Math.max(15, n(t.logoSize) || 60))}%;max-height:32mm;${t.grayscale !== false ? 'filter:grayscale(1) contrast(1.2);' : ''}">`);
+    out.push(`<div class="c b" style="font-size:1.35em">${esc(b.name)}</div>`);
+    if (t.showTaxDetail && b.legalName && b.legalName !== b.name) out.push(c(b.legalName));
+    String(t.header || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x => out.push(c(x)));
+    if (t.showAddress !== false && b.address) out.push(c(b.address));
+    const ph = [t.showPhone !== false && b.phone ? 'Tel. ' + b.phone : '', t.showCuit !== false && b.cuit ? 'CUIT ' + b.cuit : ''].filter(Boolean).join(' · ');
+    if (ph) out.push(c(ph));
+    if (t.showTaxDetail) {
+      const f = [b.ivaCondition, b.iibb ? 'IIBB ' + b.iibb : '', b.startDate ? 'Inicio act. ' + date(b.startDate) : ''].filter(Boolean).join(' · ');
+      if (f) out.push(c(f));
+    }
+    if (t.showContact !== false) {
+      const ct = [b.whatsapp ? 'WhatsApp ' + b.whatsapp : '', b.instagram ? 'IG ' + b.instagram : '', b.email || '', b.website || ''].filter(Boolean);
+      if (ct.length) out.push(c(ct.join(' · ')));
+    }
+    return out.join('');
+  };
+  const ticketFooter = (business, opt = {}) => {
+    const b = business || DB.state.meta.business, t = Object.assign({}, tcfg(), opt);
+    const lines = [b.ticketFooter || '¡Gracias por su compra!', ...String(t.footer2 || '').split('\n')].map(x => x.trim()).filter(Boolean);
+    return lines.map(x => `<div class="c">${esc(x)}</div>`).join('') + (t.showPowered !== false ? `<div class="c" style="font-size:.85em;margin-top:3px">Sistema ${esc(typeof Brand !== 'undefined' ? Brand.name() : 'VendiX')}</div>` : '');
+  };
+
+  const ticketHTML = (sale, business, opt) => {
     const b = business || (DB.state.meta.business);
     const qtyTxt = (i) => i.unit === 'kg'
       ? `${String(Math.round(n(i.qty) * 1000) / 1000).replace('.', ',')} kg x ${money(i.price)}/kg<br>`
       : `${esc(i.qty)} x `;
     const items = (sale.items || []).map(i => `
-      <tr><td>${qtyTxt(i)}${esc(i.name)}</td><td style="text-align:right">${money(typeof Sales !== 'undefined' ? Sales.line(i) : i.qty * i.price)}</td></tr>`).join('');
+      <tr><td>${qtyTxt(i)}${esc(i.name)}</td><td style="text-align:right">${money(typeof Sales !== 'undefined' && Sales.line ? Sales.line(i) : i.qty * i.price)}</td></tr>`).join('');
     const pays = Array.isArray(sale.payments) && sale.payments.length ? sale.payments : [{ method: sale.payment, amount: sale.total }];
-    printHTML(`
-      <div class="c b" style="font-size:16px">${esc(b.name)}</div>
-      <div class="c">${esc(b.address || '')}</div>
-      <div class="c">${esc(b.phone || '')} · ${esc(b.cuit || '')}</div>
+    return `
+      ${ticketHeader(b, opt)}
       <hr>
       <div class="r"><span>${esc(sale.number)}</span><span>${date(sale.date, true)}</span></div>
       <div class="r"><span>Cliente:</span><span>${esc(sale.customerName || 'Consumidor final')}</span></div>
       <hr>
-      <table>${items}</table>
+      <table style="width:100%">${items}</table>
       <hr>
       ${sale.discount ? `<div class="r"><span>Descuento</span><span>- ${money(sale.discount)}</span></div>` : ''}
-      <div class="r b" style="font-size:14px"><span>TOTAL</span><span>${money(sale.total)}</span></div>
+      <div class="r b" style="font-size:1.17em"><span>TOTAL</span><span>${money(sale.total)}</span></div>
       ${pays.map(p => `<div class="r"><span>${esc(p.method)}</span><span>${money(p.amount)}</span></div>`).join('')}
       ${n(sale.change) > 0 || (sale.paid && !sale.payments && n(sale.paid) > n(sale.total)) ? `<div class="r"><span>Entregó</span><span>${money(sale.paid)}</span></div><div class="r"><span>Vuelto</span><span>${money(sale.change != null ? sale.change : sale.paid - sale.total)}</span></div>` : ''}
       <hr>
-      <div class="c">${esc(b.ticketFooter || '¡Gracias por su compra!')}</div>
-      <div class="c">Sistema VendiX</div>
-      <br><br>`);
+      ${ticketFooter(b, opt)}`;
   };
+
+  const ticket = (sale, business) => printHTML(ticketHTML(sale, business) + '<br><br>');
 
   /* Hash interno determinista (demo): nunca guardamos la clave en texto plano */
   const hash = (str, salt = 'vendix2026') => {
@@ -222,5 +258,5 @@ const U = (() => {
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
-  return { uid, esc, n, money, dec, parseDate, date, today, now, download, toCSV, parseCSV, exportCSV, exportXLSX, readTable, modal, confirm, toast, printHTML, ticket, normalize, hash, clone };
+  return { uid, esc, n, money, dec, parseDate, date, today, now, download, toCSV, parseCSV, exportCSV, exportXLSX, readTable, modal, confirm, toast, printHTML, ticket, ticketHTML, ticketHeader, ticketFooter, ticketPaper, normalize, hash, clone };
 })();

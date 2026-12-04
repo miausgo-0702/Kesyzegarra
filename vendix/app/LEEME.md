@@ -1,6 +1,8 @@
 # VendiX · Sistema integral de gestión comercial
 
-Software de punto de venta e inventario para **kioscos, supermercados e hipermercados**.
+Software de punto de venta, inventario y gestión para **cualquier comercio**: kioscos, almacenes, supermercados,
+ferreterías, indumentaria, farmacias, verdulerías, carnicerías, bares, librerías, pet shops, distribuidoras y más.
+**100 % personalizable**: tu nombre, tu logo y tus colores en todo el sistema.
 Funciona en el navegador y no necesita internet (salvo para usarlo desde afuera del local).
 
 ---
@@ -254,6 +256,56 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 `_build\crear-instalador.ps1`: genera `VendiX-Setup.exe` y `VendiX-Actualizacion-<versión>.vxu`.
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
+
+## Personalización total (2.4.0)
+
+VendiX ahora se adapta a **cualquier comercio** y se ve con **tu marca** en todas las pantallas.
+Todo está en **Configuración** (los cambios se comparten con todas las PCs en modo red; se necesita el
+privilegio *Modificar configuración*).
+
+### Asistente de bienvenida
+En una instalación nueva, al ingresar con el usuario maestro aparece un asistente de 4 pasos:
+nombre del negocio y rubro → logo y colores (en vivo) → datos del ticket → empezar con los datos de
+ejemplo o **de cero**. Se puede volver a abrir desde *Configuración → Apariencia y marca*.
+
+### 🎨 Apariencia y marca
+- **Nombre del sistema y subtítulo** (por ejemplo «Luna POS · Indumentaria»): menú, pestaña del navegador,
+  pantalla de ingreso, terminal y pie del ticket.
+- **Logo**: PNG, JPG, SVG o WEBP (se optimiza solo). Se ve en el menú, el ingreso, la terminal, el ícono de
+  la pestaña, «Acerca de» y los tickets. Forma redondeada, circular o cuadrada; «logo + nombre» o «solo logo».
+- **Colores**: 14 paletas listas o colores propios (principal, secundario, menú, éxito, advertencia, peligro y fondo).
+  Botón **«Tomar colores del logo»**: arma la paleta automáticamente a partir de tu logo.
+- **Modo claro, oscuro o automático** (según Windows).
+- **Menú lateral** del color elegido, claro o en tono de la marca; **barra superior** clara, de color o igual al menú.
+- **Tipografía** (9 opciones), **tamaño de letra** y **bordes** más o menos redondeados.
+- Mensaje de bienvenida del panel (con `{negocio}` y `{usuario}`) y mensaje de la pantalla de ingreso.
+- Mostrar u ocultar el botón del Asistente IA y el indicador de la pistola.
+- **Vista previa en vivo** antes de guardar, y **exportar / importar el tema** para llevarlo a otra instalación.
+
+### 🗂 Rubro y menú
+- **17 rubros** (kiosco, almacén/súper, verdulería, carnicería, panadería, bar/restaurante, ferretería,
+  indumentaria, farmacia, cosmética, librería, electrónica, pet shop, bazar, distribuidora, servicios y general).
+  Al elegir uno te propone categorías, paleta, módulos a ocultar y balanza. Nada de lo cargado se borra.
+- **Menú a medida**: ocultá los módulos que no usás y cambiá el **nombre y el ícono** de cada uno
+  (por ejemplo «Carga de productos» → «👗 Prendas»).
+
+### 🧾 Ticket
+- Papel de **58 mm, 80 mm o A4**, tamaño de letra.
+- **Logo impreso** (tamaño ajustable, blanco y negro para térmicas) o un **logo propio para el ticket**.
+- Encabezado con líneas extra, dirección, teléfono, CUIT, WhatsApp, Instagram, email, web y
+  **datos fiscales** (razón social, condición de IVA, IIBB, inicio de actividades).
+- Pie con mensaje principal y líneas extra; mostrar u ocultar «Sistema VendiX».
+- **Vista previa** del ticket e **impresión de prueba**. El mismo encabezado se usa en remitos y cierres de caja.
+
+### 🏪 Datos del negocio
+Razón social, rubro, WhatsApp, email, web, redes, datos fiscales y **20 monedas** de América y Europa.
+
+### Correcciones
+- La **moneda elegida** ahora se respeta en todo el sistema (antes se mostraba siempre en pesos).
+- El **logo del ticket** ahora sí se imprime.
+- En el **celular**, el panel ya no queda más ancho que la pantalla.
+
+---
 
 ## Finanzas (2.3.2)
 

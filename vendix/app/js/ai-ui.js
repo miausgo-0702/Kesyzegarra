@@ -18,7 +18,7 @@ const AIUI = (() => {
       <div class="ai-panel" id="aiBox">
         <div class="ai-head">
           <div class="ai-logo">✨</div>
-          <div><b>Asistente VendiX</b><div class="ai-sub" id="aiSource">Asistente local · siempre disponible</div></div>
+          <div><b>Asistente ${U.esc(Brand.name())}</b><div class="ai-sub" id="aiSource">Asistente local · siempre disponible</div></div>
           <button class="ai-close" id="aiClose">×</button>
         </div>
         <div class="ai-tabs">

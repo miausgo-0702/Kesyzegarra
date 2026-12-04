@@ -16,7 +16,7 @@ App.register('consultas', {
     const draw = () => {
       root.innerHTML = `
         ${App.pageHead('Consultas y reportes', 'Analizá ventas, stock, rentabilidad y movimientos', `
-          <button class="btn" id="aiAdvisor" style="border-color:#c4b5fd;color:#7c3aed">✨ Asesoría IA</button>
+          <button class="btn" id="aiAdvisor" style="border-color:var(--accent);color:var(--accent)">✨ Asesoría IA</button>
           <button class="btn" id="expAll">⬆ Exportar todo a Excel</button>`)}
         <div class="tabs">
           ${[['ventas', 'Resumen de ventas'], ['productos', 'Productos más vendidos'], ['stock', 'Inventario y stock'],

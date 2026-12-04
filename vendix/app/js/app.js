@@ -32,6 +32,7 @@ const App = (() => {
 
   const go = (id, params = {}) => {
     if (!modules[id]) { U.toast('Módulo no disponible: ' + id, 'err'); return; }
+    if (Brand.isHidden(id)) { U.toast('Ese módulo está oculto (Configuración → Apariencia → Menú)', 'warn'); return; }
     if (!Auth.can('module:' + id)) {
       if (!Auth.current()) Auth.guard();
       else U.toast('No tenés permiso para acceder a este módulo', 'err');
@@ -53,22 +54,34 @@ const App = (() => {
     if (mob) mob.style.display = DB.shared && Auth.can('module:movil') ? '' : 'none';
   }
 
+  const allowed = id => Auth.can('module:' + id) && !Brand.isHidden(id);
+
   const render = () => {
+    Brand.apply();
     if (!Auth.current()) { Auth.guard(); return; }
-    if (current === 'dashboard' && !Auth.can('module:dashboard')) {
-      const first = nav.find(n => n.id && Auth.can('module:' + n.id));
+    if (current === 'dashboard' && !allowed('dashboard')) {
+      const first = nav.find(n => n.id && allowed(n.id));
       if (first) current = first.id;
     }
-    if (!Auth.can('module:' + current)) {
+    if (!allowed(current)) {
       current = 'dashboard';
-      if (!Auth.can('module:dashboard')) current = (nav.find(n => n.id && Auth.can('module:' + n.id)) || {}).id || current;
+      if (!allowed('dashboard')) current = (nav.find(n => n.id && allowed(n.id)) || {}).id || 'config';
     }
     const mod = modules[current] || modules.dashboard;
     updateSync();
     document.querySelectorAll('.nav-item').forEach(b => {
-      const ok = Auth.can('module:' + b.dataset.mod);
+      const ok = allowed(b.dataset.mod);
       b.style.display = ok ? '' : 'none';
       b.classList.toggle('active', b.dataset.mod === current);
+      const def = nav.find(n => n.id === b.dataset.mod) || {};
+      b.querySelector('.ico').textContent = Brand.navIcon(def.id, def.icon);
+      b.querySelector('.lbl').textContent = Brand.navLabel(def.id, def.label);
+    });
+    // Un título de grupo se oculta si no le queda ningún módulo visible
+    document.querySelectorAll('.nav-label').forEach(g => {
+      let el = g.nextElementSibling, any = false;
+      while (el && !el.classList.contains('nav-label')) { if (el.style.display !== 'none') any = true; el = el.nextElementSibling; }
+      g.style.display = any ? '' : 'none';
     });
     const userBtn = document.getElementById('userBtn');
     if (userBtn) {
@@ -77,7 +90,7 @@ const App = (() => {
       userBtn.title = (u.username || u.name) + (u.master ? ' · Usuario maestro' : ' · ' + ((Auth.ROLES[u.role] || {}).label || u.role || ''));
     }
     const crumb = document.getElementById('crumb');
-    if (crumb) crumb.innerHTML = `<b>${U.esc(mod.title || '')}</b>`;
+    if (crumb) crumb.innerHTML = `<b>${U.esc(Brand.navLabel(current, mod.title || ''))}</b>`;
     const root = document.getElementById('view');
     if (root._termCleanup) { root._termCleanup(); root._termCleanup = null; }
     document.body.classList.toggle('term-mode', current === 'terminal');
@@ -91,17 +104,14 @@ const App = (() => {
   const buildShell = () => {
     document.getElementById('app').innerHTML = `
       <aside class="sidebar">
-        <div class="brand">
-          <div class="brand-mark">V</div>
-          <div><div class="brand-name">VendiX</div><div class="brand-sub">Gestión integral v1.0</div></div>
-        </div>
+        <div class="brand" id="brandBox"></div>
         <nav>${nav.map(n => n.group
           ? `<div class="nav-label">${n.group}</div>`
-          : `<button class="nav-item" data-mod="${n.id}"><span class="ico">${n.icon}</span><span>${n.label}</span>${n.key ? `<span class="kbd">${n.key}</span>` : ''}</button>`).join('')}
+          : `<button class="nav-item" data-mod="${n.id}"><span class="ico">${n.icon}</span><span class="lbl">${n.label}</span>${n.key ? `<span class="kbd">${n.key}</span>` : ''}</button>`).join('')}
         </nav>
         <div class="sidebar-foot">
           <div style="display:flex;align-items:center;gap:7px" id="syncMode"><span style="color:#22c55e">●</span> Datos guardados localmente</div>
-          <div style="margin-top:5px">VendiX · <strong>Edición Completa</strong></div>
+          <div style="margin-top:5px" id="brandFoot"></div>
         </div>
       </aside>
       <div class="main">
@@ -140,14 +150,18 @@ const App = (() => {
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && document.querySelector('.sidebar.open')) document.querySelector('.sidebar').classList.remove('open');
       const map = { F1: 'terminal', F2: 'ventas', F3: 'productos', F4: 'compras', F5: 'remitos', F6: 'consultas', F7: 'importar' };
-      if (map[e.key]) { e.preventDefault(); go(map[e.key]); }
+      if (map[e.key] && !document.getElementById('vendixLogin')) { e.preventDefault(); if (!Brand.isHidden(map[e.key])) go(map[e.key]); }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); gs.focus(); }
       if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); AIUI.toggle(); }
     });
 
     const hash = location.hash.replace('#', '').split('/')[0];
     current = modules[hash] ? hash : 'dashboard';
+    Brand.apply(true);
   };
+
+  /* Nombre de archivo a partir del nombre del negocio (respaldos y exportaciones) */
+  const fileSlug = () => (String((DB.state.meta.business || {}).name || 'negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'negocio');
 
   const pageHead = (title, subtitle, actions = '') =>
     `<div class="page-head"><div><h1>${title}</h1><p>${subtitle}</p></div><div class="actions">${actions}</div></div>`;
@@ -239,7 +253,8 @@ const App = (() => {
   };
 
   const quickMenu = () => {
-    const item = (a, label, perm) => Auth.can(perm) ? `<button class="btn block" data-a="${a}">${label}</button>` : '';
+    const mods = { terminal: 'terminal', 'nueva-venta': 'ventas', 'nuevo-producto': 'productos', 'nueva-compra': 'compras', 'nuevo-remito': 'remitos', importar: 'importar' };
+    const item = (a, label, perm) => Auth.can(perm) && !(mods[a] && Brand.isHidden(mods[a])) ? `<button class="btn block" data-a="${a}">${label}</button>` : '';
     return U.modal({
       title: 'Accesos rápidos', size: 'sm',
       body: `<div style="display:grid;gap:8px">
@@ -251,14 +266,16 @@ const App = (() => {
       ${item('importar', '⇪ Importar desde Excel', 'module:importar')}
       ${item('ia', '✨ Asistente IA', 'module:dashboard')}
       ${item('scanner', '📡 Pistola láser', 'module:config')}
+      ${item('apariencia', '🎨 Apariencia y marca', 'module:config')}
       ${item('backup', '💾 Descargar respaldo', 'action:export')}
     </div>`,
     onOpen: (el, close) => {
       el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
         const a = b.dataset.a; close();
-        if (a === 'backup') { U.download(`respaldo-kiosco-${U.today()}.json`, JSON.stringify(DB.state, null, 2), 'application/json'); U.toast('Respaldo descargado', 'ok'); return; }
+        if (a === 'backup') { U.download(`respaldo-${fileSlug()}-${U.today()}.json`, JSON.stringify(DB.state, null, 2), 'application/json'); U.toast('Respaldo descargado', 'ok'); return; }
         if (a === 'ia') { AIUI.open(); return; }
         if (a === 'scanner') { Scanner.openPanel(); return; }
+        if (a === 'apariencia') { App.configTab = 'apariencia'; go('config'); return; }
         go(a === 'terminal' ? 'terminal' : a === 'nueva-venta' ? 'ventas' : a === 'nuevo-producto' ? 'productos' : a === 'nueva-compra' ? 'compras' : a === 'nuevo-remito' ? 'remitos' : 'importar');
         setTimeout(() => { const f = document.querySelector('[data-action="new"]'); if (f) f.click(); }, 120);
       });
@@ -266,5 +283,5 @@ const App = (() => {
     });
   };
 
-  return { modules, register, go, render, buildShell, pageHead, empty, badgeStatus, modalProductPicker, globalSearch, userMenu, get current() { return current; } };
+  return { modules, register, go, render, buildShell, pageHead, empty, badgeStatus, modalProductPicker, globalSearch, userMenu, fileSlug, nav, configTab: null, get current() { return current; } };
 })();

@@ -142,13 +142,15 @@ const Auth = (() => {
     loginModal = null;
     const remembered = (() => { try { return !!localStorage.getItem(REMEMBER_KEY); } catch (e) { return false; } })();
     loginModal = U.modal({
-      title: '🔒 VendiX · Ingreso al sistema',
+      title: '🔒 ' + U.esc(typeof Brand !== 'undefined' ? Brand.name() : 'VendiX') + ' · Ingreso al sistema',
       size: 'sm', closable: false,
-      body: `<p class="muted" style="margin:0 0 16px">Ingresá con tu usuario y PIN para continuar.</p>
+      body: `<div class="login-brand">${typeof Brand !== 'undefined' ? Brand.markHTML('login-logo') : ''}
+          <h3>${U.esc((DB.state && DB.state.meta.business.name) || 'VendiX')}</h3>
+          <p>${U.esc((typeof Brand !== 'undefined' && Brand.get().loginMessage) || 'Ingresá con tu usuario y PIN para continuar.')}</p></div>
         <div class="field"><label>Usuario</label><input id="lqUser" autocomplete="username" autofocus value="${remembered ? U.esc(MASTER_USER) : ''}"></div>
         <div class="field"><label>PIN / Contraseña</label><input id="lqPin" type="password" autocomplete="current-password" placeholder="••••"></div>
         <label style="display:flex;gap:7px;align-items:center;font-size:12px;margin-top:4px"><input type="checkbox" id="lqRemember" ${remembered ? 'checked' : ''}> Recordarme en esta PC</label>
-        <div id="lqErr" class="muted" style="color:#dc2626;min-height:18px;margin-top:8px;font-size:12px"></div>
+        <div id="lqErr" class="muted" style="color:var(--red);min-height:18px;margin-top:8px;font-size:12px"></div>
         <div class="term-note" style="margin-top:6px">Si no tenés usuario, pedíselo al administrador del sistema.</div>`,
       footer: `<button class="btn primary block" id="lqOk">Ingresar</button>`,
       onOpen: (el) => {

@@ -28,6 +28,9 @@ const FinAnalisis = (() => {
     { id: 'unidades', label: 'Unidades', money: false },
     { id: 'tickets', label: 'Tickets', money: false }
   ];
+  const BC = () => Brand.c('primary');
+  const TRK = () => (Brand.isDark() ? '#2a3344' : '#eef2f7');
+  const SURF = () => (Brand.isDark() ? '#161b24' : '#ffffff');
   const PAY_COL = { 'Efectivo': '#16a34a', 'Tarjeta débito': '#2563eb', 'Tarjeta crédito': '#7c3aed', 'Transferencia': '#0891b2', 'Mercado Pago': '#0ea5e9', 'Cuenta corriente': '#d97706', 'Nota de crédito': '#94a3b8' };
   const DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const DOWL = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'];
@@ -183,16 +186,16 @@ const FinAnalisis = (() => {
     const lab = (i) => bucket > 1 ? (labels[i] === 0 ? 'Hoy' : dayLabel(labels[i])) : dayLabel(labels[i]);
     const noteAt = {}; notes.forEach(nt => { (noteAt[nt.b] = noteAt[nt.b] || []).push(nt); });
     host.innerHTML = `<svg width="${W}" height="${H}" class="fa-mc" role="img" aria-label="Gráfico de evolución">
-      <defs><linearGradient id="faMcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".26"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>
+      <defs><linearGradient id="faMcG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BC()}" stop-opacity=".26"/><stop offset="1" stop-color="${BC()}" stop-opacity="0"/></linearGradient></defs>
       ${ticks.map((t, k) => `<line x1="${pl}" x2="${W - pr}" y1="${Y(t)}" y2="${Y(t)}" class="${Math.abs(t) < 1e-9 ? 'fa-zero' : 'fa-grid'}"/><text x="${pl - 8}" y="${Y(t) + 3.5}" text-anchor="end" class="fa-ax">${tl(t)}</text>`).join('')}
       ${Array.from({ length: xT }, (_, k) => { const i = Math.round((k / Math.max(1, xT - 1)) * (n - 1)); return `<text x="${X(i)}" y="${H - 8}" text-anchor="${k === 0 ? 'start' : k === xT - 1 ? 'end' : 'middle'}" class="fa-ax">${lab(i)}</text>`; }).join('')}
       ${Object.keys(noteAt).map(b => `<g class="fa-note"><line x1="${X(+b)}" x2="${X(+b)}" y1="${pt}" y2="${pt + ih}" stroke="${noteAt[b][0].color}" stroke-opacity=".45" stroke-dasharray="2 3"/><circle cx="${X(+b)}" cy="${pt + 2}" r="3.5" fill="${noteAt[b][0].color}"/></g>`).join('')}
       ${prev ? `<path d="${smooth(prev)}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
       <path d="${curD} L${X(n - 1)},${base} L${X(0)},${base}Z" fill="url(#faMcG)" class="fa-in"/>
-      <path d="${curD}" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" pathLength="1" class="fa-draw"/>
-      <circle cx="${X(n - 1)}" cy="${Y(cur[n - 1])}" r="4" fill="#2563eb"/>
-      <circle cx="${X(n - 1)}" cy="${Y(cur[n - 1])}" r="4" fill="#2563eb" class="fa-ping" style="transform-origin:${X(n - 1)}px ${Y(cur[n - 1])}px"/>
-      <g class="fa-cross" style="display:none"><line y1="${pt}" y2="${pt + ih}" stroke="#cbd5e1"/>${prev ? '<circle class="cp" r="3.5" fill="#fff" stroke="#94a3b8" stroke-width="2"/>' : ''}<circle class="cc" r="5" fill="#fff" stroke="#2563eb" stroke-width="2.5"/></g>
+      <path d="${curD}" fill="none" stroke="${BC()}" stroke-width="2.4" stroke-linecap="round" pathLength="1" class="fa-draw"/>
+      <circle cx="${X(n - 1)}" cy="${Y(cur[n - 1])}" r="4" fill="${BC()}"/>
+      <circle cx="${X(n - 1)}" cy="${Y(cur[n - 1])}" r="4" fill="${BC()}" class="fa-ping" style="transform-origin:${X(n - 1)}px ${Y(cur[n - 1])}px"/>
+      <g class="fa-cross" style="display:none"><line y1="${pt}" y2="${pt + ih}" stroke="#cbd5e1"/>${prev ? '<circle class="cp" r="3.5" fill="' + SURF() + '" stroke="#94a3b8" stroke-width="2"/>' : ''}<circle class="cc" r="5" fill="${SURF()}" stroke="${BC()}" stroke-width="2.5"/></g>
       <rect x="${pl}" y="0" width="${iw}" height="${H}" fill="transparent" class="fa-hit"/>
     </svg><div class="fa-tip" style="display:none"></div>`;
     const svg = host.querySelector('svg'), tip = host.querySelector('.fa-tip'), cross = svg.querySelector('.fa-cross');
@@ -204,7 +207,7 @@ const FinAnalisis = (() => {
       const d = prev ? pct(cur[i], prev[i]) : 0;
       const when = bucket > 1 ? `${dayLabel(labels[i] + bucket - 1)} – ${dayLabel(labels[i])}` : dayLabel(labels[i], true);
       tip.innerHTML = `<div class="t-when">${when}</div>
-        <div class="t-row"><span><i style="background:#2563eb"></i>Este período</span><b>${fmtVal(cur[i], isMoney)}</b></div>
+        <div class="t-row"><span><i style="background:${BC()}"></i>Este período</span><b>${fmtVal(cur[i], isMoney)}</b></div>
         ${prev ? `<div class="t-row prev"><span><i class="dash"></i>Anterior</span><b>${fmtVal(prev[i], isMoney)}</b></div>
         <div class="t-d ${d >= 0 ? 'good' : 'bad'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d) >= 9999 ? 'nuevo' : Math.abs(d).toFixed(0) + '%'}</div>` : ''}
         ${(noteAt[i] || []).map(nt => `<div class="t-note"><i style="background:${nt.color}"></i>${esc(nt.text)}</div>`).join('')}`;
@@ -344,12 +347,12 @@ const FinAnalisis = (() => {
             <div class="fa-kl">${m.label}${st.metric === m.id ? '<i></i>' : ''}</div>
             <div class="fa-kv ${m.id === 'neto' && cur(m.id) < 0 ? 'neg' : ''}">${tw(cur(m.id), m.money ? 'm' : 'n')}</div>
             ${delta(pct(cur(m.id), prev(m.id)), { lowGood: m.lowGood })}
-            <div class="fa-ksp">${spark(kpiSpark(m.id), 96, 34, m.id === 'gastos' ? '#dc2626' : '#2563eb', true)}</div>
+            <div class="fa-ksp">${spark(kpiSpark(m.id), 96, 34, m.id === 'gastos' ? '#dc2626' : BC(), true)}</div>
           </button>`).join('')}
           <div class="fa-kpi fa-ring-card">
             <div class="fa-kl">Margen</div>
             <div class="fa-ring-row"><div class="fa-kv">${tw(marg, 'p')}</div>
-              <svg width="44" height="44" viewBox="0 0 42 42" class="fa-ring"><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" stroke="#eef2f7"/><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" stroke-linecap="round" stroke="#2563eb" stroke-dasharray="${(2 * Math.PI * 16).toFixed(2)}" stroke-dashoffset="${(2 * Math.PI * 16 * (1 - Math.max(0, Math.min(1, marg / 60)))).toFixed(2)}"/></svg></div>
+              <svg width="44" height="44" viewBox="0 0 42 42" class="fa-ring"><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" stroke="${TRK()}"/><circle cx="21" cy="21" r="16" fill="none" stroke-width="5" stroke-linecap="round" stroke="${BC()}" stroke-dasharray="${(2 * Math.PI * 16).toFixed(2)}" stroke-dashoffset="${(2 * Math.PI * 16 * (1 - Math.max(0, Math.min(1, marg / 60)))).toFixed(2)}"/></svg></div>
             ${delta(marg - margP, { suffix: ' pts' })}
             <div class="fa-kfoot">${num(tk)} tickets · promedio ${money0(tkAvg)}</div>
           </div>
@@ -360,7 +363,7 @@ const FinAnalisis = (() => {
             <div class="fa-ph"><div><h3>${metObj.label} en el tiempo</h3><div class="fa-sub">${fp ? esc(fp.name) : 'Todo el negocio'} · ${rg.bucket > 1 ? `de a ${rg.bucket} días` : 'por día'}</div></div>
               <label class="fa-sw"><button type="button" role="switch" aria-checked="${st.compare}" data-compare class="${st.compare ? 'on' : ''}"><span></span></button>Período anterior</label></div>
             <div class="fa-chart" data-chart></div>
-            <div class="fa-legend"><span><i style="background:#2563eb"></i>Este período</span>${st.compare ? '<span><i class="dash"></i>Período anterior</span>' : ''}${notes.some(n => n.color === '#dc2626') ? '<span><i style="background:#dc2626;border-radius:50%"></i>Gasto grande</span>' : ''}${notes.some(n => n.color === '#16a34a') ? '<span><i style="background:#16a34a;border-radius:50%"></i>Mejor día</span>' : ''}</div>
+            <div class="fa-legend"><span><i style="background:${BC()}"></i>Este período</span>${st.compare ? '<span><i class="dash"></i>Período anterior</span>' : ''}${notes.some(n => n.color === '#dc2626') ? '<span><i style="background:#dc2626;border-radius:50%"></i>Gasto grande</span>' : ''}${notes.some(n => n.color === '#16a34a') ? '<span><i style="background:#16a34a;border-radius:50%"></i>Mejor día</span>' : ''}</div>
           </section>
           <section class="fa-panel">
             <div class="fa-ph"><div><h3>En vivo</h3><div class="fa-sub">Últimos movimientos</div></div>
@@ -387,7 +390,7 @@ const FinAnalisis = (() => {
             <div class="fa-ph"><div><h3>Medios de pago</h3><div class="fa-sub">Cómo te pagaron</div></div></div>
             <div class="fa-donut-wrap">${payL.length ? (() => {
               const r = 46, c = 2 * Math.PI * r; let acc = 0;
-              return `<div class="fa-donut"><svg width="124" height="124" viewBox="0 0 120 120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="${r}" fill="none" stroke-width="14" stroke="#eef2f7"/>
+              return `<div class="fa-donut"><svg width="124" height="124" viewBox="0 0 120 120" style="transform:rotate(-90deg)"><circle cx="60" cy="60" r="${r}" fill="none" stroke-width="14" stroke="${TRK()}"/>
                 ${payL.map(([k, v], i) => { const s = v / payT; const el = `<circle data-pi="${i}" cx="60" cy="60" r="${r}" fill="none" stroke-width="14" stroke="${PAY_COL[k] || '#64748b'}" stroke-dasharray="${Math.max(0, s * c - 2).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-acc * c).toFixed(2)}"/>`; acc += s; return el; }).join('')}</svg>
                 <div class="fa-dc"><b data-dv>${compact(payT)}</b><span data-dl>cobrado</span></div></div>
                 <div class="fa-dleg">${payL.map(([k, v], i) => `<div data-pi="${i}" data-pv="${(v / payT * 100).toFixed(0)}%" data-pk="${esc(k)}"><i style="background:${PAY_COL[k] || '#64748b'}"></i><span>${Sales.icon(k)} ${esc(k)}</span><b>${(v / payT * 100).toFixed(0)}%</b></div>`).join('')}</div>`;
@@ -398,10 +401,10 @@ const FinAnalisis = (() => {
             <div class="fa-heat-wrap">
               <div class="fa-heat">${cells.map(col => `<div>${col.map(c => {
                 const k = c.v === null ? -1 : c.v <= 0 ? 0 : Math.pow(c.v / hMax, 0.6);
-                return `<span class="${k < 0 ? 'off' : ''}" data-hv="${c.v === null ? '' : c.v}" data-hd="${c.da}" style="${k > 0 ? `background:color-mix(in srgb,#2563eb ${Math.round(18 + k * 82)}%,#eef2f7)` : ''}"></span>`;
+                return `<span class="${k < 0 ? 'off' : ''}" data-hv="${c.v === null ? '' : c.v}" data-hd="${c.da}" style="${k > 0 ? `background:color-mix(in srgb,${BC()} ${Math.round(18 + k * 82)}%,${TRK()})` : ''}"></span>`;
               }).join('')}</div>`).join('')}</div>
               <div class="fa-heat-foot"><span data-hinfo><b>${compact(actTot)}</b> vendidos en 6 meses</span>
-                <span class="fa-scale">Menos${[0.05, 0.3, 0.55, 0.8, 1].map(k => `<i style="background:color-mix(in srgb,#2563eb ${Math.round(18 + k * 82)}%,#eef2f7)"></i>`).join('')}Más</span></div>
+                <span class="fa-scale">Menos${[0.05, 0.3, 0.55, 0.8, 1].map(k => `<i style="background:color-mix(in srgb,${BC()} ${Math.round(18 + k * 82)}%,${TRK()})"></i>`).join('')}Más</span></div>
               <div class="fa-minis">
                 <div><small>Racha</small><b>${streak} ${streak === 1 ? 'día' : 'días'}</b><span>seguidos vendiendo</span></div>
                 <div><small>Mejor día</small><b>${compact(bestDay.v)}</b><span>${bestDay.v ? dayLabel(bestDay.da, true) : '—'}</span></div>
@@ -437,7 +440,7 @@ const FinAnalisis = (() => {
                   <td class="num"><b class="mono">${money0(r.ventas)}</b><div class="fa-d ${r.delta >= 0 ? 'good' : 'bad'}">${r.delta >= 0 ? '+' : '−'}${Math.abs(r.delta) >= 9999 ? 'nuevo' : Math.abs(r.delta).toFixed(0) + '%'}</div></td>
                   <td class="num mono ${r.ganancia < 0 ? 'neg' : ''}">${money0(r.ganancia)}</td>
                   <td class="num"><div class="fa-mg"><div><i style="width:${Math.max(0, Math.min(100, r.margen * 1.6))}%"></i></div><span>${r.margen.toFixed(0)}%</span></div></td>
-                  <td class="num">${spark(r.sp, 84, 24, r.delta >= 0 ? '#2563eb' : '#dc2626')}</td></tr>`;
+                  <td class="num">${spark(r.sp, 84, 24, r.delta >= 0 ? BC() : '#dc2626')}</td></tr>`;
               }).join('') || `<tr><td colspan="7"><p class="fa-empty">${st.q ? 'Ningún producto coincide.' : 'Sin ventas de productos en el período.'}</p></td></tr>`}
             </tbody></table></div>
             ${shown.length > 12 ? `<div class="fa-more"><button type="button" class="btn sm" data-all>${st.all ? 'Ver menos' : `Ver los ${shown.length} productos`}</button></div>` : ''}
@@ -548,7 +551,7 @@ const FinAnalisis = (() => {
   };
 
   const toast = (host, title, body) => {
-    const bits = Array.from({ length: 22 }, (_, i) => `<span style="--dx:${((Math.random() - .5) * 220).toFixed(0)}px;--dy:${(-60 - Math.random() * 120).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;background:${['#2563eb', '#16a34a', '#7c3aed', '#d97706', '#0ea5e9'][i % 5]};animation-delay:${(Math.random() * .2).toFixed(2)}s"></span>`).join('');
+    const bits = Array.from({ length: 22 }, (_, i) => `<span style="--dx:${((Math.random() - .5) * 220).toFixed(0)}px;--dy:${(-60 - Math.random() * 120).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;background:${[BC(), '#16a34a', '#7c3aed', '#d97706', '#0ea5e9'][i % 5]};animation-delay:${(Math.random() * .2).toFixed(2)}s"></span>`).join('');
     const el = document.createElement('div');
     el.className = 'fa-toast'; el.setAttribute('role', 'status');
     el.innerHTML = `<div class="fa-conf">${bits}</div><div class="fa-tbox"><span class="ic">🏆</span><div><b>${esc(title)}</b><div>${esc(body)}</div></div><button type="button" aria-label="Cerrar">✕</button></div>`;

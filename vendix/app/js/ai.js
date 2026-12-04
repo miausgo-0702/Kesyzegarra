@@ -213,7 +213,7 @@ const AI = (() => {
     if (!('Notification' in window)) return { ok: false, text: 'Este navegador no admite notificaciones.' };
     const p = await Notification.requestPermission();
     if (p === 'granted') {
-      notify('🔔 Notificaciones activadas', 'VendiX te va a avisar cuando falte stock.');
+      notify('🔔 Notificaciones activadas', Brand.name() + ' te va a avisar cuando falte stock.');
       return { ok: true, text: 'Notificaciones activadas. Te avisamos cuando quede poco stock.' };
     }
     return { ok: false, text: 'No se concedió permiso. Los avisos seguirán apareciendo dentro de la app.' };
@@ -241,7 +241,7 @@ const AI = (() => {
       const s = supplierOf(p);
       return '• ' + p.name + ' — quedan ' + U.dec(p.stock, 0) + ' u.' + (s && s.phone ? ' | ' + s.name + ': ' + s.phone : '');
     }).join('\n');
-    const channel = notify('⚠️ VendiX · Poco stock', lines);
+    const channel = notify('⚠️ ' + Brand.name() + ' · Poco stock', lines);
     return { count: low.length, notified: fresh.length, channel };
   };
 
@@ -341,7 +341,7 @@ const AI = (() => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), (cfg.timeout || 20) * 1000);
     try {
-      const sys = `Sos un asistente de gestión comercial para un kiosco/supermercado. Respondé en español, de forma breve, concreta y accionable. Usá estos datos actuales del negocio: ${JSON.stringify(snapshot())}. Si te falta información, decilo. No inventes cifras.`;
+      const sys = `Sos un asistente de gestión comercial para un comercio del rubro ${(Brand.RUBROS[DB.state.meta.business.rubro] || Brand.RUBROS.general).label.toLowerCase()} llamado "${DB.state.meta.business.name}". Respondé en español, de forma breve, concreta y accionable. Usá estos datos actuales del negocio: ${JSON.stringify(snapshot())}. Si te falta información, decilo. No inventes cifras.`;
       const res = await fetch(endpoint, {
         method: 'POST', signal: ctrl.signal,
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (cfg.apiKey || '') },

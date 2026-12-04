@@ -1,19 +1,23 @@
 App.register('config', {
   title: 'Configuración',
   render(root) {
-    let tab = 'negocio';
+    let tab = App.configTab || 'negocio';
+    App.configTab = null;
 
     const draw = () => {
       root.innerHTML = `
         ${App.pageHead('Configuración', 'Personalizá el sistema según tu negocio', Auth.can('module:usuarios') ? '<button class="btn primary" id="cfgUsers">👥 Usuarios y privilegios</button>' : '')}
         <div class="tabs">
-          ${[['negocio', 'Datos del negocio'], ['precios', '💲 Precios'], ...(Auth.isMaster || Auth.can('*') ? [['update', '🔄 Actualizar VendiX']] : []), ['ia', '✨ Asistente IA'], ['respaldo', 'Respaldo y restauración'], ['logs', 'Historial de actividad'], ['info', 'Acerca de']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-t="${id}">${l}</button>`).join('')}
+          ${[['negocio', '🏪 Datos del negocio'], ['apariencia', '🎨 Apariencia y marca'], ['rubro', '🗂 Rubro y menú'], ['ticket', '🧾 Ticket'], ['precios', '💲 Precios'], ...(Auth.isMaster || Auth.can('*') ? [['update', '🔄 Actualizar VendiX']] : []), ['ia', '✨ Asistente IA'], ['respaldo', 'Respaldo y restauración'], ['logs', 'Historial de actividad'], ['info', 'Acerca de']].map(([id, l]) => `<button class="tab ${tab === id ? 'active' : ''}" data-t="${id}">${l}</button>`).join('')}
         </div><div id="cfgBody"></div>`;
-      root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+      root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; Brand.apply(true); draw(); });
       const cu = root.querySelector('#cfgUsers');
       if (cu) cu.onclick = () => App.go('usuarios');
       const b = root.querySelector('#cfgBody');
       if (tab === 'negocio') negocio(b);
+      else if (tab === 'apariencia') Apariencia.appearance(b);
+      else if (tab === 'rubro') Apariencia.rubroMenu(b);
+      else if (tab === 'ticket') Apariencia.ticketTab(b);
       else if (tab === 'precios') precios(b);
       else if (tab === 'update') actualizar(b);
       else if (tab === 'ia') ia(b);
@@ -189,40 +193,62 @@ App.register('config', {
 
     const negocio = (b) => {
       const biz = DB.state.meta.business;
-      b.innerHTML = `<div class="grid g2"><div class="card"><div class="card-head"><h2>Datos del negocio</h2></div><div class="card-body">
-        <div class="field"><label>Nombre / Razón social</label><input id="bName" value="${U.esc(biz.name)}"></div>
-        <div class="field"><label>Dirección</label><input id="bAddr" value="${U.esc(biz.address)}"></div>
+      const f = (id, label, val, extra = '') => `<div class="field"><label>${label}</label><input id="${id}" value="${U.esc(val || '')}" ${extra}></div>`;
+      const rb = Brand.RUBROS[biz.rubro];
+      b.innerHTML = `<div class="grid g2" style="align-items:start">
+      <div class="card"><div class="card-head"><h2>🏪 Datos del negocio</h2></div><div class="card-body">
+        <div class="form-row">${f('bName', 'Nombre comercial (fantasía)', biz.name)}${f('bLegal', 'Razón social', biz.legalName, 'placeholder="Si es distinta del nombre"')}</div>
+        <div class="field"><label>Rubro</label><div style="display:flex;gap:8px;align-items:center"><div class="chip" style="margin:0;font-size:12px">${rb ? rb.icon + ' ' + U.esc(rb.label) : 'Sin elegir'}</div><button class="btn sm" id="bRubro">Cambiar rubro</button></div></div>
+        ${f('bAddr', 'Dirección', biz.address)}
+        <div class="form-row">${f('bPhone', 'Teléfono', biz.phone)}${f('bWa', 'WhatsApp', biz.whatsapp)}</div>
+        <div class="form-row">${f('bMail', 'Email', biz.email, 'type="email"')}${f('bWeb', 'Sitio web', biz.website, 'placeholder="www.minegocio.com"')}</div>
+        ${f('bIg', 'Instagram / redes', biz.instagram, 'placeholder="@minegocio"')}
+        <h3 style="font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:14px 0 10px">Datos fiscales</h3>
+        <div class="form-row">${f('bCuit', 'CUIT / RUT / RFC / NIT', biz.cuit)}
+          <div class="field"><label>Condición frente al IVA</label><select id="bIva">${['', 'Responsable Inscripto', 'Monotributista', 'Exento', 'Consumidor Final', 'No responsable'].concat(biz.ivaCondition && !['', 'Responsable Inscripto', 'Monotributista', 'Exento', 'Consumidor Final', 'No responsable'].includes(biz.ivaCondition) ? [biz.ivaCondition] : []).map(x => `<option value="${U.esc(x)}" ${x === (biz.ivaCondition || '') ? 'selected' : ''}>${x || '— Sin indicar —'}</option>`).join('')}</select></div></div>
+        <div class="form-row">${f('bIibb', 'Ingresos Brutos', biz.iibb)}${f('bStart', 'Inicio de actividades', biz.startDate, 'type="date"')}</div>
         <div class="form-row">
-          <div class="field"><label>Teléfono</label><input id="bPhone" value="${U.esc(biz.phone)}"></div>
-          <div class="field"><label>CUIT</label><input id="bCuit" value="${U.esc(biz.cuit)}"></div>
-        </div>
-        <div class="form-row">
-          <div class="field"><label>Moneda</label><select id="bCur">${['ARS', 'USD', 'EUR', 'CLP', 'UYU', 'BRL', 'MXN'].map(c => `<option ${c === biz.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+          <div class="field"><label>Moneda</label><select id="bCur">${Apariencia.CURRENCIES.concat(Apariencia.CURRENCIES.some(c => c[0] === biz.currency) ? [] : [[biz.currency, '']]).map(([c, l]) => `<option value="${U.esc(c)}" ${c === biz.currency ? 'selected' : ''}>${U.esc(c)}${l ? ' · ' + U.esc(l) : ''}</option>`).join('')}</select></div>
           <div class="field"><label>IVA por defecto (%)</label><input id="bTax" type="number" value="${U.n(biz.taxRate)}"></div>
         </div>
         <div class="field"><label>Mensaje del ticket</label><input id="bFoot" value="${U.esc(biz.ticketFooter)}"></div>
-        <button class="btn primary" id="saveBiz">Guardar cambios</button>
+        <button class="btn primary" id="saveBiz">💾 Guardar cambios</button>
       </div></div>
-      <div class="card"><div class="card-head"><h2>Logo del ticket</h2></div><div class="card-body">
-        ${biz.logo ? `<img src="${biz.logo}" style="max-width:180px;max-height:120px;display:block;margin-bottom:10px">` : '<div style="font-size:50px">🏪</div>'}
-        <input type="file" id="logoFile" accept="image/*" class="btn" style="width:100%">
-        <p class="muted" style="font-size:12px">Se imprimirá en la cabecera del comprobante.</p>
-        <button class="btn danger" id="delLogo">Quitar logo</button>
-      </div></div></div>`;
+      <div>
+        <div class="card"><div class="card-head"><h2>🖼 Logo</h2></div><div class="card-body" style="display:flex;gap:14px;align-items:center">
+          <div class="logo-prev">${biz.logo ? `<img src="${U.esc(biz.logo)}" alt="">` : '🏪'}</div>
+          <div><p class="muted" style="margin:0 0 8px;font-size:12px">Se muestra en el menú, el ingreso, la terminal, la pestaña del navegador y se imprime en los tickets.</p>
+          <label class="btn sm primary" style="cursor:pointer">📁 ${biz.logo ? 'Cambiar logo' : 'Subir logo'}<input type="file" id="logoFile" accept="image/*" hidden></label>
+          ${biz.logo ? '<button class="btn sm danger" id="delLogo">Quitar logo</button>' : ''}</div>
+        </div></div>
+        <div class="card mt16"><div class="card-head"><h2>✨ Personalización</h2></div><div class="card-body" style="display:grid;gap:8px">
+          <button class="btn block" data-go="apariencia">🎨 Colores, modo oscuro, tipografía y logo</button>
+          <button class="btn block" data-go="rubro">🗂 Rubro, módulos visibles y nombres del menú</button>
+          <button class="btn block" data-go="ticket">🧾 Diseño del ticket</button>
+          <button class="btn block" id="bWizard">🧭 Asistente de configuración inicial</button>
+        </div></div>
+      </div></div>`;
+      const v = id => b.querySelector('#' + id).value;
       b.querySelector('#saveBiz').onclick = () => {
-        DB.state.meta.business = {
-          name: b.querySelector('#bName').value.trim() || 'MI KIOSCO',
-          address: b.querySelector('#bAddr').value, phone: b.querySelector('#bPhone').value,
-          cuit: b.querySelector('#bCuit').value, currency: b.querySelector('#bCur').value,
-          taxRate: U.n(b.querySelector('#bTax').value), ticketFooter: b.querySelector('#bFoot').value, logo: biz.logo
-        };
-        DB.save(); DB.log('Configuración', 'Datos del negocio actualizados'); U.toast('Configuración guardada', 'ok'); App.render();
+        if (!Auth.require('action:settings')) return;
+        DB.state.meta.business = Object.assign({}, biz, {
+          name: v('bName').trim() || 'Mi Negocio', legalName: v('bLegal').trim(),
+          address: v('bAddr'), phone: v('bPhone'), whatsapp: v('bWa'), email: v('bMail').trim(), website: v('bWeb').trim(), instagram: v('bIg').trim(),
+          cuit: v('bCuit'), ivaCondition: v('bIva'), iibb: v('bIibb'), startDate: v('bStart'),
+          currency: v('bCur'), taxRate: U.n(v('bTax')), ticketFooter: v('bFoot')
+        });
+        DB.save(); DB.log('Configuración', 'Datos del negocio actualizados'); U.toast('Configuración guardada', 'ok'); Brand.apply(true); App.render();
       };
-      b.querySelector('#logoFile').onchange = e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = () => { biz.logo = r.result; DB.save(); U.toast('Logo guardado', 'ok'); draw(); }; r.readAsDataURL(f);
+      b.querySelector('#logoFile').onchange = async e => {
+        if (!Auth.require('action:settings')) return;
+        try { biz.logo = await Brand.readImage(e.target.files[0], 512); DB.save(); DB.log('Configuración', 'Logo actualizado'); U.toast('Logo guardado', 'ok'); Brand.apply(true); draw(); }
+        catch (er) { U.toast(er.message || 'No se pudo cargar la imagen', 'err'); }
       };
-      b.querySelector('#delLogo').onclick = () => { biz.logo = ''; DB.save(); draw(); };
+      const del = b.querySelector('#delLogo');
+      if (del) del.onclick = () => { if (!Auth.require('action:settings')) return; biz.logo = ''; DB.save(); Brand.apply(true); draw(); };
+      b.querySelector('#bRubro').onclick = () => { tab = 'rubro'; draw(); };
+      b.querySelectorAll('[data-go]').forEach(x => x.onclick = () => { tab = x.dataset.go; draw(); });
+      b.querySelector('#bWizard').onclick = () => { if (Auth.require('action:settings')) Apariencia.wizard(); };
     };
 
     const respaldo = (b) => {
@@ -250,7 +276,7 @@ App.register('config', {
         </div></div>`;
       const sn = b.querySelector('#syncNow'); if (sn) sn.onclick = async () => { const ok = await DB.pull(); U.toast(ok ? 'Sincronizado' : 'Error', ok ? 'ok' : 'err'); if (ok) App.render(); };
       b.querySelector('#mgOpen').onclick = () => { if (Auth.require('action:import', 'Necesitás permiso para importar datos')) Migrate.openModal(); };
-      b.querySelector('#dlBackup').onclick = () => { U.download(`respaldo-kiosco-${U.today()}.json`, JSON.stringify(DB.state, null, 2), 'application/json'); U.toast('Respaldo descargado', 'ok'); };
+      b.querySelector('#dlBackup').onclick = () => { U.download(`respaldo-${App.fileSlug()}-${U.today()}.json`, JSON.stringify(DB.state, null, 2), 'application/json'); U.toast('Respaldo descargado', 'ok'); };
       b.querySelector('#restoreFile').onchange = e => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader();
@@ -267,7 +293,7 @@ App.register('config', {
       b.querySelector('#resetAll').onclick = async () => {
         if (await U.confirm('Restablecer datos', '¿Borrar todos los datos y volver a los ejemplos iniciales?', 'Restablecer', true)) { DB.reset(); U.toast('Datos restablecidos', 'ok'); App.render(); }
       };
-      b.querySelector('#expAll').onclick = () => U.exportXLSX(`kiosco-completo-${U.today()}.xlsx`, {
+      b.querySelector('#expAll').onclick = () => U.exportXLSX(`${App.fileSlug()}-completo-${U.today()}.xlsx`, {
         Productos: DB.all('products').map(p => ({ Codigo: p.code, Barcode: p.barcode, Nombre: p.name, Categoria: DB.categoryName(p.category), Costo: p.cost, Precio: p.price, Stock: p.stock })),
         Clientes: DB.all('customers').map(c => ({ Nombre: c.name, DNI: c.dni, CUIT: c.cuit, Telefono: c.phone, Saldo: c.balance })),
         Proveedores: DB.all('suppliers').map(s => ({ Nombre: s.name, CUIT: s.cuit, Telefono: s.phone })),
@@ -285,23 +311,24 @@ App.register('config', {
     };
 
     const info = (b) => {
+      const bz = DB.state.meta.business, br = Brand.get();
       b.innerHTML = `<div class="card" style="max-width:700px"><div class="card-body" style="text-align:center;padding:35px">
-        <div style="font-size:56px">🏪</div><h1 style="margin:10px 0 4px">VendiX</h1>
-        <p class="muted">Sistema integral de gestión comercial · Versión 1.0</p>
+        <div style="display:flex;justify-content:center">${Brand.markHTML('login-logo')}</div>
+        <h1 style="margin:12px 0 4px">${U.esc(br.appName || 'VendiX')}</h1>
+        <p class="muted">${U.esc(br.tagline || 'Sistema integral de gestión comercial')} · Versión ${U.esc(DB.version || '2.4.0')}</p>
+        <p style="margin:6px 0 0">Licenciado para <b>${U.esc(bz.name)}</b>${bz.rubro && Brand.RUBROS[bz.rubro] ? ' · ' + Brand.RUBROS[bz.rubro].icon + ' ' + U.esc(Brand.RUBROS[bz.rubro].label) : ''}</p>
         <hr style="border:none;border-top:1px solid var(--line);margin:22px 0">
         <div style="text-align:left;line-height:1.9">
           <b>Módulos incluidos:</b><br>
-          ✅ Punto de venta rápido con lector de código de barras<br>
-          ✅ Carga y gestión de productos con Excel<br>
-          ✅ Compras y recepción de mercadería<br>
-          ✅ Remitos y entregas a clientes<br>
-          ✅ Consultas, reportes y rentabilidad<br>
-          ✅ Migración desde otros sistemas<br>
-          ✅ Asistente IA con búsquedas y asesoramiento<br>
-          ✅ Pistolas láser y lectura por cámara<br>
-          ✅ Clientes, proveedores, usuarios y respaldos
+          ✅ Punto de venta y terminal con lector de código de barras y balanza<br>
+          ✅ Productos, precios, compras, vencimientos y remitos<br>
+          ✅ Caja, finanzas, consultas, reportes y rentabilidad<br>
+          ✅ Clientes, proveedores, usuarios y privilegios<br>
+          ✅ Personalización total: logo, colores, modo oscuro, menú, rubro y ticket<br>
+          ✅ Asistente IA, cámaras, acceso móvil y uso en red<br>
+          ✅ Migración desde otros sistemas y respaldos
         </div>
-        <p class="muted" style="margin-top:22px;font-size:12px">Tus datos se guardan en el navegador de este equipo. Realizá respaldos periódicos desde la pestaña <b>Respaldo y restauración</b>.</p>
+        <p class="muted" style="margin-top:22px;font-size:12px">Realizá respaldos periódicos desde la pestaña <b>Respaldo y restauración</b>.</p>
       </div></div>`;
     };
 

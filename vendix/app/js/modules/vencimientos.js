@@ -52,7 +52,7 @@ App.register('vencimientos', {
       const lots = allLots(), live = lots.filter(x => !x.gone);
       const rows = filtered();
       root.innerHTML = `
-        ${App.pageHead('Vencimientos', 'Se cargan al recibir la mercadería (Compras). En <b style="color:#dc2626">rojo</b> lo que ya no tenemos: se vendió o se dio de baja.', `
+        ${App.pageHead('Vencimientos', 'Se cargan al recibir la mercadería (Compras). En <b style="color:var(--red)">rojo</b> lo que ya no tenemos: se vendió o se dio de baja.', `
           <button class="btn" data-act="print">🖨 Imprimir lista</button>
           <button class="btn" data-act="export">⬆ Exportar</button>
           <button class="btn primary" data-act="add">＋ Agregar vencimiento</button>`)}

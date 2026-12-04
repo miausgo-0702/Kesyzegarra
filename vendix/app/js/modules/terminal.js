@@ -564,8 +564,7 @@ App.register('terminal', {
 
     /* Remitos: listado, alta, impresión, entrega y facturación */
     const printRemito = r => U.printHTML(`
-      <div class="c b" style="font-size:16px">${U.esc(DB.state.meta.business.name)}</div>
-      <div class="c">${U.esc(DB.state.meta.business.address || '')} · ${U.esc(DB.state.meta.business.phone || '')}</div>
+      ${U.ticketHeader()}
       <hr><div class="c b" style="font-size:15px">REMITO ${U.esc(r.number)}</div><hr>
       <div class="r"><span>Fecha:</span><span>${U.date(r.date, true)}</span></div>
       <div class="r"><span>Señor/es:</span><span>${U.esc(r.customerName)}</span></div>
@@ -864,7 +863,7 @@ App.register('terminal', {
     root.innerHTML = `
       <div class="term" id="term">
         <header class="term-top no-print">
-          <div class="term-brand"><span class="term-logo">V</span><div><b>VendiX</b><small>TERMINAL DE VENTA</small></div></div>
+          <div class="term-brand">${Brand.markHTML('term-logo')}<div><b>${U.esc(DB.state.meta.business.name || Brand.name())}</b><small>${U.esc(Brand.navLabel('terminal', 'Terminal de venta').toUpperCase())}</small></div></div>
           <div class="term-clock" id="termClock"></div>
           <div class="term-top-actions">
             <button class="term-tool" id="termHistory">🧾 <span>Historial</span></button>

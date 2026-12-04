@@ -110,7 +110,7 @@ App.register('finanzas', {
       cobro: ['green', 'Cobro cta. cte.'], ingreso: ['green', 'Ingreso a caja'], retiro: ['', 'Retiro de caja'], merma: ['amber', 'Merma']
     };
     const pct = (a, b) => b ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '—';
-    const signed = (v) => `<span style="color:${v < 0 ? '#b91c1c' : v > 0 ? '#15803d' : 'inherit'};font-weight:700">${v < 0 ? '−' : v > 0 ? '+' : ''}${m(Math.abs(v))}</span>`;
+    const signed = (v) => `<span style="color:${v < 0 ? 'var(--red-ink)' : v > 0 ? 'var(--green-ink)' : 'inherit'};font-weight:700">${v < 0 ? '−' : v > 0 ? '+' : ''}${m(Math.abs(v))}</span>`;
 
     /* ---------- Gráfico de evolución ----------
        Barras redondeadas que suben al abrir, con un cartel que se desliza a la barra elegida.
@@ -272,7 +272,7 @@ App.register('finanzas', {
           <div class="kpi blue"><div class="k-ico">🧾</div><div class="k-label">Ventas netas</div><div class="k-value" style="font-size:21px">${m(r.neto)}</div><div class="k-foot">${r.tickets} ventas${r.devol ? ' · devoluciones ' + m(r.devol) : ''}</div></div>
           <div class="kpi purple"><div class="k-ico">💹</div><div class="k-label">Ganancia bruta</div><div class="k-value" style="font-size:21px">${m(r.bruta)}</div><div class="k-foot">Margen ${pct(r.bruta, r.neto)} sobre lo vendido</div></div>
           <div class="kpi red"><div class="k-ico">💸</div><div class="k-label">Gastos y mermas</div><div class="k-value" style="font-size:21px">${m(r.gastos + r.mermas)}</div><div class="k-foot">Gastos ${m(r.gastos)} · mermas ${m(r.mermas)}</div></div>
-          <div class="kpi ${r.ganancia >= 0 ? 'green' : 'red'}"><div class="k-ico">${r.ganancia >= 0 ? '✓' : '!'}</div><div class="k-label">Ganancia neta</div><div class="k-value" style="font-size:21px;color:${r.ganancia >= 0 ? '#15803d' : '#b91c1c'}">${r.ganancia < 0 ? '−' : ''}${m(Math.abs(r.ganancia))}</div><div class="k-foot">Lo que realmente quedó</div></div>
+          <div class="kpi ${r.ganancia >= 0 ? 'green' : 'red'}"><div class="k-ico">${r.ganancia >= 0 ? '✓' : '!'}</div><div class="k-label">Ganancia neta</div><div class="k-value" style="font-size:21px;color:${r.ganancia >= 0 ? 'var(--green-ink)' : 'var(--red-ink)'}">${r.ganancia < 0 ? '−' : ''}${m(Math.abs(r.ganancia))}</div><div class="k-foot">Lo que realmente quedó</div></div>
         </div>
         ${chartHTML(r)}
         <div class="grid g2" style="margin-bottom:16px">

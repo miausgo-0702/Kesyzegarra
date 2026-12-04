@@ -46,8 +46,7 @@ App.register('remitos', {
     };
 
     const printRemito = r => U.printHTML(`
-      <div class="c b" style="font-size:16px">${U.esc(DB.state.meta.business.name)}</div>
-      <div class="c">${U.esc(DB.state.meta.business.address || '')} · ${U.esc(DB.state.meta.business.phone || '')}</div>
+      ${U.ticketHeader()}
       <hr>
       <div class="c b" style="font-size:15px">REMITO ${U.esc(r.number)}</div><hr>
       <div class="r"><span>Fecha:</span><span>${U.date(r.date, true)}</span></div>

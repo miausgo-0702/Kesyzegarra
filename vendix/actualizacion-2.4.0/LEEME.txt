@@ -1,0 +1,38 @@
+﻿VendiX 2.4.0 - Actualizacion "Personalizacion total"
+====================================================
+
+Que trae:
+ - VendiX para CUALQUIER comercio: 17 rubros (kiosco, almacen/super, verduleria, carniceria,
+   panaderia, bar/restaurante, ferreteria, indumentaria, farmacia, cosmetica, libreria,
+   electronica, pet shop, bazar, distribuidora, servicios y general).
+ - Asistente de bienvenida para instalaciones nuevas: nombre, rubro, logo, colores, datos
+   del ticket y opcion de empezar de cero (sin los datos de ejemplo).
+ - Configuracion > Apariencia y marca: nombre del sistema, logo en todo el sistema
+   (menu, ingreso, terminal, icono de la pestana, tickets), 14 paletas o colores propios,
+   "Tomar colores del logo", modo claro/oscuro/automatico, estilo del menu y de la barra
+   superior, tipografia, tamano de letra, bordes, mensajes de bienvenida e ingreso,
+   vista previa en vivo y exportar/importar el tema.
+ - Configuracion > Rubro y menu: ocultar modulos y cambiar nombre e icono de cada uno.
+ - Configuracion > Ticket: papel 58/80 mm o A4, logo impreso, encabezado y pie a medida,
+   datos fiscales y redes, vista previa e impresion de prueba.
+ - Datos del negocio: razon social, condicion de IVA, IIBB, inicio de actividades,
+   WhatsApp, email, web, redes y 20 monedas.
+ - Correcciones: la moneda elegida ahora se respeta; el logo del ticket ahora se imprime;
+   en el celular el panel ya no queda mas ancho que la pantalla.
+
+Tus datos NO se tocan:
+ - Solo se reemplazan y agregan archivos del programa (2 nuevos: js/brand.js y
+   js/modules/apariencia.js). Productos, ventas, clientes, cajas y usuarios quedan igual.
+ - Las instalaciones que ya tienen su nombre de negocio NO ven el asistente de bienvenida
+   (se puede abrir a mano desde Configuracion > Apariencia y marca).
+ - La apariencia arranca igual que antes (azul VendiX) hasta que la cambies.
+
+Como generar el .vxu (igual que la 2.3.2):
+ 1. Descomprimi esta carpeta dentro de tu carpeta de desarrollo de VendiX
+    (la que tiene la carpeta _build con clave-privada.xml).
+ 2. Doble clic en FIRMAR.bat.
+ 3. Aparece VendiX-Actualizacion-2.4.0.vxu en esta misma carpeta.
+
+Como instalarlo:
+ Entra con el usuario maestro > Configuracion > Actualizar VendiX >
+ Elegir archivo de actualizacion > VendiX-Actualizacion-2.4.0.vxu

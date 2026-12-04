@@ -14,9 +14,11 @@ const DB = (() => {
     meta: {
       version: 1,
       business: {
-        name: 'MI KIOSCO', address: 'Av. Principal 1234', phone: '0342 4567890', cuit: '20-12345678-9',
-        currency: 'ARS', taxRate: 21, ticketFooter: '¡Gracias por su compra!', logo: ''
+        name: 'Mi Negocio', address: 'Av. Principal 1234', phone: '0342 4567890', cuit: '20-12345678-9',
+        currency: 'ARS', taxRate: 21, ticketFooter: '¡Gracias por su compra!', logo: '',
+        legalName: '', ivaCondition: '', iibb: '', startDate: '', email: '', website: '', instagram: '', whatsapp: '', rubro: ''
       },
+      brand: {},
       sequence: { sale: 0, purchase: 0, remito: 0, quote: 0, cash: 0 },
       ai: { enabled: false, endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', apiKey: '', timeout: 20 },
       scanner: { enabled: true, mode: 'auto', minLength: 4, interval: 45, sound: true, unknown: 'quick' },
@@ -145,6 +147,7 @@ const DB = (() => {
         state.meta.scanner = Object.assign({}, b.meta.scanner, state.meta.scanner || {});
         state.meta.pricing = Object.assign({}, b.meta.pricing, state.meta.pricing || {});
         state.meta.scale = Object.assign({}, b.meta.scale, state.meta.scale || {});
+        if (!state.meta.brand || typeof state.meta.brand !== 'object') state.meta.brand = {};
         collections.forEach(c => { if (!Array.isArray(state[c])) state[c] = []; });
       }
     } catch (e) { console.error(e); state = seed(); }
@@ -176,6 +179,7 @@ const DB = (() => {
     out.meta.scanner = Object.assign(b.meta.scanner, (s || {}).meta?.scanner || {});
     out.meta.pricing = Object.assign(b.meta.pricing, (s || {}).meta?.pricing || {});
     out.meta.scale = Object.assign(b.meta.scale, (s || {}).meta?.scale || {});
+    out.meta.brand = Object.assign({}, (s || {}).meta?.brand || {});
     collections.forEach(c => { if (!Array.isArray(out[c])) out[c] = []; });
     return out;
   };
@@ -234,7 +238,7 @@ const DB = (() => {
     const out = normalizeState(U.clone(r));
     collections.forEach(c => { out[c] = mergeList(b[c], l[c], r[c]); });
     if (out.logs.length > 500) out.logs.length = 500;
-    ['business', 'ai', 'scanner', 'pricing', 'scale'].forEach(k => { if (!same(l.meta[k], b.meta[k])) out.meta[k] = l.meta[k]; });
+    ['business', 'ai', 'scanner', 'pricing', 'scale', 'brand'].forEach(k => { if (!same(l.meta[k], b.meta[k])) out.meta[k] = l.meta[k]; });
 
     // Numeración: si otra PC usó el mismo número de comprobante, el de esta PC pasa al siguiente libre
     const seq = out.meta.sequence;
@@ -351,13 +355,13 @@ const DB = (() => {
     reloadAsked = true;
     const busy = typeof App !== 'undefined' && ['terminal', 'ventas'].includes(App.current) && document.querySelector('.term-cart-row, .cart-item');
     if (!busy) {
-      U.toast(`VendiX se actualizó a la versión ${v}. Recargando…`, 'ok');
+      U.toast(`${Brand.name()} se actualizó a la versión ${v}. Recargando…`, 'ok');
       setTimeout(() => location.reload(), 2500);
       return;
     }
     const bar = document.createElement('div');
     bar.className = 'update-bar';
-    bar.innerHTML = `🔄 VendiX se actualizó a la versión <b>${U.esc(v)}</b>. Terminá la venta en curso y tocá <button class="btn sm primary">Recargar ahora</button>`;
+    bar.innerHTML = `🔄 ${U.esc(Brand.name())} se actualizó a la versión <b>${U.esc(v)}</b>. Terminá la venta en curso y tocá <button class="btn sm primary">Recargar ahora</button>`;
     bar.querySelector('button').onclick = () => location.reload();
     document.body.appendChild(bar);
   };
