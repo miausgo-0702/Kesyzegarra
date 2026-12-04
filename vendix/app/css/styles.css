@@ -1152,3 +1152,19 @@ body.ai-page .ai-fab{display:none!important}
 .aic-input{min-height:36px;box-sizing:border-box}
 @media(max-width:600px){.aic-input{font-size:16px}}
 @media(max-width:600px){body.ai-open .ai-fab{display:none!important}.ai-panel{bottom:12px;height:calc(100dvh - 80px)}}
+/* Terminal con fotos grandes (ropa, calzado, accesorios) */
+html.term-photos .tt-img{height:112px;font-size:44px;background:var(--surface-2)}
+html.term-photos .tt-img img{max-height:none;height:100%;width:100%;object-fit:cover}
+html.term-photos .term-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+html.term-photos .tt-stock,html.term-photos .tt-badge{z-index:1;background:rgba(255,255,255,.92);border-radius:20px;padding:1px 7px}
+html[data-vx-theme=dark].term-photos .tt-stock,html[data-vx-theme=dark].term-photos .tt-badge{background:rgba(15,23,42,.85)}
+@media(max-width:600px){html.term-photos .term-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}html.term-photos .tt-img{height:88px}}
+/* 2.6 · IA local */
+.aim-sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.aic-sug.sm{font-size:12px;padding:6px 11px;min-height:0}
+.ia-can{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ia-can>div{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.ia-can>div>span{font-size:20px;line-height:1}
+.ia-can b{display:block;font-size:13px}.ia-can small{color:var(--muted);font-size:11.5px;line-height:1.4}
+.ia-try{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);max-height:360px;overflow:auto;font-size:13px}
+@media(max-width:600px){.ia-can{grid-template-columns:1fr}}

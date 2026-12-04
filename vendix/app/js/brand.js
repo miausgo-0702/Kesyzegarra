@@ -68,7 +68,7 @@ const Brand = (() => {
     mode: 'light', sidebarStyle: 'dark', topbar: 'light', font: 'system', fontSize: 14, radius: 12,
     loginMessage: '', welcome: '', aiFab: true, scannerPill: true,
     hiddenModules: [], navLabels: {}, setupDone: false,
-    density: 'normal', loginBg: '', loginDim: 45, customCSS: '', dashHidden: [], animations: true,
+    density: 'normal', loginBg: '', loginDim: 45, customCSS: '', dashHidden: [], animations: true, termPhotos: false,
     ticket: { paper: '80', showLogo: true, logo: '', logoSize: 60, grayscale: true, fontSize: 12, header: '', footer2: '', showCuit: true, showAddress: true, showPhone: true, showContact: true, showPowered: true, showTaxDetail: false }
   });
 
@@ -226,6 +226,7 @@ const Brand = (() => {
     const root = document.documentElement;
     root.setAttribute('data-density', b.density || 'normal');
     root.classList.toggle('no-anim', b.animations === false);
+    root.classList.toggle('term-photos', !!b.termPhotos);
     let cs = document.getElementById('vxCustomCSS');
     const css = String(b.customCSS || '').replace(/<\/?style[^>]*>/gi, '');
     if (css) { if (!cs) { cs = document.createElement('style'); cs.id = 'vxCustomCSS'; document.head.appendChild(cs); } if (cs.textContent !== css) cs.textContent = css; }

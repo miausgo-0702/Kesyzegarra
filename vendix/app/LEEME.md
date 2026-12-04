@@ -43,7 +43,7 @@ Al abrir VendiX aparece una pantalla de ingreso con **usuario y PIN**.
 - En modo red el **servidor** valida el usuario y el PIN: los PIN se guardan con PBKDF2 y sal
   propia, y nunca se envían a los navegadores. Tras 5 intentos fallidos se bloquea el ingreso un minuto.
 - El servidor también controla los privilegios al guardar: solo un administrador puede modificar
-  usuarios, y solo quien tiene *Modificar configuración* puede cambiar la configuración o ver la API Key de IA.
+  usuarios, y solo quien tiene *Modificar configuración* puede cambiar la configuración.
 
 ### Crear usuarios y elegir privilegios
 
@@ -467,10 +467,7 @@ El botón **✨** (abajo a la derecha, o `Ctrl + /`) abre el asistente:
 - **Consultas:** «cuánto vendí ayer», «cuáles son mis productos estrella», «qué clientes deben dinero».
 - **Asesoramiento:** la pestaña *Insights* muestra alertas de stock, márgenes, tendencia de ventas, deudas y remitos pendientes.
 
-Funciona **sin internet** con el asistente local. Si querés respuestas más avanzadas, en
-**Configuración → Asistente IA** podés cargar un endpoint compatible con OpenAI (OpenAI, Groq,
-DeepSeek, OpenRouter o LM Studio local), modelo y API Key. Si falla la conexión, usa el asistente
-local automáticamente.
+Funciona **100 % en la PC, sin internet y sin claves** (ver la sección 2.6.0).
 
 ## Pistolas láser y códigos
 
@@ -553,35 +550,40 @@ _build/crear-instalador.ps1 (genera VendiX-Setup.exe; no se instala)
 - Al actualizar con `VendiX-Setup.exe`, la carpeta `datos` de la instalación existente
   (base de datos, clave de acceso, cámaras y sesiones) **no se toca**.
 
+## Asistente IA 100 % local, sin API Key (2.6.0)
+
+El asistente ya **no usa servicios externos ni claves**: todo se calcula en la PC, sin internet, y
+los datos nunca salen del negocio. Al actualizar, cualquier API Key guardada **se borra sola**.
+
+Lo que entiende ahora (en español, con errores de tipeo y preguntas de seguimiento como «¿y ayer?»):
+
+| Tema | Ejemplos |
+|---|---|
+| 📊 Ventas | «¿cuánto vendí hoy?», «ventas del mes pasado», «ventas de esta semana por día / por medio de pago / por categoría / por vendedor». Siempre compara con el período anterior. |
+| 🔮 Proyección | «¿cuánto voy a vender este mes?»: cierre estimado y cuánto falta por día para superar al mes anterior. |
+| 🏆 Productos | «lo más vendido», «qué no se vende» (con mercadería parada), «productos más rentables», talles que más salen. |
+| 📦 Stock y talles | «¿qué talles hay del jean mom?» (grilla por talle), «¿hay remeras negras en XL?», «sin stock», días de stock que quedan. |
+| 🛒 Reposición | «armame el pedido»: cantidades según lo que vendés, agrupado por proveedor, con botón para **enviar el pedido por WhatsApp**. |
+| 👥 Clientes | «¿quién me debe?» con recordatorio por WhatsApp, «mejores clientes», «datos de Sofía» (historial y lo que suele llevar). |
+| 💰 Finanzas | «ganancia del mes», «cuánto gané ayer», «valor del inventario», «cajas abiertas», medios de pago. |
+| ⏰ Momentos | «¿a qué hora se vende más?», «qué día se vende menos». |
+| 💡 Ideas | «diagnóstico del negocio» (puntaje 0–100), «ideas para vender más», «combos» detectados de las compras reales. |
+| 🧭 Ayuda | «¿cómo cambio los colores?», «¿cómo hago una devolución?», «abrir productos». |
+| 🧮 Cálculos | «15 % de 48.000», «a qué precio vendo si me cuesta 8.000 con 60 %» (markup y margen real). |
+
+- **Información de tu negocio** (*Configuración → Asistente IA*): cargá horarios, envíos, cambios, etc.
+  y el asistente responde «¿hasta qué hora abren?» o «¿hacen envíos?» con ese texto.
+- **Fotos de códigos de barras**: adjuntá la foto y busca el producto.
+- Cada respuesta trae **sugerencias** para seguir preguntando con un clic.
+- Respeta los permisos de cada usuario (un vendedor no ve costos ni finanzas) y nunca modifica datos.
+- **Fotos grandes en la terminal**: *Configuración → Más opciones → Interfaz*, ideal para ropa y calzado.
+
 ## Asistente IA profesional y más personalización (2.5.0)
 
-### ✨ Asistente IA (nivel ChatGPT / Gemini)
-- **Pantalla completa** en el menú (*Asistente IA*) y también el **panel flotante** (`Ctrl + /`).
-- **Elegí el cerebro**: OpenAI (ChatGPT), Google Gemini, Anthropic (Claude), OpenRouter, Groq, DeepSeek,
-  Ollama / LM Studio (100% local, sin internet) o cualquier servicio compatible con OpenAI.
-  Se configura en *Configuración → Asistente IA* con el botón **Probar conexión**.
-- **Respuestas en tiempo real** (se van escribiendo), con formato profesional: títulos, listas, **tablas**,
-  bloques de código con botón «Copiar» y citas.
-- **Consulta tus datos reales** con herramientas: búsqueda de productos, resumen de ventas (por día, mes,
-  medio de pago, vendedor, categoría, hora o día de la semana), ranking de productos, stock bajo con
-  proveedores, márgenes, clientes y deudas, proveedores, finanzas, cajas abiertas y diagnóstico.
-  Se ve qué consultó en cada respuesta («📊 Consultó ventas»). Puede **abrir pantallas** si se lo pedís.
-- **Respeta los permisos**: cada usuario solo puede consultar lo que tiene habilitado (un vendedor no ve
-  finanzas a través de la IA). La IA **no modifica** datos.
-- **Conversaciones guardadas** (por usuario y equipo): nueva, buscar, renombrar, fijar, borrar,
-  exportar a Markdown o imprimir/PDF. Memoria configurable de la conversación.
-- **Detener**, **regenerar**, **editar** una pregunta y reenviarla, **copiar** respuestas.
-- **Imágenes**: adjuntá, pegá o arrastrá fotos (facturas, góndolas, productos) con modelos con visión.
-- **Voz**: dictado por micrófono y lectura en voz alta (manual o automática).
-- **Personalidad**: nombre e ícono del asistente, estilo (profesional, cercano, breve, detallado, vendedor),
-  **instrucciones propias del negocio** (horarios, envíos, políticas…) y sugerencias rápidas editables.
-- Opciones avanzadas: creatividad, esfuerzo de razonamiento (Claude), largo máximo, tiempo de espera y streaming.
-- Sin IA conectada (o si falla la conexión) responde el **asistente local**, como siempre.
-- Con Claude se usa el modelo recomendado `claude-opus-5-5`; ante un rechazo del modelo, el servicio
-  reintenta automáticamente con un modelo de respaldo.
-
-> En modo red, la API Key solo la reciben los usuarios con permiso *Modificar configuración*:
-> para el resto el asistente funciona en modo local.
+### ✨ Asistente IA
+- Pantalla completa en el menú (*Asistente IA*) y panel flotante (`Ctrl + /`), conversaciones guardadas,
+  respuestas que se escriben en vivo, tablas, voz y personalidad configurable.
+- Desde la **2.6.0** el asistente es **100 % local**: se quitaron las conexiones externas y la API Key.
 
 ### 🧩 Configuración → Más opciones
 - **Medios de pago a medida**: agregá los tuyos (Cuenta DNI, MODO, Ualá, vales, cheques…), cambiá ícono y

@@ -1,0 +1,39 @@
+﻿VendiX 2.6.0 - Actualizacion "Asistente IA 100% local (sin API Key)"
+=====================================================================
+
+Incluye TODO lo de la 2.4.0 y la 2.5.0, asi que se puede instalar directamente
+sobre la 2.3.2, la 2.4.0 o la 2.5.0.
+
+Que trae la 2.6.0:
+ - El asistente IA funciona 100% en la PC: sin internet, sin cuentas y SIN API Key.
+   Se quitaron las conexiones a servicios externos. Si habia una clave guardada,
+   se borra sola al actualizar.
+ - IA local mucho mas inteligente: entiende preguntas en espanol (con errores de
+   tipeo) y preguntas de seguimiento ("y ayer?", "y en talle M?").
+ - Ventas por periodo con comparacion automatica, por dia, hora, medio de pago,
+   categoria o vendedor. Proyeccion de cierre de mes.
+ - Lo mas vendido, productos quietos (mercaderia parada), margenes, valor del
+   inventario, ganancia real, cajas abiertas y horarios pico.
+ - Stock por talle ("que talles hay del jean mom?"), colores, precios y agotados.
+ - Pedido de reposicion por proveedor con boton para enviarlo por WhatsApp.
+ - Clientes que deben (con recordatorio por WhatsApp), mejores clientes y ficha.
+ - Diagnostico del negocio con puntaje, ideas para vender mas y combos detectados.
+ - Ayuda del sistema ("como cambio los colores?") y calculadora de precios.
+ - "Informacion de tu negocio": horarios, envios, cambios... y el asistente la usa.
+ - Lee codigos de barras desde una foto adjunta.
+ - Fotos grandes de productos en la terminal (ideal para ropa y calzado):
+   Configuracion > Mas opciones > Interfaz.
+
+Tus datos NO se tocan:
+ - Solo se reemplazan y agregan archivos del programa. Productos, ventas, clientes,
+   cajas, usuarios y conversaciones del asistente quedan igual.
+
+Como generar el .vxu (igual que las anteriores):
+ 1. Descomprimi esta carpeta dentro de tu carpeta de desarrollo de VendiX
+    (la que tiene la carpeta _build con clave-privada.xml).
+ 2. Doble clic en FIRMAR.bat.
+ 3. Aparece VendiX-Actualizacion-2.6.0.vxu en esta misma carpeta.
+
+Como instalarlo:
+ Entra con el usuario maestro > Configuracion > Actualizar VendiX >
+ Elegir archivo de actualizacion > VendiX-Actualizacion-2.6.0.vxu

@@ -195,6 +195,7 @@ const AIUI = (() => {
      Render de mensajes
      ============================================================ */
   const cfg = () => AI.config();
+  const DISC = 'IA local: tus datos no salen de esta PC. Verificá las cifras importantes.';
   const avatarHTML = (role) => role === 'user'
     ? `<div class="aim-av user">${U.esc((((typeof Auth !== 'undefined' && Auth.current()) || {}).name || 'Yo').trim().slice(0, 1).toUpperCase())}</div>`
     : `<div class="aim-av ai">${U.esc(cfg().avatar || '✨')}</div>`;
@@ -204,7 +205,8 @@ const AIUI = (() => {
     ${m.products?.length ? `<div class="ai-products">${m.products.slice(0, 8).map(p => `<button class="ai-prod" data-p="${p.id}"><span>📦</span><span><b>${U.esc(p.name)}</b><br><small>${U.esc(DB.categoryName(p.category))} · Stock ${U.dec(p.stock, 0)}</small></span><b>${U.money(p.price)}</b></button>`).join('')}</div>` : ''}
     ${m.debtors?.length ? `<div class="ai-products">${m.debtors.slice(0, 6).map(c => `<div class="ai-prod"><span>💳</span><span><b>${U.esc(c.name)}</b><br><small>${c.phone ? '☎ ' + U.esc(c.phone) : 'Sin teléfono'}</small></span><b>${U.money(c.balance)}</b></div>`).join('')}</div>` : ''}
     ${m.providers?.length && !m.raw ? `<div class="ai-products">${m.providers.slice(0, 6).map(s => `<div class="ai-prod"><span>🚚</span><span><b>${U.esc(s.name)}</b><br><small>${s.phone ? '☎ ' + U.esc(s.phone) : 'Sin teléfono'} · ${s.items} productos${s.low ? ' · ⚠️ ' + s.low + ' bajos' : ''}</small></span></div>`).join('')}</div>` : ''}
-    ${m.insights ? `<div class="ai-actions">${m.insights.slice(0, 3).map(a => `<button class="btn sm" data-mod="${a.module}">${U.esc(a.label)} →</button>`).join('')}</div>` : ''}`;
+    ${m.insights ? `<div class="ai-actions">${m.insights.slice(0, 3).map(a => `<button class="btn sm" data-mod="${a.module}">${U.esc(a.label)} →</button>`).join('')}</div>` : ''}
+    ${m.sugs?.length ? `<div class="aim-sugs">${m.sugs.slice(0, 3).map(q => `<button class="aic-sug sm" data-q="${U.esc(q)}">${U.esc(q)}</button>`).join('')}</div>` : ''}`;
 
   const msgHTML = (m, i, chat) => {
     const last = i === chat.messages.length - 1;
@@ -225,7 +227,7 @@ const AIUI = (() => {
         ${m.streaming ? (m.status && m.text ? `<div class="aim-note">${U.esc(m.status)}</div>` : '') : cardsHTML(m)}
         ${m.stopped ? '<div class="aim-note">⏹ Respuesta detenida</div>' : ''}
         ${m.streaming ? '' : `<div class="aim-foot">
-          <span title="${U.esc(m.source || '')}">${U.esc((m.source || '').replace(/^Asistente local$/, '⚡ Local'))}</span>
+          <span title="${U.esc(m.source || '')}">${U.esc((m.source || '').replace(/^(IA local VendiX|Asistente local)$/, '⚡ IA local'))}</span>
           <button data-act="copy" title="Copiar respuesta">📋</button>
           <button data-act="speak" title="Leer en voz alta">${speakingId === chat.id + ':' + i ? '⏹' : '🔊'}</button>
           ${last && !busy ? '<button data-act="regen" title="Regenerar respuesta">🔁</button>' : ''}
@@ -242,7 +244,7 @@ const AIUI = (() => {
       <div class="aic-hero">${U.esc(c.avatar || '✨')}</div>
       <h2>${U.esc(saludo())}${u.name ? ', ' + U.esc(u.name.split(' ')[0]) : ''}</h2>
       <p>Soy <b>${U.esc(c.name || 'tu asistente')}</b>, la IA de ${U.esc(b.name || 'tu negocio')}. Consulto tus ventas, stock, clientes y finanzas en tiempo real y te ayudo a decidir.</p>
-      <div class="aic-model">${AI.externalReady(c) ? '🟢 ' + U.esc(AI.provider(c).label) + ' · <b>' + U.esc(c.model) + '</b>' : '⚡ Asistente local (sin internet) · <a href="#" data-cfg>conectar ChatGPT, Gemini o Claude</a>'}</div>
+      <div class="aic-model">⚡ IA local · funciona sin internet y sin claves · tus datos no salen de esta PC</div>
       <div class="aic-sugs">${chips.map(q => `<button class="aic-sug" data-q="${U.esc(q)}">${U.esc(q)}</button>`).join('')}</div>
     </div>`;
   };
@@ -347,7 +349,7 @@ const AIUI = (() => {
     if (r.aborted) { msg.stopped = true; msg.raw = null; msg.source = r.source; }
     else {
       msg.text = r.text || msg.text || '(sin respuesta)';
-      ['raw', 'source', 'products', 'debtors', 'providers', 'insights', 'error'].forEach(k => { if (r[k] != null && !(Array.isArray(r[k]) && !r[k].length)) msg[k] = r[k]; });
+      ['source', 'products', 'debtors', 'providers', 'insights', 'error', 'sugs'].forEach(k => { if (r[k] != null && !(Array.isArray(r[k]) && !r[k].length)) msg[k] = r[k]; });
       if (r.tools && r.tools.length) msg.tools = r.tools.map(t => ({ label: t.label, name: t.name, error: t.error }));
     }
     delete msg.streaming; delete msg.status;
@@ -421,18 +423,16 @@ const AIUI = (() => {
   };
 
   const composerHTML = () => {
-    const c = cfg();
-    const vision = AI.externalReady(c);
     return `<div class="aic-composer">
       <div class="aic-attach" style="display:none"></div>
       <div class="aic-box">
-        <button class="aic-ib" data-c="attach" title="${vision ? 'Adjuntar imagen (foto de factura, góndola, producto…)' : 'Adjuntar imagen (requiere un modelo con visión)'}">📎</button>
+        <button class="aic-ib" data-c="attach" title="Adjuntar la foto de un código de barras para buscar el producto">📎</button>
         <textarea class="aic-input" rows="1" placeholder="Escribí tu consulta…" title="Enter envía · Shift+Enter nueva línea · también podés pegar una imagen"></textarea>
         <button class="aic-ib aic-mic" data-c="mic" title="Dictar por voz">🎙</button>
         <button class="aic-send" data-c="send" title="Enviar">➤</button>
       </div>
       <input type="file" accept="image/*" multiple hidden class="aic-file">
-      <div class="aic-disc">${vision ? 'La IA puede equivocarse: verificá las cifras importantes.' : 'Asistente local activo · Conectá una IA en Configuración → Asistente IA para respuestas avanzadas.'}</div>
+      <div class="aic-disc">${DISC}</div>
     </div>`;
   };
 
@@ -484,8 +484,7 @@ const AIUI = (() => {
   };
 
   const headInfo = () => {
-    const c = cfg();
-    return AI.externalReady(c) ? `${AI.provider(c).icon} ${c.model}` : '⚡ Asistente local · siempre disponible';
+    return '⚡ IA local · sin internet · siempre disponible';
   };
 
   /* Vista a pantalla completa (módulo) */
@@ -549,7 +548,7 @@ const AIUI = (() => {
       const s = document.getElementById('aiSource'); if (s) s.textContent = headInfo();
     }
     const disc = v.el.querySelector('.aic-disc');
-    if (disc) disc.textContent = AI.externalReady() ? 'La IA puede equivocarse: verificá las cifras importantes.' : 'Asistente local activo · Conectá una IA en Configuración → Asistente IA para respuestas avanzadas.';
+    if (disc) disc.textContent = DISC;
     renderMsgs(v);
     updateSendBtn(v);
   };

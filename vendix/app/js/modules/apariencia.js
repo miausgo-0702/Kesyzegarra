@@ -566,6 +566,7 @@ const Apariencia = (() => {
 
         <div class="card"><div class="card-head"><h2>🖐 Interfaz</h2></div><div class="card-body">
           <div class="field"><label>Densidad</label><div class="seg" id="exDensity">${[['compacta', 'Compacta · entra más'], ['normal', 'Normal'], ['amplia', 'Amplia · pantallas táctiles']].map(([k, l]) => `<button type="button" data-den="${k}" class="${(b.density || 'normal') === k ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+          <label class="chk"><input type="checkbox" id="exPhotos" ${b.termPhotos ? 'checked' : ''}> Fotos grandes de los productos en la terminal (ideal para ropa, calzado y accesorios)</label>
           <label class="chk"><input type="checkbox" id="exAnim" ${b.animations !== false ? 'checked' : ''}> Animaciones y transiciones (desactivalas en PCs lentas)</label>
           <label class="chk"><input type="checkbox" id="exFab" ${b.aiFab !== false ? 'checked' : ''}> Botón flotante del asistente IA</label>
           <label class="chk"><input type="checkbox" id="exPill" ${b.scannerPill !== false ? 'checked' : ''}> Indicador de la pistola lectora en la barra superior</label>
@@ -646,7 +647,7 @@ const Apariencia = (() => {
     });
     q('#uiSave').onclick = () => {
       if (!guard()) return;
-      Brand.save({ density, animations: q('#exAnim').checked, aiFab: q('#exFab').checked, scannerPill: q('#exPill').checked }, 'Interfaz: densidad ' + density);
+      Brand.save({ density, termPhotos: q('#exPhotos').checked, animations: q('#exAnim').checked, aiFab: q('#exFab').checked, scannerPill: q('#exPill').checked }, 'Interfaz: densidad ' + density);
       after('Interfaz guardada');
     };
 

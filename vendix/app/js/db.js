@@ -20,7 +20,7 @@ const DB = (() => {
       },
       brand: {},
       sequence: { sale: 0, purchase: 0, remito: 0, quote: 0, cash: 0 },
-      ai: { enabled: false, endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', apiKey: '', timeout: 20 },
+      ai: { name: 'Asistente', avatar: '✨', tone: 'profesional' },
       scanner: { enabled: true, mode: 'auto', minLength: 4, interval: 45, sound: true, unknown: 'quick' },
       pricing: { autoOnPurchase: false, rounding: 10 },
       scale: { enabled: true, prefix: '20', pluDigits: 5, valueDigits: 5, mode: 'peso' }

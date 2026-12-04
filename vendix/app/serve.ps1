@@ -176,14 +176,12 @@ function Repair-Users($state) {
   return $changed
 }
 
-# Lo que ve cada usuario: nunca hashes de PIN; la API key de IA solo con permiso de configuracion
+# Lo que ve cada usuario: nunca hashes de PIN (y ninguna clave de IA vieja: el asistente es local)
 function Get-PublicState($state, $me) {
   foreach ($u in @($state.users)) {
     if ($u) { foreach ($p in 'pinKdf', 'pinHash', 'pin') { Remove-Prop $u $p } }
   }
-  if (-not (Test-Perm $me 'action:settings') -and $state.meta -and $state.meta.ai -and $state.meta.ai.PSObject.Properties['apiKey']) {
-    $state.meta.ai.apiKey = ''
-  }
+  if ($state.meta -and $state.meta.ai) { Remove-Prop $state.meta.ai 'apiKey' }
   return $state
 }
 
