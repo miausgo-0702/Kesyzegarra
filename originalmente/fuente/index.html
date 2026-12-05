@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ORIGINALMENTE — video de presentación</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root{
+    --cream:#F4ECDF; --cream2:#EFE4D2; --beige:#E2D1B8; --sand:#CDB596; --ink:#16130F;
+    --ver:#E2452B; --ochre:#D99A2B; --cobalt:#2B4BD9; --blush:#E9B7A4; --olive:#6E6A3C;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--cream);
+    font-family:'Inter',sans-serif;color:var(--ink)}
+  .scene{position:absolute;inset:0;overflow:hidden}
+  .abs{position:absolute}
+  .serif{font-family:'Playfair Display',serif}
+  .caps{font-family:'Inter',sans-serif;text-transform:uppercase;letter-spacing:.32em;font-weight:500}
+  .paper{background-color:var(--cream);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .25  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+      radial-gradient(ellipse at 30% 20%, rgba(255,250,240,.9), rgba(244,236,223,0) 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(190,160,120,.25), rgba(0,0,0,0) 60%);}
+  #grain{position:absolute;inset:-200px;pointer-events:none;mix-blend-mode:multiply;opacity:.16;z-index:50;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  #vignette{position:absolute;inset:0;pointer-events:none;z-index:49;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(30,15,5,.28) 100%)}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:60;pointer-events:none}
+  #wipe{position:absolute;inset:0;background:var(--ver);z-index:40;transform:translateY(100%)}
+  .blinds{position:absolute;inset:-300px;pointer-events:none;mix-blend-mode:multiply;
+    background:repeating-linear-gradient(115deg, rgba(120,90,55,.0) 0 70px, rgba(120,90,55,.22) 70px 120px);
+    filter:blur(18px)}
+  .mask{display:inline-block;overflow:hidden;vertical-align:bottom}
+  .mask>span{display:inline-block}
+  .rule{height:2px;background:var(--ink);transform-origin:left center}
+  .card{position:absolute;overflow:hidden;box-shadow:0 30px 60px rgba(40,25,10,.25)}
+  .lbl{font-size:16px;letter-spacing:.3em;text-transform:uppercase;font-weight:500}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ ESCENA 1 · TÍTULO ============ -->
+  <div class="scene paper" id="s1">
+    <div class="blinds" id="s1blinds"></div>
+    <div id="s1inner" class="abs" style="inset:0">
+      <div class="abs caps" id="s1top" style="left:120px;right:120px;top:96px;display:flex;justify-content:space-between;font-size:17px">
+        <span>Edición Nº 01</span><span>Blog editorial de moda</span><span>2026</span>
+      </div>
+      <div class="abs rule" id="s1rtop" style="left:120px;right:120px;top:140px;height:1px"></div>
+      <div class="abs serif" id="s1title" style="left:0;right:0;top:330px;text-align:center;font-size:180px;font-weight:500;letter-spacing:.02em;line-height:1"></div>
+      <div class="abs rule" id="s1rule" style="left:660px;width:600px;top:600px;background:var(--ver);height:3px"></div>
+      <div class="abs serif" id="s1sub" style="left:0;right:0;top:640px;text-align:center;font-size:44px;font-style:italic;line-height:1.35">
+        La moda como expresión de <span style="color:var(--ver)">identidad</span>,<br>creatividad y autenticidad.
+      </div>
+      <div class="abs caps" id="s1side" style="left:60px;top:540px;font-size:14px;transform:rotate(-90deg) translateX(-50%);transform-origin:left top">Moda · Identidad · Creatividad</div>
+      <div class="abs caps" id="s1side2" style="right:60px;top:540px;font-size:14px;transform:rotate(90deg) translateX(50%);transform-origin:right top">Vestir es expresar quién sos</div>
+      <div class="abs" id="s1bottom" style="left:120px;right:120px;bottom:90px;display:flex;justify-content:space-between;align-items:flex-end">
+        <span class="caps" style="font-size:15px">¿La moda más allá de la ropa?</span>
+        <span class="serif" style="font-size:30px;font-style:italic">Originalmente</span>
+      </div>
+      <div class="abs" id="s1dot" style="width:22px;height:22px;border-radius:50%;background:var(--ver);left:1600px;top:330px"></div>
+    </div>
+  </div>
+
+  <!-- ============ ESCENA 2 · STREET STYLE ============ -->
+  <div class="scene" id="s2" style="background:var(--ink)">
+    <div class="scene" id="p1"></div>
+    <div class="scene" id="p2"></div>
+    <div class="scene" id="p3"></div>
+    <div class="scene" id="p4"></div>
+    <div class="abs" id="s2txt" style="left:110px;bottom:120px;z-index:5">
+      <div class="serif" id="s2a" style="font-size:150px;line-height:1;font-weight:500;color:var(--cream)"><span class="mask"><span>Tu estilo.</span></span></div>
+      <div class="serif" id="s2b" style="font-size:150px;line-height:1.05;font-style:italic;color:var(--cream)"><span class="mask"><span>Tu propia mirada.</span></span></div>
+    </div>
+    <div class="abs" id="s2badge" style="right:110px;top:110px;z-index:5;text-align:right;color:var(--cream)">
+      <div class="caps" style="font-size:16px">Pensado para</div>
+      <div class="serif" style="font-size:120px;line-height:1;font-weight:500">18<span style="color:#F2B35A">—</span>35</div>
+      <div class="caps" style="font-size:16px;margin-top:14px">años · identidad a través del vestir</div>
+    </div>
+    <div class="abs caps" id="s2cap" style="left:110px;top:110px;z-index:5;color:var(--cream);font-size:15px"></div>
+  </div>
+
+  <!-- ============ ESCENA 3 · ESCRITORIO / TEMAS ============ -->
+  <div class="scene" id="s3" style="background:#d9c6a8">
+    <div class="abs" id="desk" style="left:-240px;top:-210px;width:2400px;height:1500px"></div>
+    <div class="scene" id="runway" style="opacity:0"></div>
+    <div class="scene" id="studio" style="opacity:0"></div>
+    <div class="scene" id="screen" style="opacity:0"></div>
+    <div class="abs serif" id="bigword" style="left:0;right:0;top:380px;text-align:center;font-size:200px;font-weight:500;letter-spacing:.04em;z-index:6;color:var(--cream)"></div>
+    <div class="abs" id="kwbar" style="left:0;right:0;bottom:70px;z-index:7;display:flex;justify-content:center;gap:26px;align-items:center"></div>
+  </div>
+
+  <!-- ============ ESCENA 4 · RETRATO + CIERRE ============ -->
+  <div class="scene" id="s4" style="background:#2a160c">
+    <div class="abs" id="portrait" style="inset:0"></div>
+    <div class="abs" id="leak" style="inset:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 90% 30%, rgba(255,150,60,.55), rgba(255,120,40,0) 50%)"></div>
+    <div class="abs serif" id="s4q" style="left:120px;top:400px;width:760px;color:var(--cream);font-size:66px;line-height:1.15;font-style:italic"></div>
+  </div>
+  <div class="scene paper" id="end" style="opacity:0">
+    <div class="blinds" id="endblinds" style="opacity:.6"></div>
+    <div class="abs caps" style="left:0;right:0;top:250px;text-align:center;font-size:17px" id="e0">Blog editorial de moda</div>
+    <div class="abs serif" id="etitle" style="left:0;right:0;top:330px;text-align:center;font-size:190px;font-weight:500;letter-spacing:.02em;line-height:1"></div>
+    <div class="abs rule" id="erule" style="left:840px;width:240px;top:575px;background:var(--ver);height:3px"></div>
+    <div class="abs serif" id="esub" style="left:0;right:0;top:615px;text-align:center;font-size:50px;font-style:italic">
+      <span id="w1">Identidad</span>, <span id="w2">creatividad</span> y <span id="w3">autenticidad</span>.
+    </div>
+    <div class="abs" id="ecred" style="left:0;right:0;bottom:110px;text-align:center">
+      <div class="abs rule" style="position:relative;margin:0 auto 26px;width:60px;height:1px"></div>
+      <div class="caps" style="font-size:15px;letter-spacing:.28em">Trabajo Práctico</div>
+      <div style="font-size:21px;margin-top:12px;letter-spacing:.06em;font-weight:400">Silvina Quiroga · Mónica Barron · Kesy Zegarra</div>
+    </div>
+  </div>
+
+  <div id="wipe"></div>
+  <div id="flash"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+</div>
+
+<script>
+/* ---------- utilidades ---------- */
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const eio = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;      // easeInOutCubic
+const eout = t => 1-Math.pow(1-t,4);                              // easeOutQuart
+const ein = t => t*t*t;
+const r = (t,a,b,e=eio)=>e(clamp((t-a)/(b-a)));                    // rampa con easing
+const win = (t,a,b,f=.5)=> r(t,a,a+f)*(1-r(t,b-f,b));              // ventana con fade in/out
+function hash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function shade(hex, k){ // k<0 oscurece
+  const n=parseInt(hex.slice(1),16); let R=n>>16,G=n>>8&255,B=n&255;
+  const f=c=>Math.round(clamp(k<0?c*(1+k):c+(255-c)*k,0,255));
+  return '#'+[f(R),f(G),f(B)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function splitMask(el, text){
+  el.innerHTML = [...text].map(c=>`<span class="mask"><span>${c===' '?'&nbsp;':c}</span></span>`).join('');
+  return [...el.querySelectorAll('.mask>span')];
+}
+
+/* ---------- figura de moda (croquis estilizado) ---------- */
+function figure(o, ph, opt={}){
+  const st = o.stride ?? 20;
+  const a = Math.sin(ph)*st, b = -a;
+  const bob = -Math.abs(Math.cos(ph))*5;
+  const arm = Math.sin(ph)*(o.armSwing ?? 16);
+  const skin=o.skin, pants=o.pants, coat=o.coat;
+  const flare=o.flare??6, hem=o.hem??330, cf=o.coatFlare??10;
+  const leg=(ang,c)=>`<g transform="rotate(${ang} 100 300)">
+      <path d="M86 300 L114 300 L${108+flare} 562 L${92-flare} 562 Z" fill="${c}"/>
+      <path d="M${92-flare-2} 560 Q${100} 552 ${120+flare} 566 L${120+flare} 572 L${90-flare} 572 Z" fill="${o.shoe||'#16130F'}"/></g>`;
+  const armG=(ang,c,front)=>`<g transform="rotate(${ang} 100 112)">
+      <path d="M90 104 Q100 98 110 104 L108 268 L92 268 Z" fill="${c}"/>
+      <ellipse cx="100" cy="278" rx="7" ry="10" fill="${skin}"/>
+      ${front&&o.bag?`<path d="M96 270 Q100 300 104 270" stroke="${o.bag}" stroke-width="3" fill="none"/><rect x="82" y="292" width="40" height="34" rx="4" fill="${o.bag}"/>`:''}</g>`;
+  let hair='';
+  if(o.hair==='bob') hair=`<path d="M76 56 Q74 18 100 16 Q128 16 126 58 L128 86 L112 86 L114 56 Q100 40 86 52 L88 86 L72 86 Z" fill="${o.hairC}"/>`;
+  if(o.hair==='long') hair=`<path d="M76 54 Q74 14 100 14 Q128 14 126 56 L132 170 Q118 178 112 160 L114 58 Q100 40 86 54 L88 160 Q80 178 68 168 Z" fill="${o.hairC}"/>`;
+  if(o.hair==='bun') hair=`<circle cx="100" cy="12" r="15" fill="${o.hairC}"/><path d="M78 52 Q76 20 100 20 Q124 20 122 52 Q110 34 100 34 Q88 34 78 52Z" fill="${o.hairC}"/>`;
+  if(o.hair==='short') hair=`<path d="M78 50 Q76 18 102 18 Q126 20 122 50 Q112 32 96 36 Q84 38 78 50Z" fill="${o.hairC}"/>`;
+  if(o.hair==='curly') hair=[...Array(11)].map((_,i)=>{const an=Math.PI*(1.05+i*0.09);return `<circle cx="${100+Math.cos(an)*26}" cy="${48+Math.sin(an)*28}" r="13" fill="${o.hairC}"/>`}).join('');
+  const glasses=o.glasses?`<rect x="84" y="44" width="34" height="9" rx="4" fill="#111"/>`:'';
+  const hat=o.hat?`<ellipse cx="100" cy="30" rx="46" ry="8" fill="${o.hat}"/><path d="M78 30 Q80 2 100 2 Q120 2 122 30Z" fill="${o.hat}"/>`:'';
+  const scarf=o.scarf?`<path d="M88 84 Q100 96 114 84 L116 100 Q100 110 86 100Z" fill="${o.scarf}"/><path d="M106 96 L112 170 L100 168 L98 100Z" fill="${o.scarf}"/>`:'';
+  const coatSk = Math.sin(ph)*2.2;
+  return `<g transform="translate(0 ${bob})">
+    ${armG(arm, shade(o.sleeve||coat,-.25), false)}
+    ${leg(b, shade(pants,-.22))}
+    ${leg(a, pants)}
+    <rect x="93" y="66" width="14" height="40" fill="${skin}"/>
+    <g transform="skewX(${coatSk})" style="transform-origin:100px 100px">
+      <path d="M70 102 Q100 88 130 102 L126 230 L${132+cf} ${hem} L${68-cf} ${hem} L74 230 Z" fill="${coat}"/>
+      ${o.lapel?`<path d="M94 98 L100 150 L106 98 L114 100 L100 170 L86 100Z" fill="${o.lapel}"/>`:''}
+      ${o.belt?`<rect x="72" y="222" width="56" height="9" fill="${o.belt}"/>`:''}
+    </g>
+    ${scarf}
+    ${armG(-arm, o.sleeve||coat, true)}
+    ${hair.includes('L132 170')?'':''}
+    <ellipse cx="100" cy="52" rx="21" ry="27" fill="${skin}"/>
+    ${hair}${glasses}${hat}
+    ${o.ear?`<circle cx="80" cy="66" r="5" fill="none" stroke="${o.ear}" stroke-width="2.5"/>`:''}
+  </g>`;
+}
+const LOOKS = {
+  red:   {skin:'#C68C6A', coat:'#E2452B', pants:'#16130F', hem:470, coatFlare:18, hair:'bob', hairC:'#1d120c', glasses:true, bag:'#16130F', belt:'#16130F', shoe:'#16130F'},
+  ochre: {skin:'#8A5A3C', coat:'#D99A2B', pants:'#F4ECDF', hem:300, coatFlare:4, flare:16, hair:'curly', hairC:'#1a1009', lapel:'#B87F1E', ear:'#E8C25A', shoe:'#F4ECDF'},
+  black: {skin:'#E7C1A4', coat:'#16130F', pants:'#16130F', hem:420, coatFlare:30, hair:'long', hairC:'#6b3b1f', hat:'#16130F', bag:'#E2452B', shoe:'#E2452B'},
+  cobalt:{skin:'#B07A58', coat:'#2B4BD9', pants:'#E2D1B8', hem:320, flare:14, hair:'short', hairC:'#120c08', scarf:'#E9B7A4', shoe:'#16130F', glasses:true},
+  cream: {skin:'#D9A584', coat:'#EDE2CF', pants:'#6E6A3C', hem:440, coatFlare:14, flare:10, hair:'bun', hairC:'#2b1a10', belt:'#6E6A3C', bag:'#8a4b2a', shoe:'#5a2f1a', lapel:'#d9cbb4'},
+  blush: {skin:'#9C6646', coat:'#E9B7A4', pants:'#E9B7A4', hem:310, flare:18, hair:'bob', hairC:'#0f0a06', ear:'#E8C25A', sleeve:'#E9B7A4', shoe:'#E2452B'},
+};
+function figSVG(look, ph, w=200, extra=''){
+  return `<svg viewBox="0 -10 200 600" width="${w}" height="${w*3}" style="overflow:visible">${figure(LOOKS[look], ph)}${extra}</svg>`;
+}
+
+/* ---------- ciudad ---------- */
+function city(seed, base, win, w=2600, h=1080, ground=860){
+  let s='', x=-40, i=0;
+  while(x<w){
+    const bw=140+hash(seed+i)*220, bh=260+hash(seed+i*3.1)*480;
+    const c = i%2? base : shade(base,-.07);
+    s+=`<rect x="${x}" y="${ground-bh}" width="${bw}" height="${bh}" fill="${c}"/>`;
+    for(let yy=ground-bh+30; yy<ground-50; yy+=54) for(let xx=x+22; xx<x+bw-30; xx+=40)
+      s+=`<rect x="${xx}" y="${yy}" width="18" height="30" fill="${hash(seed+xx*.13+yy)>.7?win:shade(c,-.12)}"/>`;
+    x+=bw+8; i++;
+  }
+  return `<svg class="abs" style="left:0;top:0" width="${w}" height="${h}">${s}</svg>`;
+}
+
+/* ---------- construcción de escenas ---------- */
+const titleSpans = splitMask($('s1title'),'ORIGINALMENTE');
+const endSpans = splitMask($('etitle'),'ORIGINALMENTE');
+
+// S2 paneles
+$('p1').innerHTML = `
+  <div class="abs" style="inset:0;background:linear-gradient(#E9DCC6,#E2D1B8)"></div>
+  <div class="abs" id="p1city" style="left:0;top:0">${city(3,'#D5C2A4','#F4ECDF')}</div>
+  <div class="abs" style="left:0;right:0;top:860px;bottom:0;background:#BFA98A"></div>
+  <div class="abs" style="left:0;right:0;top:930px;height:80px;background:repeating-linear-gradient(90deg,#F4ECDF 0 70px,transparent 70px 140px);opacity:.8"></div>
+  <div class="abs" id="p1fig" style="top:180px"></div>
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(22,19,15,.55),rgba(22,19,15,0) 55%)"></div>`;
+$('p2').innerHTML = `
+  <div class="abs paper" style="inset:0"></div>
+  <div class="card" id="p2a" style="left:120px;top:90px;width:760px;height:900px;background:#E9B7A4">
+     <div class="abs" style="left:0;right:0;bottom:0;height:200px;background:#cf9a86"></div>
+     <div class="abs" id="p2fa" style="top:100px"></div></div>
+  <div class="card" id="p2b" style="left:1000px;top:150px;width:800px;height:840px;background:#16130F">
+     <div class="abs" style="left:0;right:0;bottom:0;height:180px;background:#2a2520"></div>
+     <div class="abs" id="p2fb" style="top:120px"></div></div>
+  <div class="abs" style="inset:0;background:linear-gradient(0deg,rgba(22,19,15,.6),rgba(22,19,15,0) 50%)"></div>`;
+$('p3').innerHTML = `
+  <div class="abs" style="inset:0;background:#E2452B"></div>
+  <div class="abs" id="p3city" style="left:0;top:0;opacity:.35">${city(11,'#b8341e','#F4ECDF')}</div>
+  <div class="abs" style="left:0;right:0;top:880px;bottom:0;background:#a92e1a"></div>
+  <div class="abs" id="p3fig" style="top:90px"></div>
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(22,19,15,.6),rgba(22,19,15,0) 50%)"></div>`;
+$('p4').innerHTML = `
+  <div class="abs" style="inset:0;background:linear-gradient(#EAD9BE,#E0C7A3)"></div>
+  <div class="abs" id="p4city" style="left:0;top:0">${city(21,'#CDB596','#F4ECDF')}</div>
+  <div class="abs" style="left:0;right:0;top:860px;bottom:0;background:#A88F6E"></div>
+  <div class="abs" id="p4figs" style="left:0;top:250px;width:100%;height:700px"></div>
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(22,19,15,.6),rgba(22,19,15,0) 50%)"></div>`;
+
+// S3 escritorio
+function swatch(x,y,w,h,rot,fill,label){
+  const zz=[]; const n=18;
+  for(let i=0;i<=n;i++){ zz.push(`${i/n*100}% ${i%2?0:2}%`); }
+  for(let i=0;i<=n;i++){ zz.push(`${100-(i%2?0:2)}% ${i/n*100}%`); }
+  for(let i=n;i>=0;i--){ zz.push(`${i/n*100}% ${100-(i%2?0:2)}%`); }
+  for(let i=n;i>=0;i--){ zz.push(`${i%2?0:2}% ${i/n*100}%`); }
+  return `<div class="abs" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot}deg);filter:drop-shadow(0 12px 14px rgba(60,40,20,.3))">
+    <div style="width:100%;height:100%;${fill};clip-path:polygon(${zz.join(',')})"></div>
+    ${label?`<div class="caps abs" style="left:14px;bottom:-34px;font-size:12px;color:#3a2e22">${label}</div>`:''}</div>`;
+}
+const NOISE = (op,f=.9)=>`url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='3'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 ${op} 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>&quot;)`;
+const HOUND = `url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><rect width='32' height='32' fill='%23F4ECDF'/><path d='M0 0h16v16H0z M16 16h8l8-8v8l-8 8v8h-8z M0 16l8-8h8l-16 16z' fill='%2316130F'/></svg>&quot;)`;
+const palette = ['#E2452B','#D99A2B','#E9B7A4','#2B4BD9','#6E6A3C','#16130F'];
+const palNames = ['Bermellón','Ocre','Rubor','Cobalto','Oliva','Tinta'];
+$('desk').innerHTML = `
+  <div class="abs" style="inset:0;background:#D8C4A5;background-image:${NOISE(.18,.6)}, repeating-linear-gradient(92deg, rgba(120,85,50,.0) 0 40px, rgba(120,85,50,.06) 40px 44px)"></div>
+  <!-- revista -->
+  <div class="card" style="left:300px;top:260px;width:520px;height:690px;background:#16130F;transform:rotate(-8deg)">
+    <div class="serif abs" style="left:30px;top:24px;font-size:92px;color:#F4ECDF;font-weight:700;letter-spacing:.02em">MODE</div>
+    <div class="abs" style="left:110px;top:150px;transform:scale(1.25);transform-origin:left top">${figSVG('red',0.4,240)}</div>
+    <div class="caps abs" style="left:30px;bottom:30px;font-size:14px;color:#F4ECDF">El otoño de lo auténtico</div></div>
+  <div class="card" style="left:360px;top:960px;width:480px;height:380px;background:#F4ECDF;transform:rotate(5deg)">
+    <div class="serif abs" style="left:26px;top:20px;font-size:54px;font-style:italic">Referentes</div>
+    <div class="abs" style="left:26px;top:100px;width:200px;height:250px;background:#E2D1B8"></div>
+    <div class="abs" style="left:250px;top:100px;right:26px;height:6px;background:#16130F"></div>
+    ${[0,1,2,3,4,5,6,7].map(i=>`<div class="abs" style="left:250px;top:${126+i*26}px;width:${160-(i%3)*30}px;height:4px;background:#bfae95"></div>`).join('')}</div>
+  <!-- boceto -->
+  <div class="card" id="sketch" style="left:900px;top:180px;width:560px;height:760px;background:#FBF6EC;transform:rotate(3deg)">
+    <svg width="560" height="760" viewBox="0 0 560 760">
+      <g fill="none" stroke="#2a2018" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="skl">
+        <path d="M280 70 C262 70 255 92 258 112 C262 132 298 132 302 112 C305 92 298 70 280 70" />
+        <path d="M272 130 L270 160 M288 130 L290 160" />
+        <path d="M210 175 C250 158 310 158 350 175 L338 330 L380 560 L180 560 L222 330 Z" />
+        <path d="M222 330 C260 345 300 345 338 330" />
+        <path d="M210 175 L170 330 L176 400 M350 175 L392 330 L384 400" />
+        <path d="M232 560 L238 700 M328 560 L322 700" />
+        <path d="M262 175 L280 250 L298 175" />
+        <path d="M200 420 L360 420 M195 470 L365 470 M190 515 L370 515" stroke-width="1.2" stroke="#9a8770"/>
+      </g>
+      <text x="40" y="60" font-family="Playfair Display" font-style="italic" font-size="34" fill="#2a2018">Look 07 — abrigo</text>
+      <text x="40" y="730" font-family="Inter" font-size="14" letter-spacing="4" fill="#7a6a58">LANA · CORTE A · BERMELLÓN</text>
+      <circle cx="470" cy="220" r="34" fill="#E2452B" id="skdot" opacity="0"/>
+    </svg></div>
+  <!-- telas -->
+  ${swatch(1540,200,300,220,7,`background:#2f3f6b;background-image:${NOISE(.35,1.4)},repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 6px)`,'Denim · 12 oz')}
+  ${swatch(1560,520,290,230,-5,`background-image:${HOUND};background-size:28px 28px`,'Pata de gallo')}
+  ${swatch(1500,840,320,240,4,`background:#E9DFCC;background-image:${NOISE(.28,1.8)},repeating-linear-gradient(0deg,rgba(120,90,60,.12) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(120,90,60,.12) 0 1px,transparent 1px 4px)`,'Lino crudo')}
+  ${swatch(1880,380,280,250,-9,`background:#E2452B;background-image:${NOISE(.3,1.1)},repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 3px,transparent 3px 26px),repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 3px,transparent 3px 26px)`,'Tartán')}
+  ${swatch(1900,760,260,280,6,`background:#D99A2B;background-image:${NOISE(.3,.7)},repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 6px,rgba(255,255,255,.06) 6px 12px)`,'Pana')}
+  <!-- polaroids -->
+  ${[['ochre',140,1000,-6],['cobalt',940,1040,4],['blush',2000,1100,-3]].map(([l,x,y,rt])=>`
+    <div class="card" style="left:${x}px;top:${y}px;width:270px;height:320px;background:#FBF6EC;transform:rotate(${rt}deg);padding:16px 16px 60px">
+      <div style="width:100%;height:100%;background:${shade(LOOKS[l].coat,.55)};overflow:hidden;position:relative">
+        <div class="abs" style="left:60px;top:14px">${figSVG(l,.3,120)}</div></div></div>`).join('')}
+  <!-- paleta -->
+  <div class="abs" style="left:1180px;top:1010px;display:flex;gap:16px;transform:rotate(-3deg)">
+    ${palette.map((c,i)=>`<div style="width:120px;height:180px;background:#FBF6EC;box-shadow:0 14px 24px rgba(60,40,20,.25);padding:10px">
+       <div style="height:110px;background:${c}"></div><div class="caps" style="font-size:10px;letter-spacing:.15em;margin-top:10px">${palNames[i]}</div>
+       <div style="font-size:10px;color:#7a6a58;margin-top:4px">${c}</div></div>`).join('')}</div>
+  <!-- lápiz y cinta -->
+  <div class="abs" style="left:820px;top:980px;width:420px;height:22px;transform:rotate(-30deg);background:linear-gradient(90deg,#16130F 0 8%,#E8C25A 8% 92%,#2a2018 92%);border-radius:4px;box-shadow:0 8px 12px rgba(60,40,20,.3)"></div>
+  <div class="abs" style="left:150px;top:120px;width:900px;height:46px;transform:rotate(4deg);background:#E8C25A;background-image:repeating-linear-gradient(90deg,#2a2018 0 1px,transparent 1px 18px);box-shadow:0 8px 12px rgba(60,40,20,.25)"></div>
+`;
+
+// Laptop / pantalla del blog
+function blogPage(active){
+  const nav=['Tendencias','Estilo','Diseño','Referentes','Identidad'];
+  return `<div style="width:1400px;height:860px;background:#F4ECDF;position:relative;overflow:hidden;font-family:Inter">
+    <div style="height:40px;background:#E2D1B8;display:flex;align-items:center;gap:8px;padding:0 16px">
+      <i style="width:12px;height:12px;border-radius:50%;background:#E2452B"></i><i style="width:12px;height:12px;border-radius:50%;background:#D99A2B"></i><i style="width:12px;height:12px;border-radius:50%;background:#6E6A3C"></i>
+      <div style="margin-left:24px;background:#F4ECDF;border-radius:6px;padding:4px 18px;font-size:13px;color:#6b5a48">originalmente.blog</div></div>
+    <div style="text-align:center;padding-top:26px" class="caps"><span style="font-size:11px">Moda · Identidad · Creatividad</span></div>
+    <div class="serif" style="text-align:center;font-size:76px;font-weight:500;letter-spacing:.03em;line-height:1.1">ORIGINALMENTE</div>
+    <div style="display:flex;justify-content:center;gap:42px;margin:14px 60px 0;padding:12px 0;border-top:1px solid #16130F;border-bottom:1px solid #16130F">
+      ${nav.map((n,i)=>`<span class="caps" style="font-size:13px;letter-spacing:.24em;padding:4px 10px;${i===active?'background:#E2452B;color:#F4ECDF':''}">${n}</span>`).join('')}</div>
+    <div style="display:flex;gap:34px;margin:30px 60px 0">
+      <div style="width:620px;height:520px;background:#D99A2B;position:relative;overflow:hidden">
+        <div style="position:absolute;left:200px;top:30px">${figSVG('black',.5,200)}</div>
+        <div class="caps" style="position:absolute;left:20px;top:20px;font-size:11px;color:#16130F;background:#F4ECDF;padding:6px 10px">${nav[Math.max(active,0)]}</div></div>
+      <div style="flex:1">
+        <div class="caps" style="font-size:12px;color:#E2452B">Editorial · Nº 01</div>
+        <div class="serif" style="font-size:54px;line-height:1.08;margin-top:12px">El nuevo minimalismo <i>cálido</i></div>
+        <div style="font-size:16px;line-height:1.6;color:#4a3d30;margin-top:18px;width:560px">Texturas nobles, paletas tierra y siluetas amplias: una mirada propia sobre cómo vestir lo que somos.</div>
+        <div style="display:flex;gap:18px;margin-top:30px">
+          ${['#E9B7A4','#2B4BD9','#16130F'].map((c,i)=>`<div style="width:170px"><div style="height:150px;background:${c}"></div><div class="serif" style="font-size:19px;margin-top:8px">${['Textiles que cuentan','Referentes: los 90','Vestir es expresar'][i]}</div></div>`).join('')}</div></div></div></div>`;
+}
+
+// Pasarela
+$('runway').innerHTML = `
+  <div class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 10%, #3a2a1e, #0d0a08 70%)"></div>
+  <div class="abs" style="left:0;right:0;top:430px;height:120px;display:flex;gap:10px;justify-content:center">
+    ${[...Array(30)].map((_,i)=>`<div style="width:46px;height:${70+hash(i)*30}px;margin-top:${hash(i+3)*30}px;border-radius:23px 23px 0 0;background:#1d1712"></div>`).join('')}</div>
+  <div class="abs" style="left:-100px;right:-100px;top:560px;height:330px;background:linear-gradient(#efe6d6,#cbb898);transform:perspective(900px) rotateX(58deg);transform-origin:top"></div>
+  <div class="abs" id="rwbeam" style="left:500px;top:-200px;width:900px;height:1200px;background:radial-gradient(ellipse at 50% 0%, rgba(255,235,200,.45), rgba(255,235,200,0) 60%);mix-blend-mode:screen"></div>
+  <div class="abs" id="rwfig" style="top:130px"></div>
+  <div class="abs caps" style="left:110px;top:110px;color:#F4ECDF;font-size:15px">Pasarela · Look 12</div>`;
+// Estudio
+$('studio').innerHTML = `
+  <div class="abs" style="inset:0;background:radial-gradient(ellipse at 55% 45%, #F4ECDF, #D8C1A0 75%)"></div>
+  <div class="abs" style="left:110px;top:160px;width:220px;height:300px;background:#fff;box-shadow:0 0 120px 40px rgba(255,255,255,.7);border:10px solid #222"></div>
+  <div class="abs" style="left:214px;top:460px;width:12px;height:520px;background:#222"></div>
+  <div class="abs" style="left:1460px;top:120px;width:0;height:0;border-left:170px solid transparent;border-right:170px solid transparent;border-top:240px solid #16130F;opacity:.9"></div>
+  <div class="abs" style="left:1624px;top:340px;width:10px;height:640px;background:#222"></div>
+  <div class="abs" id="stfig" style="left:850px;top:150px"></div>
+  <div class="abs" id="vf" style="inset:70px;border:0">
+    ${['left:0;top:0;border-left:3px solid;border-top:3px solid','right:0;top:0;border-right:3px solid;border-top:3px solid','left:0;bottom:0;border-left:3px solid;border-bottom:3px solid','right:0;bottom:0;border-right:3px solid;border-bottom:3px solid'].map(s=>`<div class="abs" style="${s};width:70px;height:70px;border-color:#F4ECDF"></div>`).join('')}
+    <div class="abs" style="left:870px;top:260px;width:120px;height:120px;border:2px solid #E2452B"></div>
+    <div class="abs caps" style="left:40px;bottom:30px;color:#F4ECDF;font-size:16px;letter-spacing:.2em">ISO 100 · f/2.8 · 1/125</div>
+    <div class="abs caps" style="right:40px;top:30px;color:#F4ECDF;font-size:16px"><span style="color:#E2452B">●</span> Sesión de fotos</div></div>`;
+$('screen').innerHTML = `
+  <div class="abs" style="inset:0;background:#cdb596;background-image:${NOISE(.15,.6)}"></div>
+  <div class="abs" id="laptop" style="left:200px;top:60px;width:1520px;height:960px;background:#1b1916;border-radius:26px;padding:40px 60px 60px;box-shadow:0 40px 80px rgba(40,25,10,.45)">
+    <div id="blog" style="width:1400px;height:860px;overflow:hidden;border-radius:4px"></div></div>`;
+
+// Retrato
+$('portrait').innerHTML = `
+<svg width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <radialGradient id="bg" cx="70%" cy="40%" r="80%"><stop offset="0" stop-color="#9a4a1e"/><stop offset=".55" stop-color="#4a2210"/><stop offset="1" stop-color="#1a0c05"/></radialGradient>
+    <linearGradient id="skin" x1="0" x2="1"><stop offset="0" stop-color="#7a4a2e"/><stop offset=".55" stop-color="#b9805a"/><stop offset="1" stop-color="#e0a878"/></linearGradient>
+    <linearGradient id="hair" x1="0" x2="1"><stop offset="0" stop-color="#0d0806"/><stop offset=".8" stop-color="#2a170c"/><stop offset="1" stop-color="#5a3016"/></linearGradient>
+    <radialGradient id="rim" cx="100%" cy="40%" r="60%"><stop offset="0" stop-color="rgba(255,170,90,.55)"/><stop offset="1" stop-color="rgba(255,170,90,0)"/></radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <g id="face" transform="translate(1260 560)">
+    <!-- blazer y camisa -->
+    <path d="M-520 560 Q-460 260 -170 220 L170 220 Q460 260 520 560Z" fill="#16130F"/>
+    <path d="M-110 220 L0 420 L110 220 L60 210 L0 330 L-60 210Z" fill="#F4ECDF"/>
+    <path d="M-170 220 L-30 520 L-90 560 L-260 260Z M170 220 L30 520 L90 560 L260 260Z" fill="#E2452B"/>
+    <!-- cuello -->
+    <path d="M-80 60 L-90 240 Q0 290 90 240 L80 60Z" fill="#8a5636"/>
+    <!-- pelo detrás -->
+    <path d="M-250 -120 Q-260 -400 0 -410 Q260 -400 250 -120 L262 120 Q190 150 150 110 L150 -100 L-150 -100 L-150 110 Q-190 150 -262 120Z" fill="url(#hair)"/>
+    <!-- cara -->
+    <path d="M-170 -170 Q-180 40 -100 120 Q-40 175 0 178 Q40 175 100 120 Q180 40 170 -170 Q160 -300 0 -305 Q-160 -300 -170 -170Z" fill="url(#skin)"/>
+    <!-- flequillo / bob -->
+    <path d="M-200 -110 Q-215 -360 0 -365 Q215 -360 200 -110 Q120 -230 0 -232 Q-80 -232 -200 -110Z" fill="url(#hair)"/>
+    <!-- cejas -->
+    <path d="M-130 -110 Q-85 -138 -38 -116" stroke="#1a0e07" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M38 -116 Q85 -138 130 -110" stroke="#1a0e07" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <!-- ojos -->
+    <g id="eyes">
+      <g id="eyeL"><path d="M-135 -62 Q-88 -98 -40 -62 Q-88 -40 -135 -62Z" fill="#f4e7d6"/><circle cx="-88" cy="-64" r="20" fill="#2a160a"/><circle cx="-88" cy="-64" r="9" fill="#0a0503"/><circle cx="-80" cy="-71" r="5" fill="#fff"/>
+        <path d="M-140 -60 Q-88 -104 -36 -64" stroke="#0e0703" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+      <g id="eyeR"><path d="M40 -62 Q88 -98 135 -62 Q88 -40 40 -62Z" fill="#f4e7d6"/><circle cx="88" cy="-64" r="20" fill="#2a160a"/><circle cx="88" cy="-64" r="9" fill="#0a0503"/><circle cx="96" cy="-71" r="5" fill="#fff"/>
+        <path d="M36 -64 Q88 -104 140 -60" stroke="#0e0703" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+      <path id="lidL" d="M-140 -62 Q-88 -104 -36 -62 Q-88 -40 -140 -62Z" fill="#9a6442" opacity="0"/>
+      <path id="lidR" d="M36 -62 Q88 -104 140 -62 Q88 -40 36 -62Z" fill="#b8805a" opacity="0"/>
+    </g>
+    <!-- nariz -->
+    <path d="M4 -40 Q-2 18 -16 34 Q4 48 24 36" stroke="#6a3c22" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- labios -->
+    <path d="M-62 92 Q-30 70 0 80 Q30 70 62 92 Q30 100 0 96 Q-30 100 -62 92Z" fill="#c22d17"/>
+    <path d="M-62 92 Q-30 100 0 96 Q30 100 62 92 Q30 132 0 130 Q-30 132 -62 92Z" fill="#E2452B"/>
+    <!-- aros -->
+    <circle cx="-178" cy="40" r="34" fill="none" stroke="#E8C25A" stroke-width="7"/>
+    <circle cx="178" cy="40" r="34" fill="none" stroke="#E8C25A" stroke-width="7"/>
+    
+  </g>
+</svg>`;
+$('s4q').innerHTML = `<div class="mask" style="display:block"><span id="q1">La moda no se trata</span></div>
+  <div class="mask" style="display:block"><span id="q2">de seguir reglas,</span></div>
+  <div class="mask" style="display:block;margin-top:22px"><span id="q3" style="color:#F2B35A">sino de crear las tuyas.</span></div>`;
+
+// barra de palabras clave
+const KW = ['Tendencias','Estilo','Diseño','Referentes','Identidad'];
+const KWT = [30.75, 32.18, 33.74, 35.34, 36.80];
+$('kwbar').innerHTML = KW.map((k,i)=>`${i?`<span class="kwdot" style="width:8px;height:8px;border-radius:50%;background:var(--ver);display:inline-block"></span>`:''}<span class="kw caps" style="font-size:22px;letter-spacing:.3em;padding:10px 6px;font-weight:600">${k}</span>`).join('');
+const kwEls=[...document.querySelectorAll('.kw')], kwDots=[...document.querySelectorAll('.kwdot')];
+
+/* ---------- linea de tiempo ---------- */
+const T1=9.4, T2=23.4, T3=38.6, TE=43.6, END=51.5;
+const set=(el,o,tf,extra)=>{ el.style.opacity=o; if(tf!==undefined) el.style.transform=tf; if(extra) Object.assign(el.style,extra); };
+
+function render(t){
+  /* --- S1 --- */
+  const s1=$('s1');
+  s1.style.display = t<T1+1.2?'block':'none';
+  if(t<T1+1.2){
+    const z=1+0.06*r(t,0,T1,x=>x);
+    $('s1inner').style.transform=`scale(${z})`;
+    $('s1blinds').style.transform=`translate(${-120+t*14}px, ${t*6}px)`;
+    $('s1blinds').style.opacity=.35+.25*r(t,0,4);
+    set($('s1top'), r(t,.2,1.2), `translateY(${(1-r(t,.2,1.2))*-20}px)`);
+    $('s1rtop').style.transform=`scaleX(${r(t,.3,1.6)})`;
+    titleSpans.forEach((sp,i)=>{ const p=r(t,.7+i*.07,1.6+i*.07,eout); sp.style.transform=`translateY(${(1-p)*110}%)`; });
+    $('s1title').style.letterSpacing = `${.02+.04*(1-r(t,.7,3.2,eout))}em`;
+    $('s1rule').style.transform=`scaleX(${r(t,2.4,3.4)})`;
+    set($('s1sub'), r(t,3.0,4.2), `translateY(${(1-r(t,3.0,4.2,eout))*24}px)`);
+    set($('s1side'), r(t,3.6,4.6)*.7); set($('s1side2'), r(t,3.6,4.6)*.7);
+    set($('s1bottom'), r(t,1.2,2.4), `translateY(${(1-r(t,1.2,2.4,eout))*16}px)`);
+    set($('s1dot'), r(t,2.8,3.4), `scale(${r(t,2.8,3.6,eout)})`);
+  }
+  /* --- wipe de transición S1 -> S2 --- */
+  let wy=100;
+  if(t>8.7 && t<10.2){ const a=r(t,8.7,9.4,eio), b=r(t,9.4,10.1,eio); wy = 100 - a*100 - b*100; }
+  $('wipe').style.transform=`translateY(${wy}%)`;
+
+  /* --- S2 --- */
+  const s2=$('s2'); const on2 = t>=T1-0.05 && t<T2+0.8;
+  s2.style.display = on2?'block':'none';
+  if(on2){
+    const lt=t-T1;
+    const P=[[0,3.6],[3.6,6.8],[6.8,10.4],[10.4,14.8]];
+    ['p1','p2','p3','p4'].forEach((id,i)=>{
+      const el=$(id), [a,b]=P[i];
+      const vis = lt>=a-0.01 && lt<b+0.7;
+      el.style.display = vis?'block':'none';
+      if(!vis) return;
+      const inP = i===0?1:r(lt,a-0.0,a+0.7,eio);
+      el.style.clipPath = `inset(0 0 0 ${(1-inP)*100}%)`;
+      el.style.zIndex = i+1;
+      const k=(lt-a)/(b-a);
+      el.style.transform = `scale(${1.08-0.06*k})`;
+    });
+    // P1: figura roja camina en slow-motion
+    { const k=lt; $('p1city').style.transform=`translateX(${-120-k*30}px)`;
+      $('p1fig').style.left=`${820+k*55}px`; $('p1fig').innerHTML=figSVG('red', k*2.6, 260); }
+    // P2: dos tarjetas con figuras
+    { const k=lt-3.6; $('p2a').style.transform=`translateY(${-k*14}px) rotate(-1deg)`; $('p2b').style.transform=`translateY(${k*12}px) rotate(1.5deg)`;
+      $('p2fa').style.left=`${190+k*24}px`; $('p2fa').innerHTML=figSVG('ochre', k*2.6+1, 240);
+      $('p2fb').style.left=`${330-k*20}px`; $('p2fb').innerHTML=figSVG("cream", k*2.6+2.2, 230);
+      $('p2fb').style.transform='scaleX(-1)'; }
+    // P3: cobalto, plano más cerrado
+    { const k=lt-6.8; $('p3city').style.transform=`translateX(${-k*60}px)`;
+      $('p3fig').style.left=`${860+k*30}px`; $('p3fig').innerHTML=figSVG('cobalt', k*2.6, 300); }
+    // P4: grupo
+    { const k=lt-10.4; $('p4city').style.transform=`translateX(${-200-k*40}px)`;
+      $('p4figs').innerHTML = [['black',600,0],['blush',930,.9],['ochre',1260,1.9],['red',1560,2.6]]
+        .map(([l,x,o],i)=>`<div class="abs" style="left:${x+k*34}px;top:${i%2?20:0}px">${figSVG(l,k*2.6+o,190)}</div>`).join(''); }
+    // tipografía
+    const a1=r(t,10.0,10.9,eout), a2=r(t,13.0,13.9,eout);
+    $('s2a').querySelector('.mask>span').style.transform=`translateY(${(1-a1)*105}%)`;
+    $('s2b').querySelector('.mask>span').style.transform=`translateY(${(1-a2)*105}%)`;
+    const out2 = r(t,T2-0.6,T2,ein);
+    $('s2txt').style.opacity = 1-out2;
+    set($('s2badge'), r(t,16.2,17.0)*(1-r(t,19.6,20.2)), `translateY(${(1-r(t,16.2,17.0,eout))*-20}px)`);
+    const caps=['Look 01 · Palermo · 18:40','Look 02 · Doble página','Look 03 · San Telmo · 19:05','Look 04 · Identidad colectiva'];
+    const pi = lt<3.6?0:lt<6.8?1:lt<10.4?2:3;
+    $('s2cap').textContent=caps[pi]; $('s2cap').style.opacity = pi===2&&t>16.1&&t<20.2?0:.85;
+  }
+
+  /* --- S3 --- */
+  const s3=$('s3'); const on3 = t>=T2-0.6 && t<T3+0.9;
+  s3.style.display=on3?'block':'none';
+  if(on3){
+    s3.style.opacity = r(t,T2-0.6,T2,eio);
+    const lt=t-T2;
+    const dz = 1.0 + 0.10*r(t,T2,30.6,x=>x);
+    $('desk').style.transform=`translate(${-lt*10}px, ${-lt*6}px) scale(${dz}) rotate(${-1+lt*0.08}deg)`;
+    // boceto dibujándose
+    const paths=[...document.querySelectorAll('#skl path')];
+    paths.forEach((p,i)=>{ const L=p.__len||(p.__len=p.getTotalLength()); p.style.strokeDasharray=L; p.style.strokeDashoffset = L*(1-r(t,T2+0.4+i*0.55,T2+1.4+i*0.55,x=>x)); });
+    $('skdot').setAttribute('opacity', r(t,28.5,29.2));
+    // diseño: zoom a telas
+    if(t>33.5 && t<35.25){ const k=r(t,33.5,35.25,x=>x);
+      const sc=1.5+k*0.12; $('desk').style.transformOrigin='0 0';
+      $('desk').style.transform=`translate(${1200-sc*1760+k*-40}px, ${750-sc*620}px) scale(${sc}) rotate(${-1+k*1.5}deg)`; } else $('desk').style.transformOrigin='50% 50%';
+    // pasarela (estilo)
+    const rw = (t>32.05 && t<33.55)?1:0; $('runway').style.opacity=rw;
+    if(rw){ const k=t-32.05; $('rwfig').style.left=`${700+k*150}px`; $('rwfig').innerHTML=figSVG('black',k*3.2,280);
+      $('rwbeam').style.transform=`translateX(${k*120}px)`;
+      $('runway').style.transform=`scale(${1.04+k*.03})`; }
+    // estudio (referentes)
+    const stv = (t>35.2 && t<36.7)?1:0; $('studio').style.opacity=stv;
+    if(stv){ const k=t-35.2; $('stfig').innerHTML=figSVG('blush',.9+Math.sin(k*1.2)*.12,260); $('studio').style.transform=`scale(${1.02+k*.04})`; }
+    // pantalla blog (identidad + cierre del bloque)
+    const scv = (t>36.65)?1:0; $('screen').style.opacity=scv;
+    if(scv){ const k=t-36.65; $('laptop').style.transform=`scale(${1.0+k*0.05}) translateY(${-k*6}px)`; }
+    // antes de tendencias: la pantalla aparece brevemente entre 29.0 y 30.6 (cinco ejes)
+    if(t>29.1 && t<30.75){ $('screen').style.opacity=1; $('laptop').style.transform=`scale(${0.92+(t-29.1)*0.04})`; }
+    const act = t<30.75?-1 : KWT.reduce((a,v,i)=>t>=v?i:a,-1);
+    if(+$('blog').dataset.a!==act || !$('blog').innerHTML){ $('blog').innerHTML=blogPage(act); $('blog').dataset.a=act; }
+    // flashes de cámara
+    let fl=0;
+    [[32.05,.55],[33.55,.35],[35.2,.6],[35.75,.5],[36.25,.45],[36.65,.4],[29.1,.3],[30.75,.25]].forEach(([ft,a])=>{ fl=Math.max(fl, a*Math.exp(-Math.max(0,t-ft)*9)*(t>=ft?1:0)); });
+    $('flash').style.opacity=fl;
+    // palabra grande
+    let cur=-1; KWT.forEach((v,i)=>{ if(t>=v) cur=i; });
+    const bw=$('bigword');
+    if(cur>=0 && t<T3){
+      const k=t-KWT[cur];
+      bw.textContent=KW[cur].toUpperCase();
+      const p=r(k,0,.45,eout), o=1-r(k,1.05,1.4,ein);
+      bw.style.opacity = p*o*(cur===4?1:1);
+      bw.style.transform=`translateY(${(1-p)*40}px) scale(${1+k*0.03})`;
+      bw.style.letterSpacing=`${.04+.08*(1-p)}em`;
+      bw.style.color = cur===0||cur===4 ? '#F4ECDF':'#F4ECDF';
+      bw.style.textShadow='0 10px 50px rgba(0,0,0,.45)';
+      bw.style.fontStyle = cur%2?'italic':'normal';
+    } else bw.style.opacity=0;
+    // barra inferior acumulativa
+    $('kwbar').style.opacity = r(t,30.4,30.9)*(1-r(t,T3-0.4,T3));
+    $('kwbar').style.background = 'rgba(244,236,223,.92)';
+    $('kwbar').style.padding='14px 0';
+    kwEls.forEach((e,i)=>{ const p=r(t,KWT[i],KWT[i]+.4,eout); e.style.opacity=.18+.82*p; e.style.color = i===cur?'#E2452B':'#16130F'; e.style.transform=`translateY(${(1-p)*10}px)`; });
+    kwDots.forEach((d,i)=>{ d.style.opacity=.3+.7*r(t,KWT[i+1],KWT[i+1]+.4); });
+  } else { $('flash').style.opacity=0; }
+
+  /* --- S4 retrato --- */
+  const s4=$('s4'); const on4=t>=T3-0.9;
+  s4.style.display=on4?'block':'none';
+  if(on4){
+    s4.style.opacity = r(t,T3-0.9,T3+0.1,eio);
+    const lt=t-T3;
+    const z=1.0+lt*0.018;
+    $('face').setAttribute('transform',`translate(${1260-lt*6} ${560+lt*2}) scale(${z})`);
+    $('leak').style.opacity = .6+.4*Math.sin(lt*0.9);
+    // parpadeo
+    const bl = win(t,40.9,41.15,.1);
+    ['lidL','lidR'].forEach(id=>$(id).setAttribute('opacity',bl));
+    ['eyeL','eyeR'].forEach(id=>$(id).setAttribute('opacity',1-bl));
+    $('q1').style.transform=`translateY(${(1-r(t,39.05,39.75,eout))*110}%)`;
+    $('q2').style.transform=`translateY(${(1-r(t,40.3,41.0,eout))*110}%)`;
+    $('q3').style.transform=`translateY(${(1-r(t,41.4,42.1,eout))*110}%)`;
+    $('s4q').style.opacity = 1-r(t,TE-0.2,TE+0.4);
+    $('portrait').style.filter = `blur(${r(t,TE-0.4,TE+0.6)*14}px) brightness(${1+r(t,TE-0.4,TE+0.6)*.4})`;
+  }
+  /* --- placa final --- */
+  const en=$('end'); const onE=t>=TE-0.3;
+  en.style.display=onE?'block':'none';
+  if(onE){
+    en.style.opacity=r(t,TE-0.3,TE+0.7,eio);
+    $('endblinds').style.transform=`translate(${-60+(t-TE)*10}px,0)`;
+    endSpans.forEach((sp,i)=>{ const p=r(t,43.85+i*.06,44.75+i*.06,eout); sp.style.transform=`translateY(${(1-p)*110}%)`; });
+    $('etitle').style.transform=`scale(${1+(t-TE)*0.006})`;
+    set($('e0'), r(t,44.4,45.2)*.8);
+    $('erule').style.transform=`scaleX(${r(t,45.0,45.9)})`;
+    set($('esub'), r(t,45.6,46.4), `translateY(${(1-r(t,45.6,46.4,eout))*18}px)`);
+    [[ 'w1',46.28],['w2',47.2],['w3',47.9]].forEach(([id,wt])=>{ $(id).style.color = t>=wt?'#E2452B':'#16130F'; $(id).style.transition='none'; });
+    set($('ecred'), r(t,48.4,49.4), `translateY(${(1-r(t,48.4,49.4,eout))*14}px)`);
+    // fundido final a negro suave
+    $('stage').style.filter = `brightness(${1-r(t,END-0.8,END,ein)})`;
+  } else $('stage').style.filter='none';
+
+  /* grano animado */
+  const f=Math.floor(t*24);
+  $('grain').style.transform=`translate(${Math.floor(hash(f)*200-100)}px, ${Math.floor(hash(f+.5)*200-100)}px)`;
+}
+window.render=render; window.DURATION=END;
+const q=new URLSearchParams(location.search); render(q.has('t')?+q.get('t'):0);
+</script>
+</body>
+</html>
