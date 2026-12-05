@@ -14,7 +14,7 @@ def P(x, y):
 
 # ---------------- static prep ----------------
 src = cv2.imread(SRC)
-base = cv2.resize(src, (W, Hh), interpolation=cv2.INTER_LANCZOS4).astype(np.float32) / 255
+base = cv2.imread('plate.png').astype(np.float32) / 255  # edited still: no logo, AURA text
 # gentle sharpening to compensate the upscale
 blur = cv2.GaussianBlur(base, (0, 0), 1.2)
 base = np.clip(base + (base - blur) * 0.6, 0, 1)
@@ -41,6 +41,8 @@ bust = poly_mask([(560, 110), (640, 75), (760, 95), (815, 200), (800, 330), (880
                   (960, 600), (985, 768), (395, 768), (420, 560), (470, 450), (560, 400),
                   (570, 300), (545, 180)], 6)
 bust = np.clip(bust * 1.3, 0, 1)
+bust = np.maximum(bust * 0.0, cv2.imread('bust_mask.png', 0).astype(np.float32) / 255)
+textmask = cv2.imread('aura_text_mask.png', 0).astype(np.float32) / 255
 logo = box(1085, 25, 1365, 175, 4)
 bolts = np.clip(box(270, 170, 365, 450) + box(195, 300, 300, 440) + box(990, 180, 1185, 455), 0, 1)
 columns = np.clip(np.clip(box(0, 0, 290, 768, 10) + box(1035, 175, 1376, 768, 10) + box(1100, 0, 1376, 768, 10), 0, 1)
@@ -49,7 +51,7 @@ columns = np.clip(np.clip(box(0, 0, 290, 768, 10) + box(1035, 175, 1376, 768, 10
 colmask = np.clip(np.maximum(neon, light) * columns, 0, 1)
 boltmask = light * bolts
 bustcirc = cyan * bust
-logomask = light * logo
+logomask = textmask
 
 # rocks (x, y, radius) in original coords
 ROCKS = [(68, 150, 48), (78, 378, 32), (28, 515, 36), (95, 690, 58),
@@ -206,22 +208,16 @@ def render(i):
     shimmer = 0.15 + 0.15 * math.sin(ph * 7) ** 2
     add += img * (boltmask * shimmer)[..., None]
 
-    # --- logo: neon breathing + light sweep ---
-    lb = 0.25 + 0.15 * math.sin(ph * 2)
+    # --- AURA text: soft breathing glow + light sweeps ---
+    lb = 0.10 + 0.08 * math.sin(ph * 2)
     lg = img * logomask[..., None]
-    add += glow(lg, (2, 8, 22), (1, .7, .5)) * lb
-    sweep_t = ((t - 5.5) % T) / 1.1
-    if sweep_t < 1:
-        x0, y0 = P(1085, 25); x1, _ = P(1365, 25)
-        sx = x0 - 200 + (x1 - x0 + 400) * sweep_t
-        band = np.exp(-(((xx - sx) + (yy - y0) * 0.6) / 40.0) ** 2)
-        add += (logomask * band)[..., None] * 1.2
-    logo_dim = 1.0
-    for (lt, ld) in LOGO_FLICK:
-        if 0 <= (t - lt) % T < ld:
-            logo_dim = 0.35
-    if logo_dim < 1:
-        img = img * (1 - logomask * (1 - logo_dim))[..., None]
+    add += glow(lg, (3, 12, 30), (1, .7, .5)) * lb
+    for st in (2.6, 8.6):
+        sweep_t = ((t - st) % T) / 1.6
+        if sweep_t < 1:
+            sx = int(300 * SX) + int(800 * SX) * sweep_t
+            band = np.exp(-(((xx - sx) + (yy - Hh * 0.3) * 0.45) / 55.0) ** 2)
+            add += (logomask * band)[..., None] * np.array([1.0, 0.8, 1.0], np.float32) * 0.9
 
     # --- fog ---
     f = np.zeros((270, 480), np.float32)
