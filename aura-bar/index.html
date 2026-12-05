@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURA BAR · Happy Hour — Flyer animado</title>
+<style>
+  html,body{margin:0;height:100%;background:#05030c;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  canvas{height:100vh;max-width:100vw;aspect-ratio:9/16;display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ===== Config =====
+const W = 1080, H = 1920, DUR = 12;            // duración del loop en segundos
+const SRC_W = 1438, SRC_H = 2576, S = W / SRC_W; // escala de la imagen original
+const BG = '#0b0716';
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// Regiones del flyer original (px de la imagen fuente)
+const REG = {
+  logo:     [395, 100, 650, 380],
+  statue:   [0,   560, SRC_W, 1015],
+  happy:    [0,   1570, SRC_W, 220],
+  schedule: [0,   1800, SRC_W, 100],
+  price:    [0,   1900, SRC_W, 265],
+  beers:    [0,   2180, SRC_W, 150],
+  sponsors: [0,   2345, SRC_W, 231],
+};
+
+// Pseudo-random determinista (para que cada frame renderizado sea reproducible)
+function hash(n){ n = Math.sin(n*127.1+311.7)*43758.5453; return n - Math.floor(n); }
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const easeOut=x=>1-Math.pow(1-x,3);
+const easeBack=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+
+const layers = {};
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+
+// Separa una capa en canales R, G, B (sumados con 'lighter' reconstruyen la original)
+function channels(src){
+  return ['#f00','#0f0','#00f'].map(col=>{
+    const c=mk(src.width,src.height), x=c.getContext('2d');
+    x.drawImage(src,0,0); x.globalCompositeOperation='multiply';
+    x.fillStyle=col; x.fillRect(0,0,c.width,c.height);
+    return c;
+  });
+}
+
+function build(img){
+  for(const k in REG){
+    const [sx,sy,sw,sh]=REG[k];
+    const c=mk(Math.round(sw*S),Math.round(sh*S));
+    c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+    layers[k]={c, ch:channels(c), x:sx*S, y:sy*S};
+  }
+}
+
+// Partículas (chispas neón ascendentes)
+const P = Array.from({length:90},(_,i)=>({
+  x:hash(i)*W, s:0.4+hash(i+7)*1.6, sp:60+hash(i+3)*160, ph:hash(i+11)*DUR,
+  hue: hash(i+5)<0.6 ? 285 : 195
+}));
+
+const tmp = mk(W,H), tctx = tmp.getContext('2d');
+
+// Dibuja una capa con: alfa, escala, desplazamiento, split RGB y cortes glitch
+function drawLayer(L,{a=1,sc=1,dx=0,dy=0,rgb=0,glitch=0,seed=0,blur=0,clip=null}={}){
+  if(a<=0) return;
+  const w=L.c.width*sc, h=L.c.height*sc;
+  const x=L.x+dx-(w-L.c.width)/2, y=L.y+dy-(h-L.c.height)/2;
+  tctx.globalCompositeOperation='source-over';
+  tctx.fillStyle='#000'; tctx.fillRect(0,0,W,H);
+  tctx.save();
+  if(clip){ tctx.beginPath(); tctx.rect(...clip); tctx.clip(); }
+  if(rgb===0 && glitch===0){
+    tctx.drawImage(L.c,x,y,w,h);
+  } else {
+    tctx.globalCompositeOperation='lighter';
+    const offs=[-rgb,0,rgb];
+    L.ch.forEach((ch,i)=>{
+      if(glitch>0){
+        const n=14;
+        for(let s=0;s<n;s++){
+          const r=hash(seed*31+s*7+i);
+          const sy0=s/n*L.c.height, shh=L.c.height/n+1;
+          const off=(r>0.55? (hash(seed+s)-0.5)*2*glitch : 0);
+          tctx.drawImage(ch,0,sy0,L.c.width,shh, x+offs[i]+off, y+sy0*sc, w, shh*sc);
+        }
+      } else tctx.drawImage(ch,x+offs[i],y+(i-1)*rgb*0.3,w,h);
+    });
+  }
+  tctx.restore();
+  ctx.save();
+  ctx.globalAlpha=a;
+  ctx.globalCompositeOperation='lighten';
+  if(blur) ctx.filter=`blur(${blur}px)`;
+  ctx.drawImage(tmp,0,0);
+  ctx.restore();
+}
+
+function glow(L,a,color,blur){
+  if(a<=0) return;
+  ctx.save();
+  ctx.globalCompositeOperation='screen';
+  ctx.globalAlpha=a;
+  ctx.filter=`blur(${blur}px) brightness(1.4)`;
+  ctx.drawImage(L.c,L.x,L.y);
+  ctx.globalCompositeOperation='overlay';
+  ctx.filter='none';
+  ctx.restore();
+}
+
+// Rayo eléctrico procedural
+function lightning(seed,x0,y0,x1,y1,a){
+  if(a<=0) return;
+  const pts=[[x0,y0]]; const n=16;
+  for(let i=1;i<n;i++){
+    const f=i/n;
+    pts.push([x0+(x1-x0)*f+(hash(seed*13+i)-0.5)*140, y0+(y1-y0)*f]);
+  }
+  pts.push([x1,y1]);
+  ctx.save();
+  ctx.globalCompositeOperation='lighter';
+  [[18,'rgba(170,80,255,0.35)'],[7,'rgba(120,200,255,0.7)'],[2.5,'#fff']].forEach(([lw,col])=>{
+    ctx.globalAlpha=a; ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineJoin='round';
+    ctx.shadowColor='#b45cff'; ctx.shadowBlur=30;
+    ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function render(t){
+  t = ((t % DUR)+DUR)%DUR;
+  const fr = Math.floor(t*30);
+
+  // ---- Fondo ----
+  ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=1; ctx.filter='none';
+  ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
+
+  // Grilla cyberpunk en perspectiva
+  const gridA = 0.18*prog(t,0.4,2);
+  if(gridA>0){
+    ctx.save(); ctx.globalAlpha=gridA; ctx.strokeStyle='#8a3cff'; ctx.lineWidth=2;
+    const hy=1250, sp=(t*90)%80;
+    for(let i=0;i<14;i++){ const y=hy+Math.pow((i*80+sp)/80,1.7)*18; if(y>H)break;
+      ctx.globalAlpha=gridA*clamp((y-hy)/400); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    for(let i=-10;i<=10;i++){ ctx.globalAlpha=gridA*0.8; ctx.beginPath(); ctx.moveTo(W/2+i*30,hy); ctx.lineTo(W/2+i*260,H); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  // Halo violeta detrás de la estatua (pulsa)
+  const haloA = prog(t,1,2.5)*(0.55+0.2*Math.sin(t*3));
+  if(haloA>0){
+    const g=ctx.createRadialGradient(560,900,40,560,900,620);
+    g.addColorStop(0,`rgba(160,70,255,${0.55*haloA})`);
+    g.addColorStop(0.5,`rgba(90,30,200,${0.22*haloA})`);
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
+
+  // Ráfagas de glitch periódicas
+  const burst = (t>6.2&&t<6.45)||(t>8.6&&t<8.75)||(t>10.4&&t<10.6);
+  const bseed = Math.floor(t*20);
+
+  // ---- LOGO: encendido de neón con parpadeo ----
+  let logoA=0;
+  if(t>0.3){
+    const p=prog(t,0.3,1.6);
+    const flick=[1,0,1,1,0,0,1,0,1,1,1,0,1,1,1,1,1,1,1,1];
+    logoA = p<1 ? flick[Math.floor(p*flick.length)] * (0.4+0.6*p) : 1;
+    if(t>1.6 && hash(fr*0.37)>0.97) logoA=0.35; // parpadeo ocasional
+  }
+  drawLayer(layers.logo,{a:logoA, sc:1+0.02*Math.sin(t*2), rgb: burst?10:0});
+  glow(layers.logo, logoA*(0.55+0.25*Math.sin(t*5)), '#a040ff', 22);
+
+  // ---- ESTATUA: aparición glitch + zoom lento ----
+  const sp=prog(t,1.0,2.6);
+  if(sp>0){
+    const intro = sp<1;
+    const sc = 1.12 - 0.1*easeOut(sp) + 0.015*Math.sin(t*0.7);
+    const rows = layers.statue.c.height;
+    // revelado por scan de abajo hacia arriba con corte duro
+    const revealY = layers.statue.y + rows*(1-easeOut(sp)) - 40;
+    drawLayer(layers.statue,{
+      a: clamp(sp*1.6), sc, dy: (1-easeOut(sp))*40,
+      rgb: intro ? 14*(1-sp) : (burst?16:0),
+      glitch: intro ? 70*(1-sp) : (burst?45:0),
+      seed: bseed,
+      clip: intro ? [0,revealY,W,H] : null
+    });
+    if(intro){ // línea de escaneo
+      ctx.save(); ctx.globalCompositeOperation='lighter';
+      const g=ctx.createLinearGradient(0,revealY-30,0,revealY+30);
+      g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(0.5,'rgba(150,220,255,0.9)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.fillRect(0,revealY-30,W,60); ctx.restore();
+    }
+  }
+
+  // Rayos en los "golpes"
+  const bolts=[[2.55,1],[6.25,2],[9.1,3]];
+  for(const [bt,id] of bolts){
+    const a=t>bt&&t<bt+0.35 ? (hash(fr)>0.3?1:0.3)*(1-(t-bt)/0.35) : 0;
+    if(a>0){
+      lightning(id*7+Math.floor(t*15), 120+hash(id)*200, 0, 380+hash(id+1)*300, 980, a);
+      lightning(id*9+Math.floor(t*15), 960-hash(id+2)*150, 0, 760, 900, a*0.8);
+      ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.18*a;
+      ctx.fillStyle='#b070ff'; ctx.fillRect(0,0,W,H); ctx.restore();
+    }
+  }
+
+  // ---- HAPPY HOUR: slam con sacudida y aberración ----
+  const hp=prog(t,2.6,3.15);
+  if(hp>0){
+    const sc = hp<1 ? 1.9-0.9*easeOut(hp) : 1;
+    const shake = t>3.1&&t<3.45 ? (hash(fr)-0.5)*24*(1-(t-3.1)/0.35) : 0;
+    drawLayer(layers.happy,{a:clamp(hp*2), sc, dx:shake, dy:shake*0.5,
+      rgb: hp<1? 22*(1-hp) : (burst||(t%3<0.08)?12:0),
+      glitch: (hp<1? 40*(1-hp):0) + (burst?30:0), seed:bseed+3});
+  }
+
+  // ---- Horario: barrido izquierda->derecha estilo terminal ----
+  const sch=prog(t,3.3,4.1);
+  if(sch>0){
+    const L=layers.schedule, wx=W*easeOut(sch);
+    drawLayer(L,{a:1, clip:[0,L.y-10,wx,L.c.height+20], rgb: burst?8:0});
+    if(sch<1){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.fillStyle='#c77dff';
+      ctx.shadowColor='#c77dff'; ctx.shadowBlur=25; ctx.fillRect(wx-6,L.y+8,10,L.c.height-16); ctx.restore(); }
+  }
+
+  // ---- $8000: golpe con flash + pulso ----
+  const pp=prog(t,4.1,4.55);
+  if(pp>0){
+    const L=layers.price;
+    const sc = pp<1 ? 0.2+0.8*easeBack(pp) : 1+0.035*Math.max(0,Math.sin((t-4.55)*4.2));
+    drawLayer(L,{a:clamp(pp*3), sc, rgb: pp<1?18*(1-pp):(burst?14:0), glitch:burst?40:0, seed:bseed+9});
+    glow(L, (0.35+0.25*Math.sin(t*4.2))*clamp(pp), '#fff', 26);
+    // Destello que barre el precio
+    const sw=((t-5)%3)/0.9;
+    if(t>5 && sw<1){
+      ctx.save(); ctx.globalCompositeOperation='lighter';
+      const sx=-200+sw*(W+400);
+      const g=ctx.createLinearGradient(sx-90,0,sx+90,0);
+      g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(0.5,'rgba(190,140,255,0.55)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.beginPath(); ctx.rect(0,L.y+20,W,L.c.height-40); ctx.clip();
+      ctx.setTransform(1,0,-0.35,1,0,0); ctx.fillStyle=g; ctx.fillRect(sx-90+L.y*0.35,L.y,180,L.c.height);
+      ctx.restore();
+    }
+    // flash de impacto
+    if(t>4.45&&t<4.7){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.35*(1-(t-4.45)/0.25);
+      ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); ctx.restore(); }
+  }
+
+  // ---- Cervezas tiradas: caja se dibuja desde el centro ----
+  const bp=prog(t,4.8,5.5);
+  if(bp>0){
+    const L=layers.beers, ww=W*easeOut(bp);
+    drawLayer(L,{a:1, clip:[W/2-ww/2,L.y,ww,L.c.height], rgb: burst?8:0});
+    const neon = 0.4+0.3*Math.sin(t*6);
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=`rgba(180,100,255,${neon*bp})`;
+    ctx.shadowColor='#a040ff'; ctx.shadowBlur=30; ctx.lineWidth=3;
+    ctx.strokeRect(W/2-ww/2*0.73, L.y+12, ww*0.73, L.c.height-26); ctx.restore();
+  }
+
+  // ---- Sponsors: suben escalonados ----
+  const L=layers.sponsors, n=5, cw=L.c.width/n;
+  for(let i=0;i<n;i++){
+    const p=easeOut(prog(t,5.4+i*0.12,6.0+i*0.12));
+    if(p<=0) continue;
+    drawLayer(L,{a:p, dy:(1-p)*60, clip:[i*cw,0,cw,H]});
+  }
+
+  // ---- Partículas ----
+  const pa=prog(t,1.5,3);
+  if(pa>0){
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    for(const q of P){
+      const y = H - ((t+q.ph)*q.sp % (H+100));
+      const x = q.x + Math.sin((t+q.ph)*1.3)*25;
+      ctx.fillStyle=`hsla(${q.hue},100%,70%,${0.7*pa})`;
+      ctx.shadowColor=`hsl(${q.hue},100%,60%)`; ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.arc(x,y,q.s*2,0,7); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---- Barras de glitch horizontales en las ráfagas ----
+  if(burst || t<0.5){
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<7;i++){
+      const r=hash(bseed*5+i);
+      ctx.fillStyle = i%2 ? `rgba(0,240,255,${0.25*r})` : `rgba(255,0,200,${0.25*r})`;
+      ctx.fillRect(0, hash(bseed+i*3)*H, W, 4+r*30);
+    }
+    ctx.restore();
+  }
+
+  // ---- Scanlines + viñeta + ruido ----
+  ctx.save();
+  ctx.globalCompositeOperation='multiply';
+  ctx.fillStyle=scan; ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle=vig; ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=0.06;
+  ctx.drawImage(noise[fr%noise.length],0,0,W,H);
+  ctx.restore();
+
+  // Fundido a negro al final para loop limpio
+  const out = t>DUR-0.5 ? prog(t,DUR-0.5,DUR) : (t<0.15 ? 1-t/0.15 : 0);
+  if(out>0){ ctx.fillStyle=`rgba(5,3,12,${out})`; ctx.fillRect(0,0,W,H); }
+}
+
+// Patrones precalculados
+let scan, vig; const noise=[];
+function prep(){
+  const s=mk(4,4), sx=s.getContext('2d'); sx.fillStyle='#fff'; sx.fillRect(0,0,4,4);
+  sx.fillStyle='#bdb6cc'; sx.fillRect(0,3,4,1);
+  scan=ctx.createPattern(s,'repeat');
+  vig=ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.75);
+  vig.addColorStop(0,'rgba(0,0,0,0)'); vig.addColorStop(1,'rgba(0,0,0,0.55)');
+  for(let k=0;k<6;k++){
+    const c=mk(270,480), x=c.getContext('2d'), d=x.createImageData(270,480);
+    for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=255;}
+    x.putImageData(d,0,0); noise.push(c);
+  }
+}
+
+const img=new Image();
+img.onload=()=>{
+  build(img); prep();
+  window.READY=true;
+  window.renderAt=t=>{render(t); return true;};
+  if(!window.OFFLINE){
+    const t0=performance.now();
+    (function loop(){ render((performance.now()-t0)/1000); requestAnimationFrame(loop); })();
+  }
+};
+img.src='flyer.jpg';
+</script>
+</body>
+</html>
