@@ -866,6 +866,44 @@ button.fa-kpi:hover{transform:translateY(-1px)}
 .dm-show{display:none}
 @media(max-width:760px){.dm-show{display:inline}.dm-txt{white-space:nowrap;flex:0 1 auto}.dm-sp{display:block;flex:1}}
 
+/* ---------- Tarjetas de estadísticas (2.3.3): vidrio, ícono con degradé, cambio % y se elevan al pasar ---------- */
+.kpi{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,255,255,.78));border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(16,24,40,.05),0 1px 2px rgba(16,24,40,.05),0 10px 28px -12px rgba(16,24,40,.14);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-radius:16px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;animation:kpiIn .45s cubic-bezier(.2,.8,.2,1) both}
+.kpi::before{content:"";position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(closest-side,var(--k-glow,rgba(37,99,235,.16)),transparent);pointer-events:none}
+.kpi:hover{transform:translateY(-5px);box-shadow:0 0 0 1px rgba(16,24,40,.06),0 18px 40px -14px rgba(16,24,40,.28)}
+.kpi .k-ico{width:44px;height:44px;border-radius:13px;color:#fff!important;background:var(--k-grad,linear-gradient(135deg,#60a5fa,#2563eb))!important;box-shadow:0 8px 18px -8px var(--k-shadow,rgba(37,99,235,.7)),inset 0 1px 0 rgba(255,255,255,.35)}
+.kpi.blue{--k-grad:linear-gradient(135deg,#60a5fa,#2563eb);--k-shadow:rgba(37,99,235,.7);--k-glow:rgba(37,99,235,.16)}
+.kpi.green{--k-grad:linear-gradient(135deg,#4ade80,#16a34a);--k-shadow:rgba(22,163,74,.6);--k-glow:rgba(22,163,74,.15)}
+.kpi.purple{--k-grad:linear-gradient(135deg,#a78bfa,#7c3aed);--k-shadow:rgba(124,58,237,.6);--k-glow:rgba(124,58,237,.15)}
+.kpi.amber{--k-grad:linear-gradient(135deg,#fbbf24,#d97706);--k-shadow:rgba(217,119,6,.6);--k-glow:rgba(217,119,6,.15)}
+.kpi.red{--k-grad:linear-gradient(135deg,#f87171,#dc2626);--k-shadow:rgba(220,38,38,.6);--k-glow:rgba(220,38,38,.14)}
+.kpi.cyan{--k-grad:linear-gradient(135deg,#22d3ee,#0891b2);--k-shadow:rgba(8,145,178,.6);--k-glow:rgba(8,145,178,.15)}
+.kpi.pink{--k-grad:linear-gradient(135deg,#f472b6,#db2777);--k-shadow:rgba(219,39,119,.55);--k-glow:rgba(219,39,119,.13)}
+.kpi .k-value{font-variant-numeric:tabular-nums;position:relative}
+.kpi.stat[data-go]{cursor:pointer}
+.kpi.stat[data-go]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.k-change{display:inline-flex;align-items:center;gap:3px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted);position:relative}
+.k-change svg{flex-shrink:0}
+.k-change em{font-style:normal;font-weight:500;color:var(--muted);margin-left:3px}
+.k-change.up{color:#059669}.k-change.down{color:#dc2626}.k-change.warn{color:#b45309}
+.kpi .k-foot{position:relative}
+.stats-grid .kpi:nth-child(2){animation-delay:.05s}.stats-grid .kpi:nth-child(3){animation-delay:.1s}.stats-grid .kpi:nth-child(4){animation-delay:.15s}.stats-grid .kpi:nth-child(5){animation-delay:.2s}.stats-grid .kpi:nth-child(6){animation-delay:.25s}
+@keyframes kpiIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.kpi{animation:none;transition:none}.kpi:hover{transform:none}}
+
+/* manchas de color suaves detrás de las tarjetas para que se note el vidrio */
+.stats-grid{position:relative;isolation:isolate}
+.stats-grid::before{content:"";position:absolute;inset:-14px -8px;z-index:-1;pointer-events:none;background:radial-gradient(40% 70% at 12% 30%,rgba(59,130,246,.22),transparent 70%),radial-gradient(35% 70% at 55% 10%,rgba(139,92,246,.16),transparent 70%),radial-gradient(40% 70% at 92% 85%,rgba(34,197,94,.14),transparent 70%);filter:blur(18px)}
+@media(max-width:760px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stats-grid .kpi{padding:13px;border-radius:14px}
+  .stats-grid .k-ico{width:32px;height:32px;border-radius:10px;right:10px;top:10px}
+  .stats-grid .k-ico svg{width:17px;height:17px}
+  .stats-grid .k-label{font-size:10.5px;letter-spacing:.3px;padding-right:40px;line-height:1.25}
+  .stats-grid .k-value{font-size:19px;letter-spacing:-.4px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stats-grid .k-change{font-size:11.5px;margin-top:4px}
+  .stats-grid .k-change em,.stats-grid .k-foot{display:none}
+}
+
 </style>
 </head>
 <body>
@@ -4203,7 +4241,11 @@ App.register('dashboard', {
   render(root) {
     const sales = DB.all('sales').filter(s => s.status !== 'cancelled');
     const today = U.today();
-    const todaySales = sales.filter(s => (s.date || '').slice(0, 10) === today);
+    // Día de cada venta en hora local (la fecha guardada es UTC: después de las 21 h ya es "mañana")
+    const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const dayOf = s => { const d = U.parseDate(s.date); return d ? ymd(d) : ''; };
+    sales.forEach(s => { s._day = dayOf(s); });
+    const todaySales = sales.filter(s => s._day === today);
     const prods = DB.all('products');
     const low = prods.filter(p => U.n(p.stock) <= U.n(p.minStock));
     const inv = prods.reduce((a, p) => a + U.n(p.stock) * U.n(p.cost), 0);
@@ -4216,9 +4258,59 @@ App.register('dashboard', {
     for (let i = 6; i >= 0; i--) {
       const d = new Date(); d.setDate(d.getDate() - i);
       const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      days.push({ key, label: d.toLocaleDateString('es-AR', { weekday: 'short' }), total: sum(sales.filter(s => (s.date || '').slice(0, 10) === key)), count: sales.filter(s => (s.date || '').slice(0, 10) === key).length });
+      const ds = sales.filter(s => s._day === key);
+      days.push({ key, label: d.toLocaleDateString('es-AR', { weekday: 'short' }), total: sum(ds), count: ds.length });
     }
     const max = Math.max(...days.map(d => d.total), 1);
+
+    /* ---------- Tarjetas de estadísticas ----------
+       Cada una compara contra el período anterior equivalente:
+       hoy contra ayer hasta esta misma hora, y el mes contra los mismos días del mes anterior. */
+    const now = new Date();
+    const yest = new Date(now); yest.setDate(yest.getDate() - 1);
+    const yKey = ymd(yest);
+    const upToNow = s => { const d = U.parseDate(s.date); return d && (d.getHours() * 60 + d.getMinutes()) <= now.getHours() * 60 + now.getMinutes(); };
+    const ventas = arr => arr.filter(s => s.type !== 'devolucion');
+    const ySales = sales.filter(s => s._day === yKey && upToNow(s));
+    const mKey = today.slice(0, 7);
+    const pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pmKey = ymd(pm).slice(0, 7);
+    const pmLast = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    const pmUpTo = pmKey + '-' + String(Math.min(now.getDate(), pmLast)).padStart(2, '0');
+    const mSales = sales.filter(s => s._day.slice(0, 7) === mKey);
+    const pmSales = sales.filter(s => s._day.slice(0, 7) === pmKey && s._day <= pmUpTo);
+    const tk = arr => { const v = ventas(arr); return v.length ? sum(arr) / v.length : 0; };
+    const custs = DB.all('customers').filter(c => !/consumidor final/i.test(c.name || ''));
+    const buyers = arr => new Set(arr.filter(s => s.customerId).map(s => s.customerId)).size;
+    const pct = (a, b) => b ? (a - b) / Math.abs(b) * 100 : (a > 0 ? null : 0);
+    const I = {
+      dollar: '<line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+      trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+      bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      up: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>', down: '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>'
+    };
+    const svg = (k, sz = 22) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+    const change = (v, vs) => {
+      if (v === null) return `<span class="k-change up">${svg('up', 15)}nuevo <em>${vs}</em></span>`;
+      const r = Math.round(v * 10) / 10, cls = r > 0 ? 'up' : r < 0 ? 'down' : 'flat';
+      return `<span class="k-change ${cls}">${r ? svg(r > 0 ? 'up' : 'down', 15) : ''}${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toLocaleString('es-AR')}% <em>${vs}</em></span>`;
+    };
+    const card = (o) => `<div class="kpi stat ${o.color}" ${o.go ? `data-go="${o.go}" role="button" tabindex="0"` : ''}>
+        <div class="k-ico">${svg(o.icon)}</div>
+        <div class="k-label">${o.title}</div>
+        <div class="k-value" data-count="${o.raw}" data-money="${o.money ? 1 : ''}">${o.value}</div>
+        ${o.change || ''}
+        <div class="k-foot">${o.foot}</div></div>`;
+    const statsCards = () => `<div class="grid g3 stats-grid" style="margin-bottom:16px">${[
+      { color: 'blue', icon: 'dollar', title: 'Ventas de hoy', raw: sum(todaySales), money: true, value: U.money(sum(todaySales)), change: change(pct(sum(todaySales), sum(ySales)), 'vs. ayer a esta hora'), foot: `${ventas(todaySales).length} ${ventas(todaySales).length === 1 ? 'venta' : 'ventas'} hoy`, go: 'consultas' },
+      { color: 'green', icon: 'trend', title: 'Ventas del mes', raw: sum(mSales), money: true, value: U.money(sum(mSales)), change: change(pct(sum(mSales), sum(pmSales)), 'vs. mismos días del mes pasado'), foot: `${ventas(mSales).length} ${ventas(mSales).length === 1 ? 'venta' : 'ventas'} este mes`, go: 'finanzas' },
+      { color: 'purple', icon: 'bag', title: 'Operaciones de hoy', raw: ventas(todaySales).length, value: ventas(todaySales).length, change: change(pct(ventas(todaySales).length, ventas(ySales).length), 'vs. ayer a esta hora'), foot: `Ticket promedio hoy ${U.money(tk(todaySales))}`, go: 'envivo' },
+      { color: 'cyan', icon: 'wallet', title: 'Ticket promedio del mes', raw: tk(mSales), money: true, value: U.money(tk(mSales)), change: change(pct(tk(mSales), tk(pmSales)), 'vs. mes pasado'), foot: 'Lo que gasta cada cliente por compra', go: 'consultas' },
+      { color: 'pink', icon: 'users', title: 'Clientes', raw: custs.length, value: custs.length, change: change(pct(buyers(mSales), buyers(pmSales)), 'compraron con nombre vs. mes pasado'), foot: `Te deben ${U.money(debt)}`, go: 'entidades' },
+      { color: 'amber', icon: 'alert', title: 'Stock bajo', raw: low.length, value: low.length, change: `<span class="k-change ${low.length ? 'warn' : 'flat'}">${low.length ? 'para reponer' : 'todo en orden'}</span>`, foot: `${prods.length} productos · inventario ${U.money(inv)}`, go: 'productos' }
+    ].map(card).join('')}</div>`;
 
     root.innerHTML = `
       ${App.pageHead(`¡Hola! Bienvenido a ${U.esc(DB.state.meta.business.name)}`, 'Resumen general de tu negocio hoy · ' + U.date(today), `
@@ -4226,12 +4318,7 @@ App.register('dashboard', {
         <button class="btn" data-go="ventas">💵 Ir a vender</button>
         <button class="btn" data-go="productos">📦 Cargar productos</button>`)}
 
-      <div class="grid g4" style="margin-bottom:16px">
-        <div class="kpi blue"><div class="k-ico">💵</div><div class="k-label">Ventas de hoy</div><div class="k-value">${U.money(sum(todaySales))}</div><div class="k-foot">${todaySales.length} operaciones</div></div>
-        <div class="kpi green"><div class="k-ico">📈</div><div class="k-label">Ventas del mes</div><div class="k-value">${U.money(sum(sales.filter(s => (s.date || '').slice(0, 7) === today.slice(0, 7))))}</div><div class="k-foot">${sales.length} ventas registradas</div></div>
-        <div class="kpi purple"><div class="k-ico">📦</div><div class="k-label">Inventario</div><div class="k-value">${prods.length}</div><div class="k-foot">Valor: ${U.money(inv)}</div></div>
-        <div class="kpi amber"><div class="k-ico">⚠️</div><div class="k-label">Stock bajo</div><div class="k-value">${low.length}</div><div class="k-foot">Productos a reponer</div></div>
-      </div>
+      ${statsCards()}
 
       ${(() => {
         const tips = AI.advice().slice(0, 3);
@@ -4310,6 +4397,14 @@ App.register('dashboard', {
       </div>`;
 
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => App.go(b.dataset.go));
+    root.querySelectorAll('.kpi.stat[data-go]').forEach(c => c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); App.go(c.dataset.go); } });
+    // Los números suben hasta su valor al abrir el panel
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.querySelectorAll('.kpi.stat [data-count]').forEach(el => {
+      const end = U.n(el.dataset.count), money = !!el.dataset.money, t0 = performance.now(), ms = 800;
+      if (!end) return;
+      const step = t => { const p = Math.min(1, (t - t0) / ms), v = end * (1 - Math.pow(1 - p, 3)); el.textContent = money ? U.money(p < 1 ? Math.round(v) : end) : Math.round(v); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
     const dai = root.querySelector('#dashAI'); if (dai) dai.onclick = () => AIUI.showInsights();
     const addDebt = root.querySelector('#dashAddDebt'); if (addDebt) addDebt.onclick = () => AIUI.openDebtorForm();
     const notifyBtn = root.querySelector('#dashNotify'); if (notifyBtn) notifyBtn.onclick = async () => {

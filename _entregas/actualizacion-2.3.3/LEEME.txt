@@ -1,0 +1,37 @@
+﻿VendiX 2.3.3 - Actualizacion
+=============================
+
+Que trae:
+ - Panel de control nuevo: tarjetas de estadisticas con iconos, y cuanto subio o bajo cada
+   numero (hoy contra ayer a la misma hora, el mes contra los mismos dias del mes pasado).
+ - Todas las tarjetas del sistema con el mismo estilo nuevo.
+ - Ventas de hoy con la hora local (antes las ventas despues de las 21 h pasaban al dia siguiente).
+ - En el celular ninguna pantalla se sale del ancho.
+ Y todo lo de la 2.3.2 (si una PC tiene la 2.3.1, pasa directo a la 2.3.3):
+ - Despues de cobrar, el medio de pago vuelve solo a Efectivo.
+ - Vencimientos: hasta 2 fechas por producto al recibir compras, y pantalla de Vencimientos.
+ - Finanzas: gastos, ganancias y todo el movimiento de dinero, con grafico.
+
+Tus datos NO se tocan:
+ - La actualizacion solo reemplaza archivos del programa. No borra ningun archivo
+   y no puede escribir en la carpeta "datos" (VendiX lo rechaza).
+ - Productos, ventas, clientes, cajas, usuarios: todo queda igual.
+   Lo nuevo (vencimientos y gastos) arranca vacio.
+
+Como generar el .vxu (una sola vez, 1 minuto):
+ 1. Descomprimi esta carpeta dentro de tu carpeta de desarrollo de VendiX
+    (la que tiene la carpeta _build con clave-privada.xml).
+ 2. Doble clic en FIRMAR.bat.
+    Si no encuentra la clave solo, te pide que la elijas (_build\clave-privada.xml).
+ 3. Aparece VendiX-Actualizacion-2.3.3.vxu en esta misma carpeta.
+    El script ya comprobo que tus VendiX lo van a aceptar.
+
+Como instalarlo (igual que siempre):
+ Entra con el usuario maestro > Configuracion > Actualizar VendiX >
+ Elegir archivo de actualizacion > VendiX-Actualizacion-2.3.3.vxu
+
+Tambien esta VendiX-Setup-2.3.3.exe (instalador completo, no necesita firma):
+ - En una PC que ya tiene VendiX: ejecutalo y se actualiza a 2.3.3. Los datos se conservan
+   (dice "VendiX se actualizo correctamente. Tus datos se conservaron.").
+ - En una PC nueva: instala VendiX desde cero.
+ - Copia el programa sin tocar la carpeta "datos"; solo pone datos de ejemplo si no habia nada.
