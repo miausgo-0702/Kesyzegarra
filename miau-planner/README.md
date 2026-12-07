@@ -3,7 +3,7 @@
 Aplicación de escritorio para Windows (instalador `.exe` NSIS) con la identidad de **MIAU Estudio Creativo**.
 Funciona 100 % offline sobre SQLite local. Si conectás las redes, también publica y programa vía API.
 
-**Stack:** Electron 45 · React 18 · TypeScript · Tailwind CSS · Radix UI · Framer Motion · dnd-kit · Lucide · SQLite (better-sqlite3) · electron-vite · electron-builder
+**Stack:** Electron 45 · React 18 · TypeScript · Tailwind CSS · Radix UI · Framer Motion · dnd-kit · Lucide · SQLite (node:sqlite integrado) · electron-vite · electron-builder
 
 ---
 
@@ -107,7 +107,7 @@ npm run dist:dir       # carpeta sin empaquetar (prueba rápida)
 
 **Opción B, con GitHub Actions (no hace falta tener Windows):** el workflow `.github/workflows/miau-planner-windows.yml` compila en `windows-latest` con cada push a `miau-planner/`, o a mano desde la pestaña *Actions* con *Run workflow*. El `.exe` se descarga desde la sección *Artifacts* de la ejecución.
 
-> Para compilar el `.exe` hace falta Windows: `better-sqlite3` es un módulo nativo y su versión para Windows no se puede compilar desde Linux o macOS.
+**Opción C, desde Linux o macOS:** `npm run dist:win:crossbuild`. La app usa el SQLite integrado de Electron (`node:sqlite`), sin módulos nativos, así que se puede compilar para Windows desde cualquier sistema. El ícono y la versión del `.exe` se aplican con `build/afterPack.cjs` (resedit) y el desinstalador NSIS se extrae con `build/wine-shim` en lugar de wine.
 
 **Qué genera el instalador NSIS** (`electron-builder.json`):
 
@@ -138,6 +138,6 @@ Para TikTok, LinkedIn, YouTube, Pinterest y X, registrá `http://127.0.0.1:47821
 
 ## 7. Decisiones técnicas
 
-- **better-sqlite3 en lugar de Prisma.** El motor de consultas de Prisma es un binario aparte. Dentro de un `.exe` de Electron suele romperse (por el asar, la arquitectura o el antivirus) y suma unos 40 MB. better-sqlite3 es síncrono y más rápido, y electron-builder lo maneja sin problemas. El esquema está en `electron/db.ts`, con migraciones versionadas.
+- **SQLite integrado (`node:sqlite`) en lugar de Prisma.** El motor de Prisma es un binario aparte que suele romperse dentro de un `.exe` de Electron y suma ~40 MB. `node:sqlite` viene dentro de Electron: cero dependencias nativas e instalador compilable desde cualquier SO. El esquema está en `electron/db.ts` (migraciones versionadas) y la capa en `electron/sqlite.ts`.
 - **Electron en lugar de Tauri.** Necesitamos `printToPDF` (genera el PDF con la misma calidad que la interfaz), `safeStorage` y Node para el SDK de redes, y además todo el equipo trabaja en TypeScript.
 - **Cola local para Instagram**, porque la Content Publishing API no tiene programación nativa.

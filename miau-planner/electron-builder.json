@@ -13,11 +13,7 @@
     "package.json",
     "!**/*.map"
   ],
-  "asarUnpack": [
-    "**/node_modules/better-sqlite3/**/*",
-    "**/*.node"
-  ],
-  "npmRebuild": true,
+  "npmRebuild": false,
   "fileAssociations": [
     {
       "ext": "miaubackup",
@@ -30,12 +26,23 @@
   "win": {
     "icon": "build/icon.ico",
     "target": [
-      { "target": "nsis", "arch": ["x64"] },
-      { "target": "portable", "arch": ["x64"] }
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      },
+      {
+        "target": "portable",
+        "arch": [
+          "x64"
+        ]
+      }
     ],
     "artifactName": "MIAU-Planner-Setup-${version}.${ext}",
     "executableName": "MIAU Planner",
-    "requestedExecutionLevel": "asInvoker"
+    "requestedExecutionLevel": "asInvoker",
+    "signAndEditExecutable": false
   },
   "portable": {
     "artifactName": "MIAU-Planner-Portable-${version}.${ext}"
@@ -60,7 +67,9 @@
     "license": "build/license.txt",
     "include": "build/installer.nsh",
     "language": "3082",
-    "installerLanguages": ["es_ES"],
+    "installerLanguages": [
+      "es_ES"
+    ],
     "displayLanguageSelector": false
   },
   "mac": {
@@ -69,7 +78,10 @@
   },
   "linux": {
     "icon": "build/icon.png",
-    "target": ["AppImage"],
+    "target": [
+      "AppImage"
+    ],
     "category": "Office"
-  }
+  },
+  "afterPack": "build/afterPack.cjs"
 }

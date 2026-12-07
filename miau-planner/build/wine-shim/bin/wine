@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+// Reemplazo mínimo de `wine` para generar el instalador NSIS desde Linux/macOS.
+// electron-builder ejecuta con wine un instalador temporal cuyo único trabajo es escribir el
+// desinstalador junto a él (<nombre>__uninstaller.exe). Hacemos lo mismo en JS con el
+// UninstallerReader que trae electron-builder (el que ya usa en macOS).
+const path = require('node:path')
+const projectDir = path.resolve(__dirname, '..', '..', '..')
+const { UninstallerReader } = require(path.join(projectDir, 'node_modules/app-builder-lib/out/targets/nsis/nsisUtil.js'))
+const installer = process.argv[2]
+if (!installer || !installer.toLowerCase().endsWith('.exe')) {
+  console.error('wine-shim: solo soporta la extracción del desinstalador NSIS')
+  process.exit(1)
+}
+const uninstaller = path.join(path.dirname(installer), `${path.basename(installer, 'exe')}__uninstaller.exe`)
+UninstallerReader.exec(installer, uninstaller).then(
+  () => process.exit(0),
+  (e) => {
+    console.error('wine-shim:', e.message)
+    process.exit(1)
+  }
+)

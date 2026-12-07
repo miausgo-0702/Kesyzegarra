@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3'
+import { SqliteDb } from './sqlite'
 import { randomUUID } from 'node:crypto'
 import type {
   AppSettings,
@@ -166,10 +166,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
 }
 
 export class MiauDb {
-  readonly db: Database.Database
+  readonly db: SqliteDb
 
   constructor(readonly file: string) {
-    this.db = new Database(file)
+    this.db = new SqliteDb(file)
     this.db.pragma('journal_mode = WAL')
     this.db.pragma('foreign_keys = ON')
     this.migrate()
