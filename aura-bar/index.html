@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura Bar · Happy Hour animado</title>
+<style>
+  html,body{margin:0;height:100%;background:#1a1514;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:768px;height:1376px;flex:none;overflow:hidden;
+    background:#f4f1ec;transform-origin:center center}
+  #cam{position:absolute;inset:0}
+  .ly{position:absolute;display:block;mix-blend-mode:multiply;will-change:transform,opacity;
+    transform-origin:center center;user-select:none;pointer-events:none}
+  #paper{position:absolute;inset:-20px;
+    background:
+      radial-gradient(circle,rgba(0,0,0,.10) 0.9px,transparent 1.3px) 0 0/7px 7px,
+      radial-gradient(ellipse at 50% 38%,#fbf8f2 0%,#f1ece3 60%,#e2d9cb 100%);}
+  #rays{position:absolute;left:352px;top:518px;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;
+    background:repeating-conic-gradient(from 0deg,rgba(200,146,48,.5) 0deg 3deg,rgba(200,146,48,0) 5deg 12deg);
+    -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.4) 12%,transparent 34%);
+            mask:radial-gradient(circle,#000 0,rgba(0,0,0,.4) 12%,transparent 34%);
+    mix-blend-mode:multiply;opacity:0}
+  #halo{position:absolute;left:352px;top:518px;width:900px;height:900px;margin:-450px 0 0 -450px;
+    background:radial-gradient(circle,rgba(232,186,92,.55) 0,rgba(232,186,92,.18) 30%,transparent 62%);
+    mix-blend-mode:multiply;opacity:0}
+  #fx{position:absolute;inset:0;pointer-events:none}
+  #spark{position:absolute;left:352px;top:518px;width:240px;height:240px;margin:-120px 0 0 -120px;
+    background:radial-gradient(circle,#fff 0,#fff6d8 12%,rgba(255,214,120,.75) 26%,rgba(255,190,80,0) 62%);
+    opacity:0;border-radius:50%}
+  #flash{position:absolute;inset:0;background:radial-gradient(circle at 352px 518px,#fffdf6 0,#fff3d6 45%,#f7e6c4 100%);opacity:0}
+  #shine{position:absolute;left:341px;top:761px;width:340px;height:104px;overflow:hidden;mix-blend-mode:screen;pointer-events:none}
+  #shine i{position:absolute;top:-30px;left:0;width:70px;height:170px;
+    background:linear-gradient(90deg,transparent,rgba(255,226,170,.95),transparent);transform:skewX(-20deg)}
+  #grain{position:absolute;inset:-60px;opacity:.16;mix-blend-mode:multiply;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 1.4 -.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  #vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(90,60,30,.22) 100%);mix-blend-mode:multiply}
+  #replay{position:fixed;right:14px;bottom:14px;font:600 13px system-ui,sans-serif;color:#f4f1ec;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:8px 14px;cursor:pointer}
+  body.rec #replay{display:none}
+</style>
+</head>
+<body>
+<div id="stage"><div id="cam">
+  <div id="paper"></div>
+  <div id="halo"></div>
+  <div id="rays"></div>
+  <img class="ly" id="nube_izq"  src="capas/nube_izq.png" alt="">
+  <img class="ly" id="nube_der"  src="capas/nube_der.png" alt="">
+  <img class="ly" id="h_aura"    src="capas/h_aura.png" alt="Aura">
+  <img class="ly" id="h_bar"     src="capas/h_bar.png" alt="Bar">
+  <img class="ly" id="h_tag"     src="capas/h_tag.png" alt="Comida, tragos, amigos y buena vibra">
+  <img class="ly" id="mano_izq"  src="capas/mano_izq.png" alt="">
+  <img class="ly" id="mano_der"  src="capas/mano_der.png" alt="">
+  <div id="spark"></div>
+  <img class="ly" id="t_happy"   src="capas/t_happy.png" alt="Happy Hour">
+  <img class="ly" id="t_cerveza" src="capas/t_cerveza.png" alt="Cerveza tirada">
+  <img class="ly" id="t_precio"  src="capas/t_precio.png" alt="2 x $8000">
+  <div id="shine"><i></i></div>
+  <img class="ly" id="logo_0" src="capas/logo_0.png" alt="">
+  <img class="ly" id="logo_1" src="capas/logo_1.png" alt="">
+  <img class="ly" id="logo_2" src="capas/logo_2.png" alt="">
+  <img class="ly" id="logo_3" src="capas/logo_3.png" alt="">
+  <img class="ly" id="logo_4" src="capas/logo_4.png" alt="">
+  <img class="ly" id="legal"  src="capas/legal.png" alt="Consumo responsable. Prohibida su venta a menores de 18 años">
+  <canvas id="fx" width="768" height="1376"></canvas>
+  <div id="vig"></div>
+  <div id="grain"></div>
+  <div id="flash"></div>
+</div></div>
+<button id="replay">↻ Repetir</button>
+<script>
+const POS={"mano_izq":{"x":0,"y":371},"mano_der":{"x":350,"y":356},"t_happy":{"x":91,"y":654},"t_cerveza":{"x":90,"y":764},"t_precio":{"x":341,"y":761},"h_aura":{"x":232,"y":73},"h_bar":{"x":247,"y":152},"h_tag":{"x":213,"y":190},"nube_izq":{"x":0,"y":245},"nube_der":{"x":368,"y":245},"logo_0":{"x":74,"y":1146},"logo_1":{"x":169,"y":1152},"logo_2":{"x":329,"y":1147},"logo_3":{"x":454,"y":1147},"logo_4":{"x":603,"y":1163},"legal":{"x":191,"y":1318}};
+const $=id=>document.getElementById(id);
+for(const k in POS){const e=$(k);e.style.left=POS[k].x+'px';e.style.top=POS[k].y+'px';}
+$('mano_izq').style.transformOrigin='0% 60%';
+$('mano_der').style.transformOrigin='100% 30%';
+
+// ---------- helpers
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const p=(t,a,d)=>clamp((t-a)/d);                 // progress of segment
+const outExpo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const outCubic=x=>1-Math.pow(1-x,3);
+const outBack=(x,s=1.9)=>1+(s+1)*Math.pow(x-1,3)+s*Math.pow(x-1,2);
+const outElastic=x=>x===0||x===1?x:Math.pow(2,-10*x)*Math.sin((x*10-.75)*(2*Math.PI/3))+1;
+const S=Math.sin, TAU=Math.PI*2;
+function set(id,{x=0,y=0,s=1,sx,sy,r=0,o=1,blur=0}){
+  const e=$(id);
+  e.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${sx??s},${sy??s})`;
+  e.style.opacity=o;
+  e.style.filter=blur>0.05?`blur(${blur}px)`:'none';
+}
+// seeded random
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+const R=rng(7);
+const SPX=352, SPY=518, T_SPARK=2.25;
+const burst=[...Array(70)].map(()=>({a:R()*TAU,v:160+R()*420,s:1+R()*3.2,l:.6+R()*1.1}));
+const dust=[...Array(55)].map(()=>({x:R()*768,y:R()*1376,v:12+R()*30,s:.8+R()*2.2,ph:R()*TAU,w:8+R()*22}));
+const orbit=[...Array(18)].map(()=>({r:14+R()*46,v:(R()<.5?-1:1)*(.6+R()*1.4),ph:R()*TAU,s:.8+R()*1.8}));
+const shakeSeed=[...Array(40)].map(()=>[R()*2-1,R()*2-1]);
+const ctx=$('fx').getContext('2d');
+
+// ---------- the timeline: everything is a pure function of t (seconds)
+function render(t){
+  // camera: slow push-in + impact shake when HAPPY HOUR lands
+  let cx=0,cy=0;
+  const sh=t-2.62; if(sh>0&&sh<.55){const k=Math.floor(sh*60)%40,amp=10*Math.pow(1-sh/.55,2);cx=shakeSeed[k][0]*amp;cy=shakeSeed[k][1]*amp;}
+  const zoom=1.08-.06*outCubic(p(t,0,3.2))+.01*S(t*TAU/9);
+  $('cam').style.transform=`translate(${cx}px,${cy}px) scale(${zoom})`;
+  $('paper').style.transform=`translate(${3*S(t*.7)}px,${3*S(t*.5)}px)`;
+
+  // clouds roll in from the sides, then keep drifting
+  const nc=outExpo(p(t,0,1.8));
+  set('nube_izq',{x:-300*(1-nc)+7*S(t*TAU/6.5),y:5*S(t*TAU/5+1),s:1.02+.015*S(t*TAU/8),o:nc});
+  set('nube_der',{x:300*(1-nc)+7*S(t*TAU/7+2),y:5*S(t*TAU/5.5),s:1.02+.015*S(t*TAU/8+1),o:nc});
+
+  // header
+  const a=outBack(p(t,.15,.9),1.4);
+  set('h_aura',{y:-70*(1-a),s:.8+.2*a+.008*S(t*TAU/4),o:p(t,.15,.4),blur:10*(1-p(t,.15,.6))});
+  set('h_bar',{sx:outExpo(p(t,.55,.9)),sy:1,o:p(t,.55,.2)});
+  set('h_tag',{y:18*(1-outCubic(p(t,.8,.7))),o:p(t,.8,.6)});
+
+  // hands: enter from off-screen and settle exactly on their place
+  const hl=outExpo(p(t,.45,1.85)), hr=outExpo(p(t,.6,1.7));
+  const idle=clamp(t-2.3,0,1);                        // fades in the breathing
+  const breathe=S((t-2.3)*TAU/3.2);
+  set('mano_izq',{x:-430*(1-hl)+idle*(3+3*breathe),y:60*(1-hl)+idle*3*S(t*TAU/4.1),r:-14*(1-hl)+idle*.8*breathe});
+  set('mano_der',{x:470*(1-hr)-idle*(3+3*breathe),y:-50*(1-hr)+idle*3*S(t*TAU/4.6+1),r:12*(1-hr)-idle*.8*breathe});
+
+  // spark + divine light
+  const ts=t-T_SPARK;
+  const glow=ts<0?0:(ts<.25?ts/.25:1);
+  const pulse=.75+.25*S(t*TAU/1.6);
+  $('spark').style.opacity=ts<0?0:clamp(ts<.35?ts/.1:(1-(ts-.35)/.6)*1+0,0,1)*1+glow*.55*pulse*clamp((ts-.4)/.4);
+  $('spark').style.transform=`scale(${ts<0?0:(ts<.35?.4+3.2*outCubic(ts/.35):3.6-2.6*outCubic(clamp((ts-.35)/.6)))*(1+.12*S(t*TAU/1.6))})`;
+  $('flash').style.opacity=ts<0?0:.85*Math.pow(clamp(1-ts/.55),2);
+  $('rays').style.opacity=glow*(.32+.1*S(t*TAU/3));
+  $('rays').style.transform=`rotate(${t*6}deg) scale(${.6+.4*outCubic(clamp(ts/1.2))})`;
+  $('halo').style.opacity=glow*(.8+.2*pulse);
+  $('halo').style.transform=`scale(${.4+.6*outCubic(clamp(ts/.9))+.05*S(t*TAU/2.4)})`;
+
+  // titles
+  const hh=p(t,2.4,.55);
+  set('t_happy',{s:t<2.4?0:2.4-1.4*outBack(hh,1.2),o:clamp(hh*3),blur:6*(1-hh),y:3*S(t*TAU/3.3)*clamp(t-3)});
+  const cv=outBack(p(t,2.85,.6),1.6);
+  set('t_cerveza',{x:-140*(1-cv),r:-6*(1-cv),o:p(t,2.85,.25),y:2*S(t*TAU/3.3+.6)*clamp(t-3.4)});
+  const pr=p(t,3.05,.8);
+  const beat=t>4?.045*Math.pow(Math.max(0,S((t-4)*TAU/1.4)),6):0;   // heartbeat
+  set('t_precio',{s:outElastic(pr)+beat,r:-10*(1-outCubic(pr)),o:clamp(pr*4),y:2*S(t*TAU/3.3+1.2)*clamp(t-3.6)});
+  const shp=((t-3.9)%2.6)/1.1; $('shine').firstElementChild.style.transform=`translateX(${t<3.9||shp>1?-120:-120+520*outCubic(shp)}px) skewX(-20deg)`;
+  $('shine').style.transform=$('t_precio').style.transform; $('shine').style.transformOrigin='center';
+
+  // sponsors + legal
+  for(let i=0;i<5;i++){const q=outBack(p(t,3.3+i*.09,.6),1.7);
+    set('logo_'+i,{y:70*(1-q)+2.5*S(t*TAU/2.8+i*1.1)*clamp(t-4.2),o:p(t,3.3+i*.09,.3),s:.85+.15*q});}
+  set('legal',{y:14*(1-outCubic(p(t,3.85,.6))),o:p(t,3.85,.6)});
+
+  // grain jitters every frame
+  const f=Math.floor(t*24);$('grain').style.transform=`translate(${(f*37)%60-30}px,${(f*53)%60-30}px)`;
+
+  // canvas particles
+  ctx.clearRect(0,0,768,1376);
+  for(const d of dust){                               // golden dust drifting up
+    const y=((d.y-d.v*t)%1376+1376)%1376, x=d.x+d.w*S(t*.6+d.ph);
+    const tw=.35+.35*S(t*2.2+d.ph*3);
+    ctx.fillStyle=`rgba(176,128,52,${tw*clamp(t/1.5)})`;ctx.beginPath();ctx.arc(x,y,d.s,0,TAU);ctx.fill();
+  }
+  if(ts>0){
+    ctx.save();ctx.globalCompositeOperation='source-over';
+    for(const b of burst){const k=ts/b.l; if(k>=1)continue;
+      const e=outCubic(k),x=SPX+Math.cos(b.a)*b.v*e,y=SPY+Math.sin(b.a)*b.v*e+40*k*k;
+      ctx.fillStyle=`rgba(${200+55*(1-k)|0},${150+60*(1-k)|0},60,${1-k})`;
+      ctx.beginPath();ctx.arc(x,y,b.s*(1-k*.6),0,TAU);ctx.fill();}
+    const og=clamp((ts-.3)/.6);
+    for(const o of orbit){const ang=o.ph+t*o.v,rr=o.r*(1+.15*S(t*3+o.ph));
+      ctx.fillStyle=`rgba(214,160,64,${og*(.45+.4*S(t*4+o.ph))})`;
+      ctx.beginPath();ctx.arc(SPX+Math.cos(ang)*rr,SPY+Math.sin(ang)*rr*.6,o.s,0,TAU);ctx.fill();}
+    ctx.restore();
+  }
+}
+
+// ---------- fit the 768x1376 artboard to the window
+function fit(){const s=Math.min(innerWidth/768,innerHeight/1376);$('stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+// ---------- playback (window.__manual is used for frame-exact video export)
+let t0=performance.now();
+$('replay').onclick=()=>{t0=performance.now()};
+function loop(now){if(!window.__manual)render((now-t0)/1000);requestAnimationFrame(loop)}
+render(0);requestAnimationFrame(loop);
+window.render=render;
+</script>
+</body>
+</html>
