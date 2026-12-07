@@ -11,7 +11,9 @@
     "voice": "python3 scripts/generate-voice.py",
     "sfx": "python3 scripts/generate-audio.py",
     "render:30": "remotion render AuraBarFinDeAnio out/aura-bar-fin-de-anio-30fps.mp4",
-    "logo": "remotion still Logo out/logo-aura-neon.png"
+    "logo": "remotion still Logo out/logo-aura-neon.png",
+    "master": "ffmpeg -y -i out/aura-bar-fin-de-anio.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.0:LRA=11 -ar 48000 -c:a aac -b:a 256k -movflags +faststart out/aura-bar-fin-de-anio-final.mp4",
+    "build": "npm run render && npm run master"
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.1",

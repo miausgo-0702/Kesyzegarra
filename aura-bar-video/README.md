@@ -45,7 +45,11 @@ npm run render       # 60 fps → out/aura-bar-fin-de-anio.mp4   (recomendado)
 npm run render:30    # 30 fps → out/aura-bar-fin-de-anio-30fps.mp4
 npm run still        # captura de un fotograma → out/preview.png
 npm run logo         # logo de neón solo → out/logo-aura-neon.png
+npm run master       # normaliza el audio a -14 LUFS (estándar de redes) → out/aura-bar-fin-de-anio-final.mp4
+npm run build        # render 60 fps + master, todo junto
 ```
+
+El archivo para publicar es **`out/aura-bar-fin-de-anio-final.mp4`**.
 
 H.264, `yuv420p`, CRF 16, audio AAC (ver `remotion.config.ts`). Listo para Instagram, TikTok y WhatsApp.
 
