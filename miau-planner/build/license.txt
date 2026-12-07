@@ -1,0 +1,12 @@
+MIAU Planner — Calendario Editorial para Community Managers
+© MIAU Estudio Creativo. Todos los derechos reservados.
+
+Licencia de uso
+1. Este software se licencia para uso interno de MIAU Estudio Creativo y sus colaboradores autorizados.
+2. Los datos (calendarios, copies, medios) se almacenan localmente en el equipo del usuario
+   (%APPDATA%\MiauPlanner) y son propiedad de quien los crea.
+3. Las credenciales de redes sociales se guardan cifradas con la protección de datos de Windows (DPAPI)
+   y nunca se envían a servidores de MIAU Estudio Creativo.
+4. Las integraciones con Meta, TikTok, LinkedIn, Google y Pinterest están sujetas a los términos de
+   cada plataforma.
+5. El software se entrega "tal cual", sin garantías de ningún tipo.

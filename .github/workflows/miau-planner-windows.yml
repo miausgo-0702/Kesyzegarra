@@ -1,0 +1,44 @@
+name: MIAU Planner · Instalador Windows (.exe)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'miau-planner/**'
+      - '.github/workflows/miau-planner-windows.yml'
+    tags:
+      - 'miau-planner-v*'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: miau-planner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: miau-planner/package-lock.json
+
+      # postinstall compila better-sqlite3 contra la versión de Electron
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+      - name: Generar instalador NSIS + versión portable
+        run: npx electron-vite build && npx electron-builder --config electron-builder.json --win nsis portable --x64 --publish never
+
+      - name: Subir instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIAU-Planner-Windows
+          path: |
+            miau-planner/release/**/*.exe
+            miau-planner/release/**/*.blockmap
+          if-no-files-found: error

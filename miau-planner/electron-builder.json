@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.miauestudio.planner",
+  "productName": "MIAU Planner",
+  "copyright": "© MIAU Estudio Creativo",
+  "directories": {
+    "output": "release/${version}",
+    "buildResources": "build"
+  },
+  "files": [
+    "out/**/*",
+    "resources/**/*",
+    "package.json",
+    "!**/*.map"
+  ],
+  "asarUnpack": [
+    "**/node_modules/better-sqlite3/**/*",
+    "**/*.node"
+  ],
+  "npmRebuild": true,
+  "fileAssociations": [
+    {
+      "ext": "miaubackup",
+      "name": "Backup de MIAU Planner",
+      "description": "Copia de seguridad de MIAU Planner",
+      "icon": "build/icon.ico",
+      "role": "Editor"
+    }
+  ],
+  "win": {
+    "icon": "build/icon.ico",
+    "target": [
+      { "target": "nsis", "arch": ["x64"] },
+      { "target": "portable", "arch": ["x64"] }
+    ],
+    "artifactName": "MIAU-Planner-Setup-${version}.${ext}",
+    "executableName": "MIAU Planner",
+    "requestedExecutionLevel": "asInvoker"
+  },
+  "portable": {
+    "artifactName": "MIAU-Planner-Portable-${version}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": true,
+    "allowToChangeInstallationDirectory": true,
+    "installerIcon": "build/icon.ico",
+    "uninstallerIcon": "build/icon.ico",
+    "installerHeaderIcon": "build/icon.ico",
+    "installerSidebar": "build/installerSidebar.bmp",
+    "uninstallerSidebar": "build/installerSidebar.bmp",
+    "installerHeader": "build/installerHeader.bmp",
+    "createDesktopShortcut": "always",
+    "createStartMenuShortcut": true,
+    "shortcutName": "MIAU Planner",
+    "menuCategory": "MIAU Estudio Creativo",
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false,
+    "license": "build/license.txt",
+    "include": "build/installer.nsh",
+    "language": "3082",
+    "installerLanguages": ["es_ES"],
+    "displayLanguageSelector": false
+  },
+  "mac": {
+    "icon": "build/icon.png",
+    "category": "public.app-category.productivity"
+  },
+  "linux": {
+    "icon": "build/icon.png",
+    "target": ["AppImage"],
+    "category": "Office"
+  }
+}
