@@ -1,4 +1,4 @@
-# Música / efectos (opcional)
+# Música y efectos
 
-Poné acá tu pista, por ejemplo `musica.mp3`, y activala en `src/Video.tsx`
-(buscá el bloque comentado `AUDIO (opcional)`). Usá música con licencia para redes.
+Generados por `npm run sfx` (scripts/generate-audio.py): sintetizados por código, libres de derechos.
+Para usar tu propia música, reemplazá `music.wav` (o cambiá `MUSIC_FILE` en `src/audio.tsx`).

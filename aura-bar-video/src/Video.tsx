@@ -3,56 +3,59 @@ import { AbsoluteFill, useVideoConfig } from "remotion";
 import { fade } from "@remotion/transitions/fade";
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import "./fonts";
+import { AudioLayer } from "./audio";
 import { Background } from "./components/Background";
 import { Bokeh } from "./components/Bokeh";
+import { Camera } from "./components/Camera";
+import { FilmGrain } from "./components/FilmGrain";
+import { LightSweep } from "./components/LightSweep";
 import { SafeZoneGuide } from "./components/SafeArea";
 import { SceneAudience } from "./scenes/SceneAudience";
 import { SceneCustom } from "./scenes/SceneCustom";
 import { SceneIntro } from "./scenes/SceneIntro";
 import { SceneMenu } from "./scenes/SceneMenu";
 import { SceneOutro } from "./scenes/SceneOutro";
-import { SCENE_SECONDS, TRANSITION_SECONDS } from "./theme";
-// ─── AUDIO (opcional) ─────────────────────────────────────────
-// 1) Copiá tu pista a public/audio/musica.mp3
-// 2) Descomentá estas dos líneas y el bloque <Audio> de más abajo.
-// import { Audio } from "@remotion/media";   // (npm i @remotion/media@<misma versión que remotion>)
-// import { staticFile, interpolate } from "remotion";
+import { SCENE_ORDER, SceneKey, sceneSeconds, sceneStart } from "./timing";
+import { TRANSITION_SECONDS } from "./theme";
 
 export type AuraVideoProps = { showSafeZones: boolean };
 
-/** Orden de las escenas. Cambiá el orden o quitá escenas desde acá. */
-const SCENES: { key: keyof typeof SCENE_SECONDS; Component: React.FC }[] = [
-  { key: "intro", Component: SceneIntro },
-  { key: "audience", Component: SceneAudience },
-  { key: "menu", Component: SceneMenu },
-  { key: "custom", Component: SceneCustom },
-  { key: "outro", Component: SceneOutro },
-];
+const COMPONENTS: Record<SceneKey, React.FC> = {
+  intro: SceneIntro,
+  audience: SceneAudience,
+  menu: SceneMenu,
+  custom: SceneCustom,
+  outro: SceneOutro,
+};
 
-/** Duración total en frames (= suma de SCENE_SECONDS). */
-export const getTotalFrames = (fps: number) =>
-  SCENES.reduce((acc, s) => acc + Math.round(SCENE_SECONDS[s.key] * fps), 0);
+/** Deriva horizontal de cámara por escena (px), para variar el movimiento. */
+const DRIFT: Record<SceneKey, number> = { intro: 0, audience: -10, menu: 8, custom: -6, outro: 0 };
 
 export const AuraVideo: React.FC<AuraVideoProps> = ({ showSafeZones }) => {
   const { fps } = useVideoConfig();
   const transition = Math.round(TRANSITION_SECONDS * fps);
+  const cuts = SCENE_ORDER.slice(1).map((k) => sceneStart(k));
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      {/* Capas continuas (no se cortan entre escenas) */}
+      {/* Capas continuas */}
       <Background />
-      <Bokeh />
+      <Bokeh count={40} />
 
       <TransitionSeries>
-        {SCENES.map(({ key, Component }, i) => {
-          const isLast = i === SCENES.length - 1;
+        {SCENE_ORDER.map((key, i) => {
+          const isLast = i === SCENE_ORDER.length - 1;
           // Cada escena (menos la última) se alarga lo que dura el fundido,
-          // así los cortes caen exactamente en los segundos de SCENE_SECONDS.
-          const duration = Math.round(SCENE_SECONDS[key] * fps) + (isLast ? 0 : transition);
+          // así los cortes caen exactamente donde termina cada locución.
+          const frames = Math.round(sceneSeconds(key) * fps);
+          const duration = frames + (isLast ? 0 : transition);
+          const Component = COMPONENTS[key];
           return (
             <React.Fragment key={key}>
               <TransitionSeries.Sequence durationInFrames={duration} name={key}>
-                <Component />
+                <Camera seconds={duration / fps} driftX={DRIFT[key]} zoom={key === "menu" ? 0.03 : 0.05}>
+                  <Component />
+                </Camera>
               </TransitionSeries.Sequence>
               {!isLast && (
                 <TransitionSeries.Transition
@@ -65,12 +68,9 @@ export const AuraVideo: React.FC<AuraVideoProps> = ({ showSafeZones }) => {
         })}
       </TransitionSeries>
 
-      {/*
-      <Audio
-        src={staticFile("audio/musica.mp3")}
-        volume={(f) => interpolate(f, [0, fps, getTotalFrames(fps) - fps, getTotalFrames(fps)], [0, 0.8, 0.8, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
-      />
-      */}
+      <LightSweep cuts={cuts.map((c) => c + TRANSITION_SECONDS / 2)} />
+      <FilmGrain />
+      <AudioLayer />
 
       {showSafeZones && <SafeZoneGuide />}
     </AbsoluteFill>

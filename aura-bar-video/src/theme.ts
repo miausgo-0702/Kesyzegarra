@@ -14,6 +14,12 @@ export const COLORS = {
   goldDark: "#9c7a2b",
   champagne: "#f7e7c4",
 
+  // Neón violeta (marca AURA BAR)
+  neon: "#a855f7",
+  neonDeep: "#7c2ae8",
+  neonSoft: "#c99bff",
+  neonCore: "#fbf5ff",
+
   // Textos
   white: "#fbf8f2",
   muted: "rgba(251, 248, 242, 0.72)",
@@ -46,18 +52,7 @@ export const SAFE = {
   right: 140,
 };
 
-/**
- * Duración de cada escena en SEGUNDOS (línea de tiempo visible).
- * Las transiciones se superponen automáticamente, así que el total
- * del video es exactamente la suma de estos valores.
- */
-export const SCENE_SECONDS = {
-  intro: 4,
-  audience: 4,
-  menu: 7,
-  custom: 4,
-  outro: 4,
-};
+// La duración de cada escena se calcula a partir de la locución: ver src/timing.ts
 
 /** Duración del fundido entre escenas (segundos). */
 export const TRANSITION_SECONDS = 0.5;

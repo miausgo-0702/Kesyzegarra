@@ -5,10 +5,13 @@
   "description": "Video promocional vertical 9:16 de AURA BAR — Cenas de fin de año (Remotion)",
   "scripts": {
     "dev": "remotion studio",
-    "render": "remotion render AuraBarFinDeAnio out/aura-bar-fin-de-anio.mp4",
-    "render:60": "remotion render AuraBarFinDeAnio60 out/aura-bar-fin-de-anio-60fps.mp4",
-    "still": "remotion still AuraBarFinDeAnio out/preview.png --frame=300",
-    "typecheck": "tsc --noEmit"
+    "render": "remotion render AuraBarFinDeAnio60 out/aura-bar-fin-de-anio.mp4",
+    "still": "remotion still AuraBarFinDeAnio out/preview.png --frame=330",
+    "typecheck": "tsc --noEmit",
+    "voice": "python3 scripts/generate-voice.py",
+    "sfx": "python3 scripts/generate-audio.py",
+    "render:30": "remotion render AuraBarFinDeAnio out/aura-bar-fin-de-anio-30fps.mp4",
+    "logo": "remotion still Logo out/logo-aura-neon.png"
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.3.1",

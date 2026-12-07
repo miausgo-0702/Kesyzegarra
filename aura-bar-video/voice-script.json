@@ -1,0 +1,21 @@
+{
+  "_comment": "Locución por escena. Editá los textos y corré `npm run voice`. Escribí los números como se dicen (ej. 'veinticinco mil').",
+  "provider": "edge",
+  "voice": "es-AR-TomasNeural",
+  "rate": "+18%",
+  "pitch": "+0Hz",
+  "elevenlabs": {
+    "voiceId": "PONÉ_ACÁ_EL_ID_DE_UNA_VOZ_ARGENTINA",
+    "model": "eleven_multilingual_v2",
+    "stability": 0.4,
+    "similarity": 0.8,
+    "style": 0.45
+  },
+  "scenes": {
+    "intro": "¡Despedí el año con una experiencia diferente! En Aura Bar tenemos todo preparado para vos.",
+    "audience": "El plan ideal para empresas, marcas, pymes, emprendimientos, amigos y equipos de trabajo.",
+    "menu": "Menú estándar: bebida, chopp, plato a elección y postre. ¡Todo por veinticinco mil pesos por persona!",
+    "custom": "¿Buscás algo más personalizado? Creamos menús especiales, a tu medida.",
+    "outro": "Vos elegís cómo celebrar, nosotros nos encargamos del resto. ¡Consultanos y reservá tu cena!"
+  }
+}
