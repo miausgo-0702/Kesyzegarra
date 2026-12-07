@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aura Bar · Happy Hour animado</title>
 <style>
+  @font-face{font-family:'Oswald';font-weight:600;src:url(fonts/oswald-latin-600-normal.woff2) format('woff2')}
   html,body{margin:0;height:100%;background:#1a1514;overflow:hidden}
   body{display:flex;align-items:center;justify-content:center}
   #stage{position:relative;width:768px;height:1376px;flex:none;overflow:hidden;
@@ -32,6 +33,10 @@
   #shine{position:absolute;left:341px;top:761px;width:340px;height:104px;overflow:hidden;mix-blend-mode:screen;pointer-events:none}
   #shine i{position:absolute;top:-30px;left:0;width:70px;height:170px;
     background:linear-gradient(90deg,transparent,rgba(255,226,170,.95),transparent);transform:skewX(-20deg)}
+  #horario{position:absolute;left:0;top:882px;width:768px;display:flex;align-items:center;justify-content:center;gap:16px;
+    font:600 58px/1 'Oswald',sans-serif;letter-spacing:.04em;color:#640000;mix-blend-mode:multiply;transform-origin:center}
+  #horario b{display:block;height:3px;width:46px;background:#640000;transform-origin:center}
+  #horario span{display:block;padding-top:2px;white-space:nowrap}
   #grain{position:absolute;inset:-60px;opacity:.16;mix-blend-mode:multiply;pointer-events:none;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 1.4 -.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
   #vig{position:absolute;inset:0;pointer-events:none;
@@ -58,6 +63,7 @@
   <img class="ly" id="t_cerveza" src="capas/t_cerveza.png" alt="Cerveza tirada">
   <img class="ly" id="t_precio"  src="capas/t_precio.png" alt="2 x $8000">
   <div id="shine"><i></i></div>
+  <div id="horario"><b id="hl1"></b><span id="htxt">DE 22 A 00</span><b id="hl2"></b></div>
   <img class="ly" id="logo_0" src="capas/logo_0.png" alt="">
   <img class="ly" id="logo_1" src="capas/logo_1.png" alt="">
   <img class="ly" id="logo_2" src="capas/logo_2.png" alt="">
@@ -150,6 +156,14 @@ function render(t){
   set('t_precio',{s:outElastic(pr)+beat,r:-10*(1-outCubic(pr)),o:clamp(pr*4),y:2*S(t*TAU/3.3+1.2)*clamp(t-3.6)});
   const shp=((t-3.9)%2.6)/1.1; $('shine').firstElementChild.style.transform=`translateX(${t<3.9||shp>1?-120:-120+520*outCubic(shp)}px) skewX(-20deg)`;
   $('shine').style.transform=$('t_precio').style.transform; $('shine').style.transformOrigin='center';
+
+  // horario: lines grow out, text unfolds from the center
+  const hz=p(t,3.45,.7);
+  set('horario',{y:4*S(t*TAU/3.3+1.8)*clamp(t-4.2),s:1+.02*S(t*TAU/2.2)*clamp(t-4.2),o:clamp(hz*3)});
+  $('htxt').style.clipPath=`inset(0 ${50*(1-outExpo(hz))}% 0 ${50*(1-outExpo(hz))}%)`;
+  $('htxt').style.letterSpacing=(.04+.3*(1-outCubic(hz)))+'em';
+  const lw=outExpo(p(t,3.7,.6))*(1+.25*S(t*TAU/2.2)*clamp(t-4.3));
+  $('hl1').style.transform=`scaleX(${lw})`;$('hl2').style.transform=`scaleX(${lw})`;
 
   // sponsors + legal
   for(let i=0;i<5;i++){const q=outBack(p(t,3.3+i*.09,.6),1.7);
