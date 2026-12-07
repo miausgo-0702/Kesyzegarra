@@ -83,5 +83,11 @@
     ],
     "category": "Office"
   },
-  "afterPack": "build/afterPack.cjs"
+  "afterPack": "build/afterPack.cjs",
+  "publish": {
+    "provider": "github",
+    "owner": "miausgo-0702",
+    "repo": "Kesyzegarra",
+    "releaseType": "release"
+  }
 }
