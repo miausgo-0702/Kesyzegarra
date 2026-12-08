@@ -255,6 +255,19 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.7.0
+
+- **Personalizar colores** (Configuración › Apariencia › Personalizar colores). Se ve al instante:
+  - **Temas listos**: Original, Océano, Violeta, Esmeralda, Atardecer, Rosa, Grafito y Noche.
+  - **Colores de la aplicación**: color principal y segundo color (botones, menú, enlaces, gráficos),
+    color del menú lateral (el texto se ajusta solo), opacidad de las tarjetas y esquinas redondeadas.
+  - **Fondo de la aplicación**: color liso, degradado (con dirección) o difuminado tipo vidrio con
+    tres colores. Con un fondo oscuro, los títulos pasan a blanco solos.
+  - **Terminal de venta**: fondo propio (o igual al de la aplicación) y color de acento para
+    precios y el botón Cobrar.
+  - **Copiar mis colores / Pegar colores** para usar los mismos en otra PC, y **Restablecer todo**.
+  Los colores se guardan en cada PC y no tocan ventas, productos ni ninguna otra información.
+
 ## Novedades 2.6.0
 
 - **Terminal de venta más grande y con estilo «consola».** El carrito ocupa ahora el 60 % de la

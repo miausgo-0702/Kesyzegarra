@@ -18,11 +18,11 @@
   --primary-dark:#1d4ed8;
   --primary-soft:#e8eeff;
   --accent:#6366f1;
-  --grad:linear-gradient(135deg,#3b82f6 0%,#6366f1 100%);
+  --grad:linear-gradient(135deg,var(--primary-2) 0%,var(--accent) 100%);
   --glass:rgba(255,255,255,.74);
   --glass-strong:rgba(255,255,255,.88);
   --glass-line:rgba(255,255,255,.9);
-  --glass-shadow:0 0 0 1px rgba(99,102,241,.07),0 1px 2px rgba(30,41,90,.05),0 14px 34px -16px rgba(30,41,90,.22);
+  --glass-shadow:0 0 0 1px rgba(var(--accent-rgb),.07),0 1px 2px rgba(30,41,90,.05),0 14px 34px -16px rgba(30,41,90,.22);
   --radius:16px;
   --sidebar:#ffffff;
 }
@@ -67,13 +67,13 @@
   color:#334155;
 }
 :root[data-tema="vidrio"] .sidebar .brand{border-bottom-color:rgba(148,163,184,.18)}
-:root[data-tema="vidrio"] .brand-mark{background:var(--grad);box-shadow:2px 2px 0 rgba(49,46,129,.35),0 6px 16px -6px rgba(79,70,229,.6)}
+:root[data-tema="vidrio"] .brand-mark{background:var(--grad);box-shadow:2px 2px 0 rgba(49,46,129,.35),0 6px 16px -6px rgba(var(--accent-dark-rgb),.6)}
 :root[data-tema="vidrio"] .brand-name{color:#111827}
 :root[data-tema="vidrio"] .brand-sub{color:#8a94a8}
 :root[data-tema="vidrio"] .nav-label{color:#94a0b5}
 :root[data-tema="vidrio"] .nav-item{color:#475569;border-radius:11px}
-:root[data-tema="vidrio"] .nav-item:hover{background:rgba(99,102,241,.08);color:#1e1b4b}
-:root[data-tema="vidrio"] .nav-item.active{background:var(--grad);color:#fff;box-shadow:2px 2px 0 rgba(49,46,129,.25),0 8px 18px -8px rgba(79,70,229,.7)}
+:root[data-tema="vidrio"] .nav-item:hover{background:rgba(var(--accent-rgb),.08);color:#1e1b4b}
+:root[data-tema="vidrio"] .nav-item.active{background:var(--grad);color:#fff;box-shadow:2px 2px 0 rgba(49,46,129,.25),0 8px 18px -8px rgba(var(--accent-dark-rgb),.7)}
 :root[data-tema="vidrio"] .nav-item .kbd{border-color:rgba(100,116,139,.3);color:inherit}
 :root[data-tema="vidrio"] .sidebar-foot{border-top-color:rgba(148,163,184,.18);color:#8a94a8}
 :root[data-tema="vidrio"] .sidebar-foot strong{color:#334155}
@@ -92,7 +92,7 @@
 
 /* ---------- Botones, etiquetas, campos ---------- */
 :root[data-tema="vidrio"] .btn{border-radius:11px;background:rgba(255,255,255,.85)}
-:root[data-tema="vidrio"] .btn.primary{background:var(--grad);border-color:transparent;box-shadow:0 8px 18px -8px rgba(79,70,229,.75)}
+:root[data-tema="vidrio"] .btn.primary{background:var(--grad);border-color:transparent;box-shadow:0 8px 18px -8px rgba(var(--accent-dark-rgb),.75)}
 :root[data-tema="vidrio"] .btn.primary:hover{filter:brightness(1.06);background:var(--grad)}
 :root[data-tema="vidrio"] .btn.success{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:transparent;box-shadow:0 8px 18px -8px rgba(22,163,74,.7)}
 :root[data-tema="vidrio"] .btn.ghost{background:transparent}
@@ -104,11 +104,11 @@
 :root[data-tema="vidrio"] .field textarea{border-radius:11px}
 :root[data-tema="vidrio"] .chip.active{background:var(--grad);border-color:transparent}
 :root[data-tema="vidrio"] th{background:rgba(246,248,254,.75)}
-:root[data-tema="vidrio"] tbody tr:hover td{background:rgba(99,102,241,.04)}
+:root[data-tema="vidrio"] tbody tr:hover td{background:rgba(var(--accent-rgb),.04)}
 
 /* ---------- Tarjetas de números: mosaico de ícono con sombra pixel ---------- */
 :root[data-tema="vidrio"] .kpi .k-ico{border-radius:12px;box-shadow:2px 2px 0 rgba(30,41,90,.12)}
-:root[data-tema="vidrio"] .kpi.blue .k-ico{background:#e6edff;color:#2563eb}
+:root[data-tema="vidrio"] .kpi.blue .k-ico{background:#e6edff;color:var(--primary)}
 :root[data-tema="vidrio"] .kpi.purple .k-ico{background:#efeaff;color:#6d28d9}
 
 /* ---------- Ventanas ---------- */
@@ -130,7 +130,7 @@
 :root[data-tema="vidrio"] .cart-head{background:var(--grad);border-radius:var(--radius) var(--radius) 0 0}
 
 /* ---------- Asistente (estilo «AI Sidebar») ---------- */
-:root[data-tema="vidrio"] .ai-fab{background:var(--grad);box-shadow:2px 2px 0 rgba(49,46,129,.3),0 12px 28px -8px rgba(79,70,229,.6)}
+:root[data-tema="vidrio"] .ai-fab{background:var(--grad);box-shadow:2px 2px 0 rgba(49,46,129,.3),0 12px 28px -8px rgba(var(--accent-dark-rgb),.6)}
 :root[data-tema="vidrio"] .ai-panel{background:var(--glass-strong);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--glass-line);border-radius:22px}
 :root[data-tema="vidrio"] .ai-head{background:var(--grad)}
 :root[data-tema="vidrio"] .ai-chips,

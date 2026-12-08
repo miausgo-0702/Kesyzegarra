@@ -86,3 +86,14 @@ Los componentes React usan estas mismas variables, con un valor de respaldo para
 - Carrito: 60 % del ancho por defecto (clave `terminal-v2`), Agrandar = 78 %. Un renglón por producto
   (≈45 px); desde 540 px de lista, columnas con encabezado fijo. Total y cobro en una sola columna
   (`.term-checkout`) al costado de la lista.
+
+## Colores personalizables (2.7.0)
+
+- Los colores de marca ya no están fijos en los .css: `--primary`, `--primary-dark`, `--primary-2`,
+  `--accent`, `--accent-dark` y sus versiones `--*-rgb` (para `rgba(var(--primary-rgb),.4)`);
+  en la Terminal `--tc-accent`, `--tc-accent-rgb`, `--tc-accent-soft/-pale`, `--tc-charge-a/b/c/-text`.
+- `app/js/personalizar.js` (en `<head>`, después de los estilos) lee `localStorage.vx_personal`
+  y escribe `<style id="vx-personal">` con selectores `html:root[data-tema]…` (ganan al tema sin `!important`).
+  Calcula solo los tonos derivados (oscuro, suave, 2.º color girando el tono) y el contraste del
+  menú y de los títulos sobre fondos oscuros.
+- El panel está en `config.js` (`Personalizar.montar`). Los temas listos son `Personal.PRESETS`.

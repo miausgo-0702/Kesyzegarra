@@ -217,7 +217,9 @@ App.register('config', {
         <div class="tema-opts" role="radiogroup" aria-label="Diseño de la Terminal de venta">
           ${[['oscura', 'Consola oscura', 'Vidrio ahumado sobre fondo cálido y azul, números grandes. Descansa la vista.'], ['clara', 'Clara', 'Como el resto del sistema. Mejor si la pantalla da al sol.']].map(([k, t, d]) => `<button type="button" class="tema-opt term-${k}" role="radio" aria-checked="${(document.documentElement.dataset.terminal || 'oscura') === k}" data-tterm="${k}"><span class="tema-prev" aria-hidden="true"><i></i><i></i><i></i></span><b>${t}</b><small>${d}</small></button>`).join('')}
         </div>
+        <div id="persBox"></div>
       </div></div>`;
+      Personalizar.montar(b.querySelector('#persBox'));
       b.querySelectorAll('[data-tterm]').forEach(btn => btn.onclick = () => {
         const t = btn.dataset.tterm;
         document.documentElement.dataset.terminal = t;
@@ -332,3 +334,143 @@ App.register('config', {
     draw();
   }
 });
+
+/* ============================================================
+   Configuración › Apariencia › Personalizar (2.7.0)
+   Colores de la app, el fondo, el menú y la Terminal de venta. Los cambios se ven al instante
+   y se guardan en esta PC (Personal, js/personalizar.js).
+   ============================================================ */
+const Personalizar = (() => {
+  const DEF = { acento: '#2563eb', acento2: '#6366f1', menu: '#ffffff', f1: '#dfe8ff', f2: '#ebe5ff', f3: '#f5f7ff', t1: '#c98c54', t2: '#5c96ba', t3: '#203e56', tac: '#7cc4e4' };
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const color = (id, label, val, def, ayuda) => `
+    <label class="pz-field"><span class="pz-l">${label}${ayuda ? `<small>${ayuda}</small>` : ''}</span>
+      <span class="pz-c"><input type="color" id="${id}" value="${val || def}" data-def="${def}"${val ? '' : ' data-auto="1"'}>
+      <code id="${id}Hex">${val ? val.toUpperCase() : 'del diseño'}</code>
+      <button type="button" class="pz-x" data-reset="${id}" title="Volver al color del diseño" aria-label="Volver al color del diseño">↺</button></span></label>`;
+  const fondoCampos = (pre, f, defs) => `
+    <div class="pz-row">
+      <label class="pz-field"><span class="pz-l">Tipo</span>
+        <select id="${pre}Tipo" class="pz-sel">
+          ${[['', 'El del diseño'], ['liso', 'Color liso'], ['degradado', 'Degradado'], ['difuminado', 'Difuminado (vidrio)']].map(([v, t]) => `<option value="${v}"${(f && hexOk(f.c1) ? f.tipo : '') === v ? ' selected' : ''}>${t}</option>`).join('')}
+        </select></label>
+      <label class="pz-field pz-only" data-need="${pre}"><span class="pz-l">Color 1</span><span class="pz-c"><input type="color" id="${pre}C1" value="${(f && f.c1) || defs[0]}"></span></label>
+      <label class="pz-field pz-only" data-need="${pre}" data-min="degradado"><span class="pz-l">Color 2</span><span class="pz-c"><input type="color" id="${pre}C2" value="${(f && f.c2) || defs[1]}"></span></label>
+      <label class="pz-field pz-only" data-need="${pre}" data-min="difuminado"><span class="pz-l">Base</span><span class="pz-c"><input type="color" id="${pre}C3" value="${(f && f.c3) || defs[2]}"></span></label>
+      <label class="pz-field pz-only" data-need="${pre}" data-min="degradado"><span class="pz-l">Dirección <small id="${pre}AngV">${(f && f.ang) || 135}°</small></span><input type="range" id="${pre}Ang" min="0" max="360" step="5" value="${(f && f.ang) || 135}"></label>
+    </div>`;
+  const hexOk = (h) => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h);
+
+  const montar = (box) => {
+    if (!box || !window.Personal) return;
+    const P = window.Personal;
+    let p = P.leer();
+    const t = p.term || {};
+    const prevPreset = (d) => {
+      const f = d.fondo ? P.fondoCSS(d.fondo) : 'linear-gradient(135deg,#dfe8ff,#ebe5ff)';
+      const a = d.acento || '#2563eb', a2 = d.acento2 || '#6366f1';
+      return `background:${f}`.replace(/"/g, "'") + `;--pa:${a};--pb:${a2};--pm:${d.menu || 'rgba(255,255,255,.85)'}`;
+    };
+    box.innerHTML = `
+      <div class="pz">
+        <div class="pz-head"><b>🎨 Personalizar colores</b><small>Elegí un tema listo o cambiá cada color: se ve al instante.</small></div>
+        <div class="pz-presets" role="list" aria-label="Temas listos">
+          ${Object.entries(P.PRESETS).map(([k, v]) => `<button type="button" class="pz-preset${p.preset === k ? ' on' : ''}" data-preset="${k}" role="listitem"><span class="pz-sw" style="${esc(prevPreset(v.d))}"><i></i><i></i></span>${v.nombre}</button>`).join('')}
+        </div>
+        <details class="pz-sec" open><summary>Colores de la aplicación</summary>
+          <div class="pz-row">
+            ${color('pzAcento', 'Color principal', p.acento, DEF.acento, 'botones, menú, enlaces')}
+            ${color('pzAcento2', 'Segundo color', p.acento2, DEF.acento2, 'el degradado de los botones')}
+            ${color('pzMenu', 'Menú lateral', p.menu, DEF.menu, 'el texto se ajusta solo')}
+          </div>
+          <div class="pz-row">
+            <label class="pz-field"><span class="pz-l">Opacidad de las tarjetas <small id="pzPanV">${p.paneles != null && p.paneles !== '' ? p.paneles + ' %' : 'del diseño'}</small></span><input type="range" id="pzPan" min="30" max="100" step="2" value="${p.paneles != null && p.paneles !== '' ? p.paneles : 74}"></label>
+            <label class="pz-field"><span class="pz-l">Esquinas redondeadas <small id="pzRadV">${p.radio != null && p.radio !== '' ? p.radio + ' px' : 'del diseño'}</small></span><input type="range" id="pzRad" min="0" max="26" step="1" value="${p.radio != null && p.radio !== '' ? p.radio : 16}"></label>
+          </div>
+        </details>
+        <details class="pz-sec" open><summary>Fondo de la aplicación</summary>
+          ${fondoCampos('pzF', p.fondo, [DEF.f1, DEF.f2, DEF.f3])}
+        </details>
+        <details class="pz-sec" open><summary>Terminal de venta</summary>
+          <div class="pz-row">
+            <label class="pz-field"><span class="pz-l">Fondo</span>
+              <select id="pzTDe" class="pz-sel">
+                ${[['', 'El del diseño de la terminal'], ['app', 'Igual al de la aplicación'], ['propio', 'Uno propio']].map(([v, x]) => `<option value="${v}"${(t.fondoDe || '') === v ? ' selected' : ''}>${x}</option>`).join('')}
+              </select></label>
+            ${color('pzTAc', 'Color de acento', t.acento, DEF.tac, 'precios, botón Cobrar')}
+          </div>
+          <div id="pzTPropio">${fondoCampos('pzT', t.fondo, [DEF.t1, DEF.t2, DEF.t3])}</div>
+        </details>
+        <div class="pz-foot">
+          <button type="button" class="btn" id="pzCopy" title="Para usar los mismos colores en otra PC">📋 Copiar mis colores</button>
+          <button type="button" class="btn" id="pzPaste">📥 Pegar colores</button>
+          <button type="button" class="btn danger" id="pzReset">↺ Restablecer todo</button>
+        </div>
+      </div>`;
+    const $ = (id) => box.querySelector('#' + id);
+    const val = (id) => { const el = $(id); return el.dataset.auto ? '' : el.value; };
+    const leerFondo = (pre) => {
+      const tipo = $(pre + 'Tipo').value; if (!tipo) return null;
+      return { tipo, c1: $(pre + 'C1').value, c2: $(pre + 'C2').value, c3: $(pre + 'C3').value, ang: Number($(pre + 'Ang').value) };
+    };
+    const mostrar = () => {
+      ['pzF', 'pzT'].forEach(pre => {
+        const tipo = $(pre + 'Tipo').value, nivel = { '': 0, liso: 1, degradado: 2, difuminado: 3 }[tipo];
+        box.querySelectorAll(`[data-need="${pre}"]`).forEach(el => { const min = { degradado: 2, difuminado: 3 }[el.dataset.min] || 1; el.hidden = nivel < min; });
+      });
+      $('pzTPropio').hidden = $('pzTDe').value !== 'propio';
+      $('pzFAngV').textContent = $('pzFAng').value + '°'; $('pzTAngV').textContent = $('pzTAng').value + '°';
+      ['pzAcento', 'pzAcento2', 'pzMenu', 'pzTAc'].forEach(id => { $(id + 'Hex').textContent = $(id).dataset.auto ? 'del diseño' : $(id).value.toUpperCase(); });
+    };
+    const juntar = () => {
+      const n = { preset: '' };
+      if (val('pzAcento')) n.acento = val('pzAcento');
+      if (val('pzAcento2')) n.acento2 = val('pzAcento2');
+      if (val('pzMenu')) n.menu = val('pzMenu');
+      const f = leerFondo('pzF'); if (f) n.fondo = f;
+      if (!$('pzPan').dataset.auto) n.paneles = Number($('pzPan').value);
+      if (!$('pzRad').dataset.auto) n.radio = Number($('pzRad').value);
+      const tt = {};
+      if ($('pzTDe').value) tt.fondoDe = $('pzTDe').value;
+      if (tt.fondoDe === 'propio') { tt.fondo = leerFondo('pzT') || { tipo: 'difuminado', c1: $('pzTC1').value, c2: $('pzTC2').value, c3: $('pzTC3').value, ang: Number($('pzTAng').value) }; }
+      if (val('pzTAc')) tt.acento = val('pzTAc');
+      if (Object.keys(tt).length) n.term = tt;
+      return n;
+    };
+    const cambio = () => { p = juntar(); P.guardar(p); box.querySelectorAll('.pz-preset').forEach(x => x.classList.remove('on')); mostrar(); };
+    $('pzPan').dataset.auto = p.paneles != null && p.paneles !== '' ? '' : '1'; if (!$('pzPan').dataset.auto) delete $('pzPan').dataset.auto;
+    $('pzRad').dataset.auto = p.radio != null && p.radio !== '' ? '' : '1'; if (!$('pzRad').dataset.auto) delete $('pzRad').dataset.auto;
+    box.querySelectorAll('input[type=color]').forEach(el => el.addEventListener('input', () => { delete el.dataset.auto; cambio(); }));
+    $('pzPan').addEventListener('input', () => { delete $('pzPan').dataset.auto; $('pzPanV').textContent = $('pzPan').value + ' %'; cambio(); });
+    $('pzRad').addEventListener('input', () => { delete $('pzRad').dataset.auto; $('pzRadV').textContent = $('pzRad').value + ' px'; cambio(); });
+    ['pzFAng', 'pzTAng'].forEach(id => $(id).addEventListener('input', cambio));
+    ['pzFTipo', 'pzTTipo', 'pzTDe'].forEach(id => $(id).addEventListener('change', () => {
+      if (id === 'pzTDe' && $('pzTDe').value === 'propio' && !$('pzTTipo').value) $('pzTTipo').value = 'difuminado';
+      cambio();
+    }));
+    box.querySelectorAll('[data-reset]').forEach(bt => bt.onclick = () => { const el = $(bt.dataset.reset); el.value = el.dataset.def; el.dataset.auto = '1'; cambio(); });
+    box.querySelectorAll('[data-preset]').forEach(bt => bt.onclick = () => {
+      const k = bt.dataset.preset, d = JSON.parse(JSON.stringify(P.PRESETS[k].d));
+      if (d.term && d.term.fondo && !d.term.fondoDe) d.term.fondoDe = 'propio';
+      d.preset = k; P.guardar(d); montar(box);
+      U.toast('Tema «' + P.PRESETS[k].nombre + '» aplicado', 'ok');
+    });
+    $('pzReset').onclick = () => { P.guardar({}); montar(box); U.toast('Colores del diseño restablecidos', 'ok'); };
+    $('pzCopy').onclick = async () => {
+      const code = 'VX-COLORES:' + btoa(unescape(encodeURIComponent(JSON.stringify(P.leer()))));
+      try { await navigator.clipboard.writeText(code); U.toast('Copiado. En la otra PC: Configuración › Apariencia › Pegar colores', 'ok'); }
+      catch (e) { window.prompt('Copiá este código y pegalo en la otra PC:', code); }
+    };
+    $('pzPaste').onclick = () => {
+      const s = (window.prompt('Pegá el código de colores (empieza con VX-COLORES:)') || '').trim();
+      if (!s) return;
+      try {
+        const o = JSON.parse(decodeURIComponent(escape(atob(s.replace(/^VX-COLORES:/, '')))));
+        if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('x');
+        P.guardar(o); montar(box); U.toast('Colores aplicados', 'ok');
+      } catch (e) { U.toast('Ese código no es válido', 'err'); }
+    };
+    mostrar();
+  };
+  return { montar };
+})();
