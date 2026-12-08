@@ -1,0 +1,3 @@
+/* Aviso del límite de errores (ErrorBoundary) */
+.vx-error{border:1px solid var(--red,#dc2626);border-left-width:4px;background:var(--red-soft,#fdecec);border-radius:8px;padding:12px 14px;color:var(--text,#1d2535)}
+.vx-error p{margin:6px 0 10px;font-size:12.5px}

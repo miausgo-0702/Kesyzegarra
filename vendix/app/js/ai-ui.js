@@ -37,7 +37,7 @@ const AIUI = (() => {
           <span class="chip" data-q="Dame consejos para mejorar">Dame consejos</span>
         </div>
         <div class="ai-input-row">
-          <input id="aiInput" placeholder="Preguntame lo que quieras..." autocomplete="off">
+          <input id="aiInput" placeholder="Preguntá lo que quieras…" autocomplete="off" aria-label="Pregunta para el asistente">
           <button class="btn primary" id="aiSend">➤</button>
         </div>
       </div>`;
@@ -48,6 +48,18 @@ const AIUI = (() => {
     const box = document.getElementById('aiBody');
     if (!box) return;
     if (!history.length) history.push({ role: 'ai', text: '¡Hola! 👋 Soy tu asistente. Busco productos, consulto ventas y stock, doy consejos, te paso teléfonos de proveedores y te muestro quiénes deben dinero.\n\nProbá: «qué falta reponer», «quiénes me deben» o «teléfonos de proveedores». También podés activar avisos de stock en la solapa 💳 Cuentas.' });
+    // Chat sin preguntas todavía: bienvenida con acciones rápidas (estilo «AI Sidebar»)
+    if (history.length === 1 && history[0].role === 'ai') {
+      box.innerHTML = `<div class="ai-hello">
+        <div class="ai-hello-logo" aria-hidden="true">✨</div>
+        <h3>¿En qué te ayudo hoy?</h3>
+        <p>Preguntame por ventas, stock, deudas o proveedores. Funciona sin internet.</p>
+        <div class="ai-hello-grid">${[['📊', 'Cómo van las ventas', 'Hoy, la semana y el mes'], ['📦', 'Qué falta reponer', 'Stock bajo y a quién pedir'], ['💳', 'Quiénes me deben', 'Cuenta corriente'], ['💡', 'Dame consejos para mejorar', 'Ideas para vender más']]
+          .map(([i, q, d]) => `<button type="button" class="ai-hello-card" data-hq="${q}"><span class="ai-hello-ico">${i}</span><b>${q}</b><small>${d}</small></button>`).join('')}</div>
+      </div>`;
+      box.querySelectorAll('[data-hq]').forEach(b => b.onclick = () => send(b.dataset.hq));
+      return;
+    }
     box.innerHTML = history.map((m, i) => `<div class="ai-msg ${m.role}">
         <div class="ai-avatar">${m.role === 'user' ? '🧑' : '✨'}</div>
         <div class="ai-bubble">

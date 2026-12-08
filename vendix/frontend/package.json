@@ -1,7 +1,7 @@
 {
   "name": "vendix-frontend",
   "private": true,
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Componentes React de VendiX. Se compilan a app/ui/vendix-ui.js y se montan dentro de la app actual.",
   "type": "module",
   "scripts": {

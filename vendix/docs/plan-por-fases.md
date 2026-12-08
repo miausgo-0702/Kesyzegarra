@@ -9,11 +9,18 @@ abren sin conversión. Cada fase termina con pruebas, un instalador y una actual
   `empaquetado/`, `docs/`.
 - React integrado sin reescribir: bundle único `app/ui/vendix-ui.js` + `VendixUI.mount()` desde
   cualquier pantalla, con `ErrorBoundary` por vista.
-- Componente `InstagramReelEmbed` y pantalla **Videos** con los 5 reels.
+- (2.4.0 tuvo una pantalla Videos con 5 reels de Instagram; en 2.5.0 se quitó y se usaron esos
+  diseños como referencia: ver `sistema-de-diseno.md`.)
 - Sistema de diseño: franja de números del Panel sin degradés ni brillos, foco visible, cifras tabulares.
 - Ventas de después de las 21 h en el día correcto en Terminal, Punto de venta, Consultas y asistente.
 - Servicio Python de solo lectura: salud, diagnóstico, finanzas (igual a la app, con prueba de
   paridad) y validación de planillas.
+
+## Fase 1b — Diseño de referencia (hecha en 2.5.0)
+
+- Tema Vidrio (y Clásico a elección), Panel de control en React con la estructura de los diseños de
+  referencia, carrito completo y agrandable, cobro estilo checkout, PIN en casillas, asistente con
+  bienvenida. Ver `sistema-de-diseno.md`.
 
 ## Fase 2 — Migrar pantallas de consulta a React
 

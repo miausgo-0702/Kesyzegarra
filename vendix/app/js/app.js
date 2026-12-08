@@ -12,7 +12,6 @@ const App = (() => {
     { id: 'ventas', label: 'Punto de venta', icon: '▤', key: 'F2' },
     { id: 'terminal', label: 'Terminal de venta', icon: '🖥', key: 'F1' },
     { id: 'caja', label: 'Caja (apertura y cierre)', icon: '💵', key: '' },
-    { id: 'videos', label: 'Videos', icon: '▶', key: '' },
     { group: 'OPERACIÓN' },
     { id: 'productos', label: 'Carga de productos', icon: '▣', key: 'F3' },
     { id: 'compras', label: 'Compras', icon: '⬇', key: 'F4' },

@@ -50,6 +50,7 @@ App.register('ventas', {
       if (!Sales.addToCart(cart, p, qty, fixedTotal)) return;
       paid = 0;
       renderCart();
+      CartLayout.reveal(root.querySelector('#cartItems'), cart.map(i => i.productId).lastIndexOf(p.id));
       const s = root.querySelector('#posSearch');
       if (s) { s.value = ''; search = ''; renderProducts(); s.focus(); }
       U.toast('Agregado: ' + p.name, 'ok');
@@ -75,10 +76,13 @@ App.register('ventas', {
     const renderCart = () => {
       const box = root.querySelector('#cartItems');
       if (!box) return;
-      box.innerHTML = cart.map((i, idx) => `<div class="cart-item">
-        <div class="ci-info"><div class="ci-name">${U.esc(i.name)}</div><div class="ci-price">${i.weight ? Sales.fmtQty(i.qty, 'kg') + ' · ' + money(i.price) + '/kg' : money(i.price) + ' c/u'} · ${U.esc(i.code || '')}</div></div>
-        <div class="qty"><button data-qm="${idx}">−</button><input type="number" step="${i.weight ? '0.001' : '1'}" value="${i.qty}" data-qi="${idx}"><button data-qp="${idx}">＋</button></div>
-        <div class="text-right"><b>${money(Sales.line(i))}</b><br><button class="btn sm ghost" data-rm="${idx}" style="color:var(--red);padding:0">✕</button></div>
+      box.innerHTML = (cart.length ? `<div class="cart-cols" aria-hidden="true"><span>#</span><span>Producto</span><span>Cantidad</span><span class="r">Precio</span><span class="r">Subtotal</span><span></span></div>` : '') +
+        cart.map((i, idx) => `<div class="cart-item" data-row="${idx}">
+        <span class="tcr-num">${idx + 1}</span>
+        <div class="ci-info"><div class="ci-name">${U.esc(i.name)}</div><div class="ci-price">${i.weight ? Sales.fmtQty(i.qty, 'kg') + ' · ' + money(i.price) + '/kg' : money(i.price) + ' c/u'}${i.code ? ' · ' + U.esc(i.code) : ''}</div></div>
+        <div class="qty"><button data-qm="${idx}" aria-label="Quitar uno">−</button><input type="number" step="${i.weight ? '0.001' : '1'}" value="${i.qty}" data-qi="${idx}"><button data-qp="${idx}" aria-label="Agregar uno">＋</button></div>
+        <span class="tcr-unit">${i.weight ? money(i.price) + '/kg' : money(i.price)}</span>
+        <div class="text-right ci-total"><b>${money(Sales.line(i))}</b><br><button class="btn sm ghost" data-rm="${idx}" style="color:var(--red);padding:0" aria-label="Quitar ${U.esc(i.name)}">✕</button></div>
       </div>`).join('') || `<div class="empty" style="padding:28px 10px"><div class="big">🛒</div><b>Carrito vacío</b><p>Buscá un producto o escaneá su código</p></div>`;
       root.querySelector('#cartCount').textContent = cart.reduce((a, i) => a + i.qty, 0);
       root.querySelector('#subTotal').textContent = money(subtotal());
@@ -177,14 +181,17 @@ App.register('ventas', {
           <div class="product-grid" id="productGrid"></div>
         </div>
 
-        <div class="card cart">
+        <div class="cart-split" id="posCartSplit" aria-controls="posCart"><span></span></div>
+
+        <div class="card cart" id="posCart">
           <div class="caja-bar" id="posCajaBar" style="display:none">🔒 <b>Caja cerrada:</b> no se puede vender <button class="btn sm primary" id="posOpenCaja">Abrir caja</button></div>
-          <div class="cart-head"><h2>🛒 Carrito</h2><span class="count" id="cartCount">0</span></div>
-          <div style="padding:10px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px">
+          <div class="cart-head"><h2>🛒 Carrito</h2><span class="count" id="cartCount">0</span><button class="cart-size-btn" id="posCartSize" type="button">⤢ <span>Agrandar</span></button></div>
+          <div class="cart-cust" style="padding:10px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px">
             <span class="muted" style="font-size:12px">Cliente:</span><b id="cartCustomer" style="font-size:12px"></b>
             <button class="btn sm" id="selCustomer" style="margin-left:auto">Cambiar</button>
           </div>
           <div class="cart-items" id="cartItems"></div>
+          <div class="cart-side">
           <div class="cart-totals">
             <div class="line"><span>Subtotal</span><span id="subTotal">${money(0)}</span></div>
             <div class="line"><span>Descuento</span><span id="discAmount">- ${money(0)}</span></div>
@@ -200,6 +207,7 @@ App.register('ventas', {
           <div style="padding:0 13px 13px;display:grid;grid-template-columns:1fr 2fr;gap:7px">
             <button class="btn" id="clearCart">Vaciar</button>
             <button class="btn success" id="finishSale" style="font-size:14px">💰 Confirmar venta</button>
+          </div>
           </div>
         </div>
       </div>`;
@@ -226,7 +234,10 @@ App.register('ventas', {
       else renderReturns(c);
     };
 
+    let stopCartLayout = () => {};
     const bindPOS = () => {
+      stopCartLayout();
+      stopCartLayout = CartLayout.attach({ key: 'puntodeventa', layout: root.querySelector('.pos-layout'), splitter: root.querySelector('#posCartSplit'), toggle: root.querySelector('#posCartSize'), def: 372, min: 320, minLeft: 340 });
       const s = root.querySelector('#posSearch');
       root.querySelector('#posCam').onclick = () => Scanner.openCamera();
       root.querySelector('#posOpenCaja').onclick = () => Caja.require(() => renderCart());
@@ -417,7 +428,7 @@ App.register('ventas', {
       if (changed.length) { renderCart(); U.toast('Precio actualizado · ' + changed.join(' · '), 'info'); }
     };
     window.addEventListener('vendix:data', onData);
-    root._termCleanup = () => window.removeEventListener('vendix:data', onData);
+    root._termCleanup = () => { window.removeEventListener('vendix:data', onData); stopCartLayout(); };
 
     draw();
   }

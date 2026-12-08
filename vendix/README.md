@@ -1,6 +1,6 @@
 # VendiX
 
-Sistema de ventas, caja, stock y finanzas para kioscos y comercios. Versión **2.4.0**.
+Sistema de ventas, caja, stock y finanzas para kioscos y comercios. Versión **2.5.0**.
 
 ## Cómo está armado
 
@@ -28,8 +28,8 @@ Cómo se conecta todo:
  serve.ps1  ──── único que LEE y ESCRIBE ───►  app/datos/kiosco-compartido.json
    │ entrega app/ (html, js, css, ui/vendix-ui.js)          ▲
    │                                                         │ solo lectura
-   └─ js/modules/videos.js → VendixUI.mount(...)     backend/ (FastAPI, :8765, opcional)
-        (componente React compilado)
+   └─ js/modules/dashboard.js → VendixUI.mount(el, 'dashboard', { modelo })   backend/ (FastAPI, :8765, opcional)
+        (calcula los datos; el componente React dibuja el panel)
 ```
 
 Decisiones y por qué:
@@ -62,7 +62,7 @@ Windows (PowerShell) y Linux, igual:
 ```bash
 cd vendix/frontend
 npm ci
-npm test          # pruebas de los componentes (10)
+npm test          # pruebas de los componentes (11)
 npm run build     # genera app/ui/vendix-ui.js y app/ui/vendix-ui.css
 npm run dev       # vista de desarrollo de los componentes en http://localhost:5173
 ```
@@ -123,10 +123,12 @@ En Windows, la forma real es con el servidor: `powershell -ExecutionPolicy Bypas
 ## Pruebas que conviene repetir en cada cambio
 
 1. `npm test` en `frontend/` y `python -m pytest` en `backend/`.
-2. `npm run build` y abrir VendiX: Panel de control, Terminal de venta, Caja, Finanzas y Videos.
-3. Una venta completa: abrir caja → vender → ver que bajó el stock y que aparece en el Panel.
-4. Videos sin internet: cada reel muestra «No hay conexión» y «Ver en Instagram»; al volver
-   la conexión, «Reintentar» los carga.
-5. Con un usuario Vendedor: no aparece «Videos» en el menú.
+2. `npm run build` y abrir VendiX: Panel de control, Terminal de venta, Punto de venta, Caja y Finanzas,
+   con el tema Vidrio y con el Clásico (Configuración › Apariencia).
+3. Una venta completa: abrir caja → vender → ver que bajó el stock, que aparece en el Panel y que
+   el medio de pago vuelve a Efectivo.
+4. Carrito: agregar 12 productos (alguno de nombre largo); ninguno se corta. Arrastrar la barra y
+   probar «Agrandar»: la lista pasa al costado del cobro con todo el alto.
+5. Ingreso: el PIN en casillas; una clave con letras pasa sola a campo común.
 
 Más detalle en [docs/](docs/).

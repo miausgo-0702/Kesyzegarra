@@ -208,14 +208,27 @@ App.register('config', {
         <input type="file" id="logoFile" accept="image/*" class="btn" style="width:100%">
         <p class="muted" style="font-size:12px">Se imprimirá en la cabecera del comprobante.</p>
         <button class="btn danger" id="delLogo">Quitar logo</button>
-      </div></div></div>`;
+      </div></div></div>
+      <div class="card mt16"><div class="card-head"><h2>🎨 Apariencia</h2><span class="sub">solo en esta PC</span></div><div class="card-body">
+        <div class="tema-opts" role="radiogroup" aria-label="Diseño de VendiX">
+          ${[['vidrio', 'Vidrio', 'Fondo con degradé suave, tarjetas translúcidas y menú claro.'], ['clasico', 'Clásico', 'El diseño de siempre: fondo gris y menú oscuro.']].map(([k, t, d]) => `<button type="button" class="tema-opt ${k}" role="radio" aria-checked="${(document.documentElement.dataset.tema || 'vidrio') === k}" data-tema="${k}"><span class="tema-prev" aria-hidden="true"><i></i><i></i><i></i></span><b>${t}</b><small>${d}</small></button>`).join('')}
+        </div>
+      </div></div>`;
+      b.querySelectorAll('[data-tema]').forEach(btn => btn.onclick = () => {
+        const t = btn.dataset.tema;
+        document.documentElement.dataset.tema = t;
+        try { localStorage.setItem('vx_tema', t); } catch (e) { }
+        b.querySelectorAll('[data-tema]').forEach(x => x.setAttribute('aria-checked', String(x === btn)));
+        U.toast(t === 'vidrio' ? 'Diseño Vidrio activado' : 'Diseño Clásico activado', 'ok');
+      });
       b.querySelector('#saveBiz').onclick = () => {
-        DB.state.meta.business = {
+        // Object.assign: se conservan los demás datos del negocio (por ejemplo la meta de ventas del mes)
+        DB.state.meta.business = Object.assign({}, DB.state.meta.business, {
           name: b.querySelector('#bName').value.trim() || 'MI KIOSCO',
           address: b.querySelector('#bAddr').value, phone: b.querySelector('#bPhone').value,
           cuit: b.querySelector('#bCuit').value, currency: b.querySelector('#bCur').value,
           taxRate: U.n(b.querySelector('#bTax').value), ticketFooter: b.querySelector('#bFoot').value, logo: biz.logo
-        };
+        });
         DB.save(); DB.log('Configuración', 'Datos del negocio actualizados'); U.toast('Configuración guardada', 'ok'); App.render();
       };
       b.querySelector('#logoFile').onchange = e => {

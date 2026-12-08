@@ -14,7 +14,7 @@ const Auth = (() => {
     ['productos', 'Carga de productos'], ['compras', 'Compras'], ['vencimientos', 'Vencimientos'], ['remitos', 'Remitos'],
     ['consultas', 'Consultas y reportes'], ['entidades', 'Clientes y proveedores'],
     ['importar', 'Importar / Migrar'], ['camaras', 'Cámaras de seguridad'], ['movil', 'Acceso móvil (QR)'],
-    ['finanzas', 'Finanzas (gastos y ganancias)'], ['videos', 'Videos (reels de Instagram)'], ['config', 'Configuración'], ['usuarios', 'Usuarios y privilegios']
+    ['finanzas', 'Finanzas (gastos y ganancias)'], ['config', 'Configuración'], ['usuarios', 'Usuarios y privilegios']
   ];
 
   const ACTIONS = [
@@ -144,9 +144,15 @@ const Auth = (() => {
     loginModal = U.modal({
       title: '🔒 VendiX · Ingreso al sistema',
       size: 'sm', closable: false,
-      body: `<p class="muted" style="margin:0 0 16px">Ingresá con tu usuario y PIN para continuar.</p>
+      body: `<div class="login-hero"><div class="login-lock" aria-hidden="true">🔒</div><p>Ingresá con tu usuario y tu PIN.</p></div>
         <div class="field"><label>Usuario</label><input id="lqUser" autocomplete="username" autofocus value="${remembered ? U.esc(MASTER_USER) : ''}"></div>
-        <div class="field"><label>PIN / Contraseña</label><input id="lqPin" type="password" autocomplete="current-password" placeholder="••••"></div>
+        <div class="field"><label for="lqPin">PIN</label>
+          <div class="pin-wrap" id="lqPinWrap">
+            <div class="pin-boxes" aria-hidden="true"></div>
+            <input id="lqPin" type="password" autocomplete="current-password" inputmode="numeric" maxlength="64" spellcheck="false">
+          </div>
+          <button type="button" class="pin-mode" id="lqPinMode">Mi clave tiene letras</button>
+        </div>
         <label style="display:flex;gap:7px;align-items:center;font-size:12px;margin-top:4px"><input type="checkbox" id="lqRemember" ${remembered ? 'checked' : ''}> Recordarme en esta PC</label>
         <div id="lqErr" class="muted" style="color:#dc2626;min-height:18px;margin-top:8px;font-size:12px"></div>
         <div class="term-note" style="margin-top:6px">Si no tenés usuario, pedíselo al administrador del sistema.</div>`,
@@ -187,6 +193,27 @@ const Auth = (() => {
         };
         el.querySelector('#lqOk').onclick = submit;
         el.querySelector('#lqPin').onkeydown = e => { if (e.key === 'Enter') submit(); };
+        /* PIN en casillas (estilo «OTP»): el campo real está encima, invisible; las casillas muestran
+           cuántos dígitos van y cuál sigue. Si la clave tiene letras o es larga, pasa a un campo común. */
+        const pinEl = el.querySelector('#lqPin'), wrap = el.querySelector('#lqPinWrap'), boxes = wrap.querySelector('.pin-boxes'), modeBtn = el.querySelector('#lqPinMode');
+        let textMode = false;
+        const setMode = (t) => {
+          textMode = t;
+          wrap.classList.toggle('as-text', t);
+          pinEl.setAttribute('inputmode', t ? 'text' : 'numeric');
+          modeBtn.textContent = t ? 'Usar casillas de PIN' : 'Mi clave tiene letras';
+          syncPin();
+        };
+        const syncPin = () => {
+          const v = pinEl.value;
+          if (!textMode && (/[^0-9]/.test(v) || v.length > 8)) { setMode(true); return; }
+          const focused = document.activeElement === pinEl;
+          const n = Math.max(4, Math.min(8, v.length + (focused && v.length >= 4 ? 1 : 0)));
+          boxes.innerHTML = Array.from({ length: n }, (_, i) => `<span class="${i < v.length ? 'filled' : ''} ${focused && i === Math.min(v.length, n - 1) ? 'active' : ''}"></span>`).join('');
+        };
+        ['input', 'focus', 'blur', 'keyup', 'click'].forEach(ev => pinEl.addEventListener(ev, syncPin));
+        modeBtn.onclick = () => { setMode(!textMode); pinEl.focus(); };
+        syncPin();
         el.querySelector('#lqUser').onkeydown = e => { if (e.key === 'Enter') el.querySelector('#lqPin').focus(); };
         setTimeout(() => el.querySelector('#lqUser').focus(), 60);
       }

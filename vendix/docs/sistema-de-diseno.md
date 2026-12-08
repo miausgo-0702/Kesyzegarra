@@ -1,63 +1,76 @@
-# Sistema de diseño de VendiX
+# Sistema de diseño de VendiX (2.5.0)
 
-VendiX se usa de pie, en el mostrador, con gente esperando. El diseño está al servicio de eso:
-leer un número de un vistazo, no equivocarse de botón, que nada distraiga.
+VendiX se usa de pie, en el mostrador, con gente esperando. Desde la 2.5.0 el diseño toma como
+referencia cinco interfaces elegidas por el dueño (reels de la cuenta @code.xr):
 
-## Principios
+| Referencia | Qué se tomó | Dónde está en VendiX |
+|---|---|---|
+| **Glassy Dashboard V30** | tarjetas de vidrio, saludo, 4 tarjetas con % de cambio, gráfico «Revenue Overview» con período y cartel, dona de estados, pedidos recientes con etiquetas | Panel de control, tema Vidrio |
+| **Dashboard V64** | menú lateral claro con ítem activo en píldora, dona por categoría, grilla de acciones rápidas, guiño pixel (sombras duras de 2 px) | Menú lateral, Panel de control |
+| **AI Sidebar** | bienvenida «¿En qué te ayudo hoy?» con tarjetas de acción y campo «Preguntá…» | Asistente ✨ |
+| **OTP Verification V11** | código en casillas, la activa resaltada, botón grande | PIN del ingreso |
+| **Payment Checkout V5** | pasos (Carrito ✓ → Pago → Ticket), medios de pago como tarjetas con ícono, resumen, botón «🔒 Pagar $X →» | Cobro en la Terminal de venta y Pago múltiple |
 
-1. **Los números mandan.** Importes grandes, en negrita, con cifras tabulares
-   (`font-variant-numeric: tabular-nums`) para que se alineen al compararlos.
-2. **El color dice algo o no está.** Verde = subió / cobrado; rojo = bajó / pérdida / anulado;
-   ámbar = hay que mirar (stock bajo, vencimientos). Azul = acción principal. Nada de degradés
-   decorativos, vidrio, brillos ni manchas de color de fondo.
-3. **Superficies planas y bordes finos.** Tarjeta: fondo blanco, borde `--line` de 1 px, radio 12 px,
-   sombra mínima. Un panel con varios números es **una sola pieza** dividida por líneas, no seis
-   tarjetas iguales.
-4. **Íconos chicos, planos, al lado del texto.** 15–16 px, en el color del texto (o del estado).
-   No flotan en cuadrados de colores.
-5. **Movimiento solo si informa.** Transiciones de 150 ms en hover y foco. Sin contadores que
-   suben ni entradas animadas. Con `prefers-reduced-motion` todo se desactiva.
-6. **Teclado primero.** Todo lo que se toca se puede usar con Tab y Enter, y tiene foco visible
-   (`:focus-visible`, borde de 2 px en `--primary`).
-7. **Español directo.** «Ventas de hoy», «Abrir caja», «No hay conexión a internet». Los errores
-   dicen qué pasó y qué hacer.
+Se tomaron la **estructura y el estilo**, no el arte pixelado de las portadas ni los colores
+bordó/violeta tal cual: el color principal sigue siendo el azul de VendiX, con índigo como acento.
 
-## Variables (css/styles.css → `:root`)
+## Dos temas
+
+Se elige en **Configuración › Apariencia** y se guarda en cada PC (`localStorage` `vx_tema`).
+
+- **Vidrio** (por defecto): fondo con degradé suave azul/índigo, tarjetas translúcidas con
+  desenfoque, menú lateral claro, botones principales con degradé azul → índigo.
+  Archivo: `app/css/tema-vidrio.css`, todo bajo `:root[data-tema="vidrio"]`.
+- **Clásico**: el diseño de siempre (fondo gris, menú oscuro). Es `app/css/styles.css` sin el tema.
+
+El tema se aplica con un script en `<head>` antes de dibujar, para que no parpadee. Si el navegador
+no soporta `backdrop-filter`, o la persona pidió menos transparencias, las tarjetas pasan a blanco sólido.
+
+## Principios que se mantienen
+
+1. **Los números mandan.** Importes grandes, cifras tabulares (`tabular-nums`) para compararlos.
+2. **El color de estado significa algo.** Verde subió / cobrada, rojo bajó / anulada, ámbar
+   atención / a cuenta, violeta devolución.
+3. **Teclado primero.** Todo se usa con Tab y Enter y tiene foco visible; los gráficos se recorren
+   con las flechas; las atajos F1–F10 de la Terminal no cambiaron.
+4. **Movimiento corto.** 150–200 ms; con `prefers-reduced-motion` se desactiva.
+5. **Español directo** en todos los textos y errores.
+
+## Variables (tema Vidrio)
 
 | Variable | Valor | Uso |
 |---|---|---|
-| `--bg` | `#f4f6fa` | fondo de la app |
-| `--surface` / `--surface-2` | `#ffffff` / `#f8fafc` | tarjetas / zonas secundarias, hover |
-| `--line` / `--line-2` | `#e3e8f0` / `#d5dce7` | bordes / borde en hover |
-| `--text` / `--ink-2` / `--muted` | `#1d2535` / `#3b4556` / `#6b7688` | texto / títulos de dato / secundario |
-| `--primary` | `#2563eb` | acción principal, foco, links |
-| `--up` / `--down` / `--warn` | `#047857` / `#b91c1c` / `#b45309` | subió / bajó / atención |
-| `--radius` | `12px` | tarjetas |
-| `--dur` | `.15s` | transiciones |
+| `--primary` / `--accent` | `#2563eb` / `#6366f1` | acción principal / acento índigo |
+| `--grad` | `linear-gradient(135deg,#3b82f6,#6366f1)` | botón principal, ítem activo del menú, selector de período |
+| `--glass` / `--glass-strong` | blanco al 74 % / 88 % | tarjetas / ventanas y asistente |
+| `--glass-line` | blanco al 90 % | borde de las tarjetas de vidrio |
+| `--glass-shadow` | sombra suave azulada | profundidad de las tarjetas |
+| `--radius` | `16px` | tarjetas (ventanas 20 px) |
 
-Los componentes React usan estas mismas variables (con un valor de respaldo para verse fuera de
-VendiX), así que un cambio de color se hace en un solo lugar.
+Los componentes React usan estas mismas variables, con un valor de respaldo para verse fuera de VendiX.
 
-## Componentes React
+## Componentes React (`frontend/src`)
 
 | Componente | Archivo | Para qué |
 |---|---|---|
-| `ErrorBoundary` | `frontend/src/components/ErrorBoundary.jsx` | si una vista React falla, muestra un aviso y el resto de VendiX sigue |
-| `InstagramReelEmbed` | `frontend/src/components/InstagramReelEmbed.jsx` | un reel: carga diferida al entrar en pantalla, respaldo sin conexión, reintentar |
-| `ReelsGallery` | `frontend/src/components/ReelsGallery.jsx` | la grilla de reels de la pantalla Videos |
+| `DashboardView` | `dashboard/DashboardView.jsx` | todo el resumen del Panel de control |
+| `StatCard` | `dashboard/parts.jsx` | tarjeta con ícono, valor, chip de cambio % y comparación |
+| `SalesChart` | `dashboard/parts.jsx` | gráfico de ventas Semana / Mes / Año, cartel que sigue al mouse o a las flechas |
+| `Donut` | `dashboard/parts.jsx` | dona con leyenda y %; más de 6 partes se agrupan en «Otros» |
+| `RecentSales` | `dashboard/parts.jsx` | últimas ventas con etiqueta de estado |
+| `QuickActions` | `dashboard/parts.jsx` | grilla de acciones rápidas |
+| `ErrorBoundary` | `components/ErrorBoundary.jsx` | si una vista falla, aviso y el resto de VendiX sigue |
 
-### InstagramReelEmbed: detalles que importan
+`DashboardView` **no lee la base de datos**: recibe `modelo` ya calculado por
+`app/js/modules/dashboard.js` (`Dashboard.armarModelo()`). Por eso se prueba con datos de ejemplo
+(`dashboard/ejemplo.js`) y no depende de cómo se guardan las ventas.
 
-- `embed.js` se carga **una sola vez** para toda la app; si falla se puede reintentar (no queda
-  trabado en el error).
-- El `<blockquote>` lo inserta el componente, **no React**: Instagram lo reemplaza por un iframe y,
-  si fuera un nodo de React, al cambiar de pantalla React fallaría al intentar quitarlo.
-- `window.instgrm.Embeds.process()` se llama al montar y en cada reintento, siempre con
-  `?.` y dentro de `try`.
-- Respaldo: sin conexión, script bloqueado, más de 12 s sin respuesta o reel borrado → mensaje claro,
-  link «Ver en Instagram» y botón «Reintentar».
-- Los reels cargan recién al acercarse a la pantalla (`IntersectionObserver`), así la pantalla abre
-  rápido aunque haya muchos.
-- El ancho mínimo de 326 px que trae el embed se anula para que entre en celulares angostos.
-- La lista está en `frontend/src/data/reels.js`; los códigos se validan (solo letras, números, `-`
-  y `_`) antes de usarlos en HTML.
+## Carrito (Terminal de venta y Punto de venta)
+
+- El nombre de cada producto se ve **completo** (nunca «…»): en columna angosta va en dos líneas.
+- **Barra para arrastrar** entre productos y carrito (también flechas ← → e Inicio; doble clic =
+  tamaño normal). El ancho se recuerda por PC y por pantalla. Código: `app/js/carrito.js`.
+- **«Agrandar»**: el carrito ocupa la mayor parte de la pantalla. Desde 680 px de ancho la lista va
+  a la izquierda con todo el alto y el cobro al costado; si la lista tiene 540 px o más, cada
+  producto va en columnas (producto, cantidad, precio, subtotal) con encabezado fijo.
+- El último producto agregado se resalta y queda a la vista aunque haya muchos.

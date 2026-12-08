@@ -255,11 +255,24 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.5.0
+
+- **Carrito completo y agrandable** (Terminal de venta y Punto de venta): el nombre de cada producto
+  se ve entero; una barra entre los productos y el carrito se arrastra para hacerlo más ancho
+  (o con las flechas del teclado), y el botón **Agrandar** lo deja grande: la lista va al costado del
+  cobro con todo el alto y, si entra, en columnas (producto, cantidad, precio, subtotal).
+  El último producto agregado se resalta. El ancho elegido se recuerda en cada PC.
+- **Cobro más rápido**: los medios de pago están a la vista (un clic, sin ventana) y el botón dice
+  «🔒 Cobrar $ X →». Pago múltiple con pasos y resumen.
+- **Diseño Vidrio** (por defecto) o **Clásico**: Configuración › Apariencia.
+- **Panel de control nuevo**: saludo, ventas y operaciones de hoy, ticket promedio, productos,
+  gráfico de ventas por semana, mes o año, cobrado por medio de pago, ventas por categoría,
+  últimas ventas y acciones rápidas.
+- **Ingreso** con el PIN en casillas; **asistente** con acciones rápidas al abrirlo.
+- Corregido: guardar los datos del negocio ya no borra la meta de ventas del mes.
+
 ## Novedades 2.4.0
 
-- **Videos**: pantalla nueva con reels de Instagram (componente React en `ui/vendix-ui.js`).
-  Necesita internet solo esa pantalla; sin conexión cada reel ofrece abrirse en Instagram y reintentar.
-  La ve el administrador; se habilita a otros usuarios con el permiso «Videos» en Usuarios y privilegios.
 - **Panel de control**: los números del día y del mes en una sola franja, más fácil de leer y comparar.
   Sin degradés ni brillos: el color solo marca si subió (verde), bajó (rojo) o hay que mirar (ámbar).
 - Foco visible al moverse con el teclado (Tab) en toda la app.

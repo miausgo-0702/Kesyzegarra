@@ -142,12 +142,14 @@ const Sales = (() => {
   const payModal = ({ total, customer, initial, onConfirm, onPickCustomer }) => {
     let lines = (initial && initial.length ? U.clone(initial) : [{ method: 'Efectivo', amount: total }]).map(l => ({ method: l.method, amount: U.n(l.amount) }));
     U.modal({
-      title: '💳 Cobro · ' + money(total), size: 'md',
-      body: `<p class="muted" style="margin-top:0">Podés combinar medios: por ejemplo, una parte en efectivo y el resto por transferencia.</p>
+      title: '💳 Cobro con varios medios', size: 'md',
+      body: `<ol class="co-steps" aria-label="Pasos de la venta"><li class="done">Carrito</li><li class="on" aria-current="step">Pago</li><li>Ticket</li></ol>
+        <div class="co-summary"><div><small>Total a cobrar</small><b>${money(total)}</b></div><div><small>Cliente</small><span>${U.esc(customer ? customer.name : 'Consumidor final')}</span></div></div>
+        <p class="muted" style="margin:0 0 10px;font-size:12.5px">Combiná medios: por ejemplo, una parte en efectivo y el resto por transferencia.</p>
         <div id="pmLines"></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${PAY.map(([m, ic]) => `<button class="chip" data-addm="${m}">${ic} ${m}</button>`).join('')}</div>
         <div id="pmState" class="term-due" style="margin-top:6px"></div>`,
-      footer: `<button class="btn" data-close>Cancelar</button><button class="btn primary" id="pmOk">Confirmar cobro</button>`,
+      footer: `<button class="btn" data-close>Cancelar</button><button class="btn primary co-pay" id="pmOk">🔒 Confirmar cobro ${money(total)} →</button>`,
       onOpen: (el, close) => {
         const sum = () => lines.reduce((a, l) => a + U.n(l.amount), 0);
         const state = () => {

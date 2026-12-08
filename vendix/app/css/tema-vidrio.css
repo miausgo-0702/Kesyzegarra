@@ -1,0 +1,142 @@
+/* ============================================================
+   VendiX · Tema «Vidrio» (2.5.0)
+   Inspirado en los diseños Glassy Dashboard V30, Dashboard V64, AI Sidebar,
+   OTP Verification V11 y Payment Checkout V5:
+   - fondo con degradé suave azul/índigo, tarjetas de vidrio translúcidas y desenfocadas
+   - menú lateral claro con el ítem activo en una píldora con degradé
+   - íconos en mosaicos con una sombra dura de 2 px (guiño pixel / 8-bit)
+   - botones principales con degradé azul → índigo, etiquetas de estado redondeadas
+   Todo va bajo :root[data-tema="vidrio"]: el diseño clásico queda intacto y se elige
+   en Configuración › Apariencia.
+   ============================================================ */
+:root[data-tema="vidrio"]{
+  --bg:#eef2fb;
+  --surface:#ffffff;
+  --surface-2:#f6f8fe;
+  --line:#e2e7f3;
+  --primary:#2563eb;
+  --primary-dark:#1d4ed8;
+  --primary-soft:#e8eeff;
+  --accent:#6366f1;
+  --grad:linear-gradient(135deg,#3b82f6 0%,#6366f1 100%);
+  --glass:rgba(255,255,255,.74);
+  --glass-strong:rgba(255,255,255,.88);
+  --glass-line:rgba(255,255,255,.9);
+  --glass-shadow:0 0 0 1px rgba(99,102,241,.07),0 1px 2px rgba(30,41,90,.05),0 14px 34px -16px rgba(30,41,90,.22);
+  --radius:16px;
+  --sidebar:#ffffff;
+}
+
+/* ---------- Fondo ---------- */
+:root[data-tema="vidrio"] body{
+  background:
+    radial-gradient(900px 520px at 8% -8%,#dfe8ff 0%,rgba(223,232,255,0) 62%),
+    radial-gradient(760px 480px at 100% 4%,#ebe5ff 0%,rgba(235,229,255,0) 58%),
+    radial-gradient(700px 520px at 55% 110%,#e3f0ff 0%,rgba(227,240,255,0) 60%),
+    linear-gradient(180deg,#f5f7ff 0%,#eef2fb 100%);
+  background-attachment:fixed;
+}
+
+/* ---------- Superficies de vidrio ---------- */
+:root[data-tema="vidrio"] .card,
+:root[data-tema="vidrio"] .kpi,
+:root[data-tema="vidrio"] .fa-panel,
+:root[data-tema="vidrio"] .fa-top,
+:root[data-tema="vidrio"] .term-left,
+:root[data-tema="vidrio"] .term-right,
+:root[data-tema="vidrio"] .stats-grid{
+  background:var(--glass);
+  border:1px solid var(--glass-line);
+  box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:blur(16px) saturate(1.35);
+  backdrop-filter:blur(16px) saturate(1.35);
+  border-radius:var(--radius);
+}
+:root[data-tema="vidrio"] .card-head{border-bottom-color:rgba(148,163,184,.18)}
+:root[data-tema="vidrio"] .card-foot{background:rgba(246,248,254,.7)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root[data-tema="vidrio"]{--glass:#ffffff}
+}
+
+/* ---------- Menú lateral claro ---------- */
+:root[data-tema="vidrio"] .sidebar{
+  background:rgba(255,255,255,.7);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  backdrop-filter:blur(18px) saturate(1.4);
+  border-right:1px solid rgba(148,163,184,.22);
+  color:#334155;
+}
+:root[data-tema="vidrio"] .sidebar .brand{border-bottom-color:rgba(148,163,184,.18)}
+:root[data-tema="vidrio"] .brand-mark{background:var(--grad);box-shadow:2px 2px 0 rgba(49,46,129,.35),0 6px 16px -6px rgba(79,70,229,.6)}
+:root[data-tema="vidrio"] .brand-name{color:#111827}
+:root[data-tema="vidrio"] .brand-sub{color:#8a94a8}
+:root[data-tema="vidrio"] .nav-label{color:#94a0b5}
+:root[data-tema="vidrio"] .nav-item{color:#475569;border-radius:11px}
+:root[data-tema="vidrio"] .nav-item:hover{background:rgba(99,102,241,.08);color:#1e1b4b}
+:root[data-tema="vidrio"] .nav-item.active{background:var(--grad);color:#fff;box-shadow:2px 2px 0 rgba(49,46,129,.25),0 8px 18px -8px rgba(79,70,229,.7)}
+:root[data-tema="vidrio"] .nav-item .kbd{border-color:rgba(100,116,139,.3);color:inherit}
+:root[data-tema="vidrio"] .sidebar-foot{border-top-color:rgba(148,163,184,.18);color:#8a94a8}
+:root[data-tema="vidrio"] .sidebar-foot strong{color:#334155}
+
+/* ---------- Barra superior ---------- */
+:root[data-tema="vidrio"] .topbar{
+  background:rgba(255,255,255,.66);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid rgba(148,163,184,.2);
+}
+:root[data-tema="vidrio"] .top-search input{background:rgba(255,255,255,.8);border-radius:11px}
+:root[data-tema="vidrio"] .icon-btn,
+:root[data-tema="vidrio"] .scanner-pill{background:rgba(255,255,255,.8)}
+:root[data-tema="vidrio"] .avatar{background:var(--grad);box-shadow:2px 2px 0 rgba(49,46,129,.3)}
+
+/* ---------- Botones, etiquetas, campos ---------- */
+:root[data-tema="vidrio"] .btn{border-radius:11px;background:rgba(255,255,255,.85)}
+:root[data-tema="vidrio"] .btn.primary{background:var(--grad);border-color:transparent;box-shadow:0 8px 18px -8px rgba(79,70,229,.75)}
+:root[data-tema="vidrio"] .btn.primary:hover{filter:brightness(1.06);background:var(--grad)}
+:root[data-tema="vidrio"] .btn.success{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:transparent;box-shadow:0 8px 18px -8px rgba(22,163,74,.7)}
+:root[data-tema="vidrio"] .btn.ghost{background:transparent}
+:root[data-tema="vidrio"] .badge{border-radius:999px;padding:3px 10px}
+:root[data-tema="vidrio"] .badge.blue{background:#e6edff;color:#3730a3}
+:root[data-tema="vidrio"] .badge.purple{background:#efeaff;color:#5b21b6}
+:root[data-tema="vidrio"] .field input,
+:root[data-tema="vidrio"] .field select,
+:root[data-tema="vidrio"] .field textarea{border-radius:11px}
+:root[data-tema="vidrio"] .chip.active{background:var(--grad);border-color:transparent}
+:root[data-tema="vidrio"] th{background:rgba(246,248,254,.75)}
+:root[data-tema="vidrio"] tbody tr:hover td{background:rgba(99,102,241,.04)}
+
+/* ---------- Tarjetas de números: mosaico de ícono con sombra pixel ---------- */
+:root[data-tema="vidrio"] .kpi .k-ico{border-radius:12px;box-shadow:2px 2px 0 rgba(30,41,90,.12)}
+:root[data-tema="vidrio"] .kpi.blue .k-ico{background:#e6edff;color:#2563eb}
+:root[data-tema="vidrio"] .kpi.purple .k-ico{background:#efeaff;color:#6d28d9}
+
+/* ---------- Ventanas ---------- */
+:root[data-tema="vidrio"] .overlay{background:rgba(30,27,75,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-tema="vidrio"] .modal{background:var(--glass-strong);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--glass-line);border-radius:20px;box-shadow:0 30px 80px -20px rgba(30,27,75,.45)}
+:root[data-tema="vidrio"] .modal-foot{background:rgba(246,248,254,.7);border-radius:0 0 20px 20px}
+:root[data-tema="vidrio"] .toast{border-radius:12px}
+
+/* ---------- Terminal de venta ---------- */
+:root[data-tema="vidrio"] .term-top{background:linear-gradient(100deg,#1e1b4b 0%,#1e3a8a 55%,#3730a3 100%);box-shadow:0 10px 26px -14px rgba(30,27,75,.7)}
+:root[data-tema="vidrio"] .term-logo{background:var(--grad);box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+:root[data-tema="vidrio"] .term-tools{background:rgba(255,255,255,.6)}
+:root[data-tema="vidrio"] .term-tile{border-radius:14px;background:rgba(255,255,255,.88)}
+:root[data-tema="vidrio"] .term-searchbar{background:rgba(255,255,255,.9);border-radius:14px}
+:root[data-tema="vidrio"] .term-cust{background:linear-gradient(100deg,rgba(232,238,255,.9),rgba(239,234,255,.9))}
+:root[data-tema="vidrio"] .term-cart-items{background:transparent}
+:root[data-tema="vidrio"] .term-totals{background:rgba(246,248,254,.7)}
+:root[data-tema="vidrio"] .term-paybox{background:transparent}
+:root[data-tema="vidrio"] .cart-head{background:var(--grad);border-radius:var(--radius) var(--radius) 0 0}
+
+/* ---------- Asistente (estilo «AI Sidebar») ---------- */
+:root[data-tema="vidrio"] .ai-fab{background:var(--grad);box-shadow:2px 2px 0 rgba(49,46,129,.3),0 12px 28px -8px rgba(79,70,229,.6)}
+:root[data-tema="vidrio"] .ai-panel{background:var(--glass-strong);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--glass-line);border-radius:22px}
+:root[data-tema="vidrio"] .ai-head{background:var(--grad)}
+:root[data-tema="vidrio"] .ai-chips,
+:root[data-tema="vidrio"] .ai-input-row{background:transparent}
+:root[data-tema="vidrio"] .ai-input-row input{border-radius:12px;background:#fff}
+
+@media(prefers-reduced-transparency:reduce){
+  :root[data-tema="vidrio"]{--glass:#ffffff;--glass-strong:#ffffff}
+}

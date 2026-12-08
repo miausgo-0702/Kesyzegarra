@@ -111,6 +111,8 @@ App.register('terminal', {
       if (!Sales.addToCart(cart, p, qty, fixedTotal)) return;
       paid = 0;
       renderCart();
+      // muestra y resalta el renglón que acaba de cambiar (aunque el carrito tenga muchos productos)
+      CartLayout.reveal(root.querySelector('#termCartItems'), cart.map(i => i.productId).lastIndexOf(p.id));
       const s = root.querySelector('#termSearch');
       if (s && search) { s.value = ''; search = ''; renderProducts(); }
       flashAdded(p.name);
@@ -138,19 +140,22 @@ App.register('terminal', {
     const renderCart = () => {
       const box = root.querySelector('#termCartItems');
       if (!box) return;
-      box.innerHTML = cart.map((i, idx) => `<div class="term-cart-row">
+      box.innerHTML = (cart.length ? `<div class="cart-cols" aria-hidden="true"><span>#</span><span>Producto</span><span>Cantidad</span><span class="r">Precio</span><span class="r">Subtotal</span><span></span></div>` : '') +
+        cart.map((i, idx) => `<div class="term-cart-row" data-row="${idx}">
+        <span class="tcr-num">${idx + 1}</span>
         <div class="tcr-info">
           <div class="tcr-name">${U.esc(i.name)}${i.manualPrice ? ' <span class="badge amber">precio editado</span>' : ''}</div>
-          <div class="tcr-sub">${i.weight ? `${Sales.fmtQty(i.qty, 'kg')} · ${money(i.price)}/kg` : `${money(i.price)} c/u`} · ${U.esc(i.code || '')}</div>
+          <div class="tcr-sub">${i.weight ? `${Sales.fmtQty(i.qty, 'kg')} · ${money(i.price)}/kg` : `${money(i.price)} c/u`}${i.code ? ' · ' + U.esc(i.code) : ''}</div>
         </div>
         <div class="tcr-qty">
           <button data-qm="${idx}" aria-label="Quitar uno">−</button>
           <input type="number" step="${i.weight ? '0.001' : '1'}" value="${i.qty}" data-qi="${idx}" title="${i.weight ? 'Kilos' : 'Cantidad'}">
           <button data-qp="${idx}" aria-label="Agregar uno">＋</button>
         </div>
+        <span class="tcr-unit">${i.weight ? money(i.price) + '/kg' : money(i.price)}</span>
         <div class="tcr-right">
           <b>${money(Sales.line(i))}</b>
-          <div><button class="tcr-link" data-price="${idx}">precio</button> <button class="tcr-link red" data-rm="${idx}">✕</button></div>
+          <div><button class="tcr-link" data-price="${idx}">precio</button> <button class="tcr-link red" data-rm="${idx}" aria-label="Quitar ${U.esc(i.name)}">✕</button></div>
         </div>
       </div>`).join('') || `<div class="term-empty-cart"><div style="font-size:38px">🛒</div><b>Carrito vacío</b><p>Buscá, hacé clic o escaneá un código</p></div>`;
 
@@ -164,9 +169,13 @@ App.register('terminal', {
       // Un cobro dividido deja de valer si cambió el total
       if (split && Math.abs(split.total - total()) > 0.009) { split = null; U.toast('Cambió el total: volvé a cargar el pago múltiple', 'warn'); }
       const payBtn = root.querySelector('#termPaymentLabel');
-      if (payBtn) payBtn.innerHTML = split
-        ? '➗ ' + split.pay.payments.map(p => `${Sales.icon(p.method)} ${U.esc(p.method)} ${money(p.amount)}`).join(' + ')
-        : `${Sales.icon(payment)} ${payment}`;
+      if (payBtn) {
+        payBtn.hidden = !split;
+        payBtn.innerHTML = split ? '➗ ' + split.pay.payments.map(p => `${Sales.icon(p.method)} ${U.esc(p.method)} <b>${money(p.amount)}</b>`).join(' + ') : '';
+      }
+      root.querySelectorAll('[data-paym]').forEach(b => b.setAttribute('aria-checked', String(!split && b.dataset.paym === payment)));
+      const sb = root.querySelector('#termSplit.pay-method'); if (sb) sb.setAttribute('aria-checked', String(!!split));
+      set('#termChargeAmount', money(total()));
       const due = Math.max(0, total() - paid);
       set('#termDue', split ? (split.pay.change > 0 ? 'Vuelto ' + money(split.pay.change) : 'Pago múltiple listo ✔')
         : paid > 0 ? 'Vuelto ' + money(paid - total()) : payment === 'Efectivo' ? 'Falta ' + money(due) : 'Se cobra ' + money(total()) + ' con ' + payment);
@@ -915,13 +924,15 @@ App.register('terminal', {
             <div class="term-more-wrap"><button class="btn" id="termMore">Ver más productos</button></div>
           </section>
 
-          <aside class="term-right">
+          <div class="cart-split" id="termCartSplit" aria-controls="termCartPanel"><span></span></div>
+
+          <aside class="term-right" id="termCartPanel">
             <div class="term-cust" id="termCustBtn">
               <div><small>CLIENTE</small><b id="termCustomer">Consumidor final</b></div>
               <div style="text-align:right"><span class="term-cust-debt" id="termCustomerDebt"></span><span class="term-change">Cambiar ›</span></div>
             </div>
             <div class="caja-bar" id="termCajaBar" style="display:none">🔒 <b>Caja cerrada:</b> no se puede vender <button class="btn sm primary" id="termOpenCaja">Abrir caja</button></div>
-            <div class="term-cart-head"><b>🛒 Carrito</b><span class="term-count" id="termCount">0</span><button id="termClear">Vaciar</button></div>
+            <div class="term-cart-head"><b>🛒 Carrito</b><span class="term-count" id="termCount">0</span><button class="cart-size-btn" id="termCartSize" type="button">⤢ <span>Agrandar</span></button><button id="termClear">Vaciar</button></div>
             <div class="term-cart-items" id="termCartItems"></div>
             <div class="term-last" id="termLastSale"></div>
             <div class="term-totals">
@@ -929,19 +940,23 @@ App.register('terminal', {
               <div><span>Descuento</span><b id="termDiscount" class="neg">- ${money(0)}</b></div>
               <div class="term-grand"><span>TOTAL A COBRAR</span><b id="termTotal">${money(0)}</b></div>
             </div>
-            <div class="term-paybox">
-              <div class="term-payrow">
-                <div class="field"><label>Descuento ($)</label><input id="termDisc" type="number" min="0" step="0.01" value="0"></div>
-                <div class="field"><label>Pagado ($)</label><input id="termPaid" type="number" min="0" step="0.01" value="0"></div>
+            <div class="term-paybox checkout">
+              <div class="co-label">Medio de pago</div>
+              <div class="pay-methods" role="radiogroup" aria-label="Medio de pago">
+                ${PAY.map(([m, ic]) => `<button type="button" class="pay-method" role="radio" data-paym="${m}" aria-checked="${m === payment}" title="${m}"><span class="pm-ico">${ic}</span><span class="pm-name">${({ 'Tarjeta débito': 'Débito', 'Tarjeta crédito': 'Crédito', 'Transferencia': 'Transf.', 'Mercado Pago': 'MP', 'Cuenta corriente': 'Cta. cte.' })[m] || m}</span></button>`).join('')}
+                <button type="button" class="pay-method split" id="termSplit" title="Pagar con varios medios (ej.: parte efectivo y parte transferencia)"><span class="pm-ico">➗</span><span class="pm-name">Varios</span></button>
               </div>
-              <div class="term-pcts"><span>%</span><button data-pct="0">0</button><button data-pct="5">5</button><button data-pct="10">10</button><button data-pct="20">20</button></div>
-              <div class="term-cash"><button data-cash="exact">Exacto</button><button data-cash="5000">+$5.000</button><button data-cash="10000">+$10.000</button><button data-cash="20000">+$20.000</button><button data-cash="50000">+$50.000</button></div>
+              <div class="co-split" id="termPaymentLabel" hidden></div>
+              <div class="co-fields">
+                <label class="co-field"><span>Pagó con</span><input id="termPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
+                <label class="co-field"><span>Desc. $</span><input id="termDisc" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
+              </div>
+              <div class="co-quick" aria-label="Atajos de pago y descuento">
+                <div class="term-cash"><button data-cash="exact">Exacto</button><button data-cash="5000">+5.000</button><button data-cash="10000">+10.000</button><button data-cash="20000">+20.000</button><button data-cash="50000">+50.000</button></div>
+                <div class="term-pcts"><span>Desc. %</span><button data-pct="0">0</button><button data-pct="5">5</button><button data-pct="10">10</button><button data-pct="20">20</button></div>
+              </div>
               <div class="term-due" id="termDue">Falta ${money(0)}</div>
-              <div style="display:grid;grid-template-columns:1fr auto;gap:6px">
-                <button class="term-paymethod" id="termPayMethod"><span id="termPaymentLabel">💵 Efectivo</span><span>Cambiar ›</span></button>
-                <button class="term-paymethod" id="termSplit" title="Pagar con varios medios (ej.: parte efectivo y parte transferencia)" style="justify-content:center">➗ Pago múltiple</button>
-              </div>
-              <button class="term-charge" id="termCharge">💰 COBRAR <small>F9</small></button>
+              <button class="term-charge" id="termCharge"><span class="co-lock" aria-hidden="true">🔒</span><span>Cobrar <b id="termChargeAmount">${money(0)}</b></span><span class="co-arrow" aria-hidden="true">→</span><small>F9</small></button>
               <div class="term-mini"><button id="termLast">🖨️ Último ticket</button><button id="termAnular">🚫 Anular última</button><button id="termHelp">⌨️ Atajos</button></div>
             </div>
           </aside>
@@ -993,6 +1008,7 @@ App.register('terminal', {
     root.querySelector('#termAiSearch').onclick = () => aiSearch(s.value || 'stock bajo');
     root.querySelector('#termCustBtn').onclick = selectCustomer;
     root.querySelector('#termClear').onclick = clearCart;
+    const stopCartLayout = CartLayout.attach({ key: 'terminal', layout: root.querySelector('.term-main'), splitter: root.querySelector('#termCartSplit'), toggle: root.querySelector('#termCartSize'), def: 386, min: 320, minLeft: 300 });
     root.querySelector('#termCharge').onclick = () => Auth.require('action:sell') && finalize();
     root.querySelector('#termOpenCaja').onclick = () => Caja.require(() => { syncCaja(); focusSearch(); });
 
@@ -1015,19 +1031,11 @@ App.register('terminal', {
       renderCart();
     });
 
-    const payModal = () => U.modal({
-      title: 'Forma de pago', size: 'sm',
-      body: `<div class="term-pay-modal">${PAY.map(p => `<button class="term-pay-opt ${p[0] === payment ? 'active' : ''}" data-pay="${p[0]}"><span>${p[1]}</span><b>${p[0]}</b></button>`).join('')}</div>`,
-      onOpen: (el, close) => {
-        el.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
-          payment = b.dataset.pay; split = null;
-          if (payment === 'Cuenta corriente' && !customer) { close(); selectCustomer(); }
-          else close();
-          renderCart();
-        });
-      }
+    root.querySelectorAll('[data-paym]').forEach(b => b.onclick = () => {
+      payment = b.dataset.paym; split = null; paid = 0; root.querySelector('#termPaid').value = 0;
+      if (payment === 'Cuenta corriente' && !customer) selectCustomer();
+      renderCart();
     });
-    root.querySelector('#termPayMethod').onclick = payModal;
     root.querySelector('#termSplit').onclick = () => {
       if (!cart.length) return U.toast('Primero agregá productos', 'warn');
       const tot = total();
@@ -1131,6 +1139,7 @@ App.register('terminal', {
     setTimeout(() => s.focus(), 80);
 
     root._termCleanup = () => {
+      stopCartLayout();
       window.removeEventListener('vendix:data', onData);
       clearInterval(clockTimer); clearInterval(scannerTimer);
       if (keyHandler) document.removeEventListener('keydown', keyHandler);
