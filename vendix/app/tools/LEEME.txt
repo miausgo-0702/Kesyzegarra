@@ -1,0 +1,4 @@
+Aca va cloudflared.exe (acceso por internet).
+No se versiona en git (binario de 19 MB de Cloudflare).
+Lo trae el instalador VendiX-Setup.exe; para desarrollo se puede bajar de
+https://github.com/cloudflare/cloudflared/releases (cloudflared-windows-amd64.exe, renombrado a cloudflared.exe).

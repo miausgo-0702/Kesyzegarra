@@ -1,0 +1,51 @@
+VendiX - INSTALACIÓN
+====================
+
+1. Doble clic en  VendiX-Setup.exe
+   Si Windows muestra «Windows protegió su PC», tocá «Más información»
+   y después «Ejecutar de todas formas» (pasa con todo programa nuevo
+   que no está firmado digitalmente).
+
+2. Cuando Windows pregunte si permitís cambios, tocá «Sí».
+   Es una sola vez y sirve para que el celular y otras PCs puedan
+   conectarse. Si decís «No», VendiX funciona igual, pero solo en esta PC.
+
+3. Al terminar, tocá «Sí» para abrir VendiX.
+   Usuario: admin   ·   PIN: 1234   (cambialo apenas entres)
+
+Listo. De ahí en más usá el ícono  VendiX  del Escritorio.
+
+
+EN EL MENÚ INICIO (carpeta VendiX)
+----------------------------------
+- VendiX ................................ abre el sistema
+- VendiX Online (celular e internet) .... lo habilita desde cualquier lugar
+                                          y muestra el QR para el celular
+- Apagar VendiX ......................... apaga el servidor en esta PC
+- Desinstalar VendiX .................... lo quita (ofrece guardar los datos)
+
+
+PREGUNTAS FRECUENTES
+--------------------
+¿Dónde quedan los datos?
+  En  %LOCALAPPDATA%\VendiX\datos  (archivo kiosco-compartido.json).
+  Hacé copias periódicas desde Configuración → Respaldo y restauración.
+
+¿Cómo actualizo a una versión nueva?
+  Con el archivo VendiX-Actualizacion-X.vxu: en VendiX entrá a
+  Configuración → Actualizar VendiX y elegí el archivo. Se puede hacer
+  desde cualquier PC o celular, también a distancia. Los datos se conservan.
+  (También sirve ejecutar el VendiX-Setup.exe nuevo.)
+
+¿Tenía datos en un VendiX anterior?
+  El instalador los busca y ofrece traerlos. Si no los encuentra, en VendiX
+  entrá a Configuración → Respaldo → Traer datos de otro VendiX y elegí el
+  archivo datos\kiosco-compartido.json de la carpeta vieja. No se borra nada.
+
+¿Cómo lo uso desde otras PCs o el celular?
+  La PC donde se instaló es el servidor: tiene que estar prendida.
+  En VendiX entrá a «Acceso móvil (QR)» y escaneá el código.
+
+Si VendiX no abre
+  Aparece un mensaje que explica el problema. Si no se entiende, reiniciá
+  la PC y volvé a abrirlo; si sigue, ejecutá de nuevo VendiX-Setup.exe.

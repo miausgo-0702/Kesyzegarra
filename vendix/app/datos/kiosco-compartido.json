@@ -1,0 +1,64 @@
+﻿{
+    "rev":  0,
+    "updatedAt":  "2026-11-24T00:00:00.000-03:00",
+    "state":  {
+                  "meta":  {
+                               "version":  1,
+                               "business":  {
+                                                "name":  "MI KIOSCO",
+                                                "address":  "Av. Principal 1234",
+                                                "phone":  "0342 4567890",
+                                                "cuit":  "20-12345678-9",
+                                                "currency":  "ARS",
+                                                "taxRate":  21,
+                                                "ticketFooter":  "¡Gracias por su compra!",
+                                                "logo":  ""
+                                            },
+                               "sequence":  {
+                                                "sale":  0,
+                                                "purchase":  0,
+                                                "remito":  0,
+                                                "quote":  0
+                                            },
+                               "ai":  {
+                                          "enabled":  false,
+                                          "endpoint":  "https://api.openai.com/v1/chat/completions",
+                                          "model":  "gpt-4o-mini",
+                                          "apiKey":  "",
+                                          "timeout":  20
+                                      },
+                               "scanner":  {
+                                               "enabled":  true,
+                                               "mode":  "auto",
+                                               "minLength":  4,
+                                               "interval":  45,
+                                               "sound":  true,
+                                               "unknown":  "quick"
+                                           }
+                           },
+                  "products":  [],
+                  "categories":  [],
+                  "suppliers":  [],
+                  "customers":  [],
+                  "purchases":  [],
+                  "sales":  [],
+                  "remitos":  [],
+                  "movements":  [],
+                  "users":  [
+                                {
+                                    "id":  "usr_master",
+                                    "name":  "Administrador",
+                                    "username":  "admin",
+                                    "role":  "admin",
+                                    "master":  true,
+                                    "active":  true,
+                                    "pinHash":  "998a36e8f8e641d5",
+                                    "permissions":  [
+                                                        "*"
+                                                    ],
+                                    "createdAt":  "2026-11-20T00:00:00.000Z"
+                                }
+                            ],
+                  "logs":  []
+              }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="VendiX">
+  <meta name="description" content="VendiX - Sistema integral de ventas e inventario para kioscos, supermercados e hipermercados">
+  <title>VendiX · Gestión integral</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%232563eb%22/><text x=%2250%22 y=%2270%22 font-size=%2260%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22bold%22>V</text></svg>">
+  <link rel="stylesheet" href="css/styles.css?v=14">
+</head>
+<body>
+  <div id="app">
+    <div style="padding:60px;text-align:center;color:#6b7688">Cargando VendiX...</div>
+  </div>
+
+  <!-- Librería Excel local (funciona sin internet) -->
+  <script src="vendor/xlsx.full.min.js"></script>
+
+  <!-- Núcleo -->
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/qr.js?v=1"></script>
+  <script src="js/barcode.js?v=1"></script>
+  <script src="js/precios.js?v=2"></script>
+  <script src="js/ventas-core.js?v=2"></script>
+  <script src="js/migracion.js?v=2"></script>
+  <script src="js/db.js?v=13"></script>
+  <script src="js/auth.js?v=8"></script>
+  <script src="js/app.js?v=12"></script>
+  <script src="js/ai.js?v=5"></script>
+  <script src="js/scanner.js?v=6"></script>
+  <script src="js/ai-ui.js?v=4"></script>
+
+  <!-- Módulos -->
+  <script src="js/modules/dashboard.js?v=4"></script>
+  <script src="js/modules/ventas.js?v=6"></script>
+  <script src="js/modules/terminal.js?v=11"></script>
+  <script src="js/modules/productos.js?v=3"></script>
+  <script src="js/modules/compras.js?v=3"></script>
+  <script src="js/modules/vencimientos.js?v=1"></script>
+  <script src="js/modules/remitos.js?v=2"></script>
+  <script src="js/modules/consultas.js?v=3"></script>
+  <script src="js/modules/finanzas.js?v=2"></script>
+  <script src="js/modules/finanzas-analisis.js?v=1"></script>
+  <script src="js/modules/entidades.js?v=2"></script>
+  <script src="js/modules/importar.js"></script>
+  <script src="js/modules/config.js?v=5"></script>
+  <script src="js/modules/usuarios.js?v=2"></script>
+  <script src="js/modules/caja.js?v=5"></script>
+  <script src="js/modules/envivo.js?v=1"></script>
+  <script src="js/modules/camaras.js?v=2"></script>
+  <script src="js/modules/movil.js?v=3"></script>
+
+  <script>
+    (function () {
+      DB.load();
+      var q = new URLSearchParams(location.search);
+      if (q.has('terminal') || q.get('modo') === 'terminal' || q.get('vista') === 'terminal' || q.get('pantalla') === 'venta') {
+        location.hash = '#terminal';
+      }
+      App.buildShell();
+      Scanner.init();
+      Auth.init(function () {
+        App.render();
+        AI.checkLowStock();
+      });
+      DB.initRemote().then(function () {
+        Auth.ensureMaster();
+        Auth.guard();
+        App.render();
+        AI.checkLowStock();
+      });
+    })();
+  </script>
+</body>
+</html>

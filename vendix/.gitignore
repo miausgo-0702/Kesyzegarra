@@ -1,0 +1,15 @@
+# dependencias y compilados
+frontend/node_modules/
+frontend/coverage/
+backend/.venv/
+backend/**/__pycache__/
+backend/.pytest_cache/
+*.pyc
+# secretos y configuracion local
+.env
+backend/.env
+# datos reales del negocio: nunca al repositorio (solo el archivo inicial de ejemplo)
+app/datos/*
+!app/datos/kiosco-compartido.json
+# binarios de terceros
+app/tools/*.exe
