@@ -103,7 +103,7 @@ function DayCell({ date, props, tall }: { date: Date; props: CalendarGridProps; 
             thumb={thumbFor(p, props.assets)}
             selected={props.selectedId === p.id}
             showClient={props.showClient}
-            variant={props.mode === 'month' ? 'compact' : 'comfortable'}
+            variant={props.mode === 'month' ? 'compact' : 'tall'}
             onOpen={props.onOpen}
             onFocus={props.onFocus}
           />
@@ -171,7 +171,7 @@ export function CalendarGrid(props: CalendarGridProps) {
       <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900">
         {(props.mode === 'week' ? props.days : props.days.slice(0, 7)).map((d, i) => (
           <div key={i} className={cn('px-2 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500', i >= 5 && 'text-miau/70')}>
-            {props.mode === 'week' ? `${WEEKDAYS[i]} ${d.getDate()}` : WEEKDAYS[i]}
+            {WEEKDAYS[i]}
           </div>
         ))}
       </div>

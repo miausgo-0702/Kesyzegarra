@@ -99,7 +99,20 @@ export function IdeasBank() {
             return (
               <div key={p.id} className="card group flex cursor-pointer flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg" onClick={() => openPost(p.id)}>
                 <div className="relative">
-                  <Thumb asset={assets.get(p.thumbnailAssetId ?? p.assetIds[0] ?? '')} format={p.format} className="h-32 w-full" />
+                  {(() => {
+                    const a = assets.get(p.thumbnailAssetId ?? p.assetIds[0] ?? '')
+                    if (a?.relPath) return <Thumb asset={a} format={p.format} className="h-32 w-full" />
+                    const col = c?.color ?? '#7C4DFF'
+                    // Sin imagen: portada con el color del cliente y el ícono del formato
+                    return (
+                      <div className="relative grid h-32 w-full place-items-center overflow-hidden" style={{ background: `linear-gradient(135deg, ${col}26, ${col}66)` }}>
+                        <span className="absolute -right-6 -top-8 h-28 w-28 rounded-full opacity-40 blur-2xl" style={{ background: col }} />
+                        <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-white/70 text-ink shadow-lg ring-1 ring-white/80 backdrop-blur-md transition group-hover:scale-105 dark:bg-slate-900/60 dark:text-white dark:ring-white/10">
+                          <Icon size={24} style={{ color: col }} />
+                        </span>
+                      </div>
+                    )
+                  })()}
                   <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold shadow-sm dark:bg-slate-900/90">
                     <NetworkIcon network={p.network} size={12} /> <Icon size={12} /> {FORMATS.find((f) => f.id === p.format)?.label}
                   </span>

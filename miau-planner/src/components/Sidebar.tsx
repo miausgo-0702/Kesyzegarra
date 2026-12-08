@@ -120,7 +120,7 @@ export function Sidebar() {
             const st = STATUS_TEXT[c?.status ?? 'unconfigured']
             return (
               <li key={n} className="flex items-center gap-2 text-xs">
-                <span className="grid h-5 w-5 place-items-center rounded-md bg-white">
+                <span className="keep-color grid h-5 w-5 place-items-center rounded-md bg-white">
                   <NetworkIcon network={n} size={13} />
                 </span>
                 <span className="flex-1 font-medium capitalize text-white/90">{n === 'youtube' ? 'YouTube Shorts' : n === 'tiktok' ? 'TikTok' : n}</span>

@@ -13,6 +13,7 @@
   :focus-visible { outline: 2px solid rgba(124, 77, 255, 0.55); outline-offset: 2px; }
   button:focus:not(:focus-visible) { outline: none; }
   .dark .net-mono { color: #fff !important; }
+  .dark .keep-color .net-mono { color: #000 !important; }
   :root { --canvas: #F8FAFC; }
   .dark { --canvas: #0F172A; }
 }

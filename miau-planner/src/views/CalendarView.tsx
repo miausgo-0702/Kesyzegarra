@@ -156,7 +156,12 @@ export function CalendarView() {
     else if (post.autoPublish) useApp.getState().toast('La pieza estaba en cola de publicación: se reprogramó a la nueva fecha.', 'info')
   }
 
-  const title = mode === 'month' ? fmt(anchor, 'MMMM yyyy') : mode === 'week' ? `Semana del ${fmt(days[0], "d 'de' MMM")} al ${fmt(days[6], "d 'de' MMM")}` : fmt(anchor, "EEEE d 'de' MMMM yyyy")
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+  const weekTitle =
+    days[0].getMonth() === days[6].getMonth()
+      ? `Semana del ${days[0].getDate()} al ${fmt(days[6], "d 'de' MMMM")}`
+      : `Semana del ${fmt(days[0], "d 'de' MMMM")} al ${fmt(days[6], "d 'de' MMMM")}`
+  const title = cap(mode === 'month' ? fmt(anchor, 'MMMM yyyy') : mode === 'week' ? weekTitle : fmt(anchor, "EEEE d 'de' MMMM yyyy"))
   const counts = { total: visible.length, published: visible.filter((p) => p.status === 'published').length }
 
   return (
@@ -170,7 +175,7 @@ export function CalendarView() {
             <ChevronRight size={18} />
           </button>
         </div>
-        <h1 className="text-2xl font-extrabold capitalize tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
         <button className="btn-soft py-1.5 text-xs" onClick={() => setAnchor(new Date())}>
           Hoy
         </button>

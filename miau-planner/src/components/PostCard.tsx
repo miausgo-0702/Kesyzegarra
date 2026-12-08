@@ -36,7 +36,7 @@ export interface PostCardProps {
   post: Post
   client?: Client
   thumb?: Asset | null
-  variant?: 'compact' | 'comfortable'
+  variant?: 'compact' | 'comfortable' | 'tall'
   selected?: boolean
   showClient?: boolean
   onOpen?: (id: string) => void
@@ -47,6 +47,7 @@ export interface PostCardProps {
 export function PostCardBody({ post, client, thumb, variant = 'compact', selected, showClient, overlay }: PostCardProps) {
   const status = STATUS_MAP[post.status]
   const comfortable = variant === 'comfortable'
+  const tall = variant === 'tall'
   const hasMedia = !!thumb?.relPath
   const extra =
     post.format === 'carrusel' && post.slides > 0
@@ -59,12 +60,15 @@ export function PostCardBody({ post, client, thumb, variant = 'compact', selecte
       className={cn(
         'group relative flex gap-1.5 overflow-hidden rounded-lg border bg-white py-1 pl-2 pr-1 text-left transition dark:bg-slate-900',
         comfortable && 'gap-2 rounded-xl p-1.5 pl-2.5',
+        tall && 'flex-col gap-1.5 rounded-xl p-1.5 pl-2.5',
         selected ? 'border-miau ring-2 ring-miau/25' : 'border-slate-200/90 hover:border-miau/40 hover:shadow-md dark:border-slate-800',
         overlay && 'rotate-[1.5deg] shadow-2xl ring-2 ring-miau/40'
       )}
     >
       <span className="absolute inset-y-0 left-0 w-[3px]" style={{ background: status.color }} />
-      {(comfortable || hasMedia) && <Thumb asset={thumb} format={post.format} className={cn('shrink-0 rounded-md', comfortable ? 'h-16 w-14' : 'h-9 w-7')} />}
+      {tall
+        ? hasMedia && <Thumb asset={thumb} format={post.format} className="h-24 w-full shrink-0 rounded-lg" />
+        : (comfortable || hasMedia) && <Thumb asset={thumb} format={post.format} className={cn('shrink-0 rounded-md', comfortable ? 'h-16 w-14' : 'h-9 w-7')} />}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1 text-[10px] font-semibold leading-4 text-slate-500">
           <NetworkIcon network={post.network} size={11} />
@@ -73,7 +77,7 @@ export function PostCardBody({ post, client, thumb, variant = 'compact', selecte
           {extra && <span className="ml-auto shrink-0 rounded bg-slate-100 px-1 text-[9px] tabular-nums dark:bg-slate-800">{extra}</span>}
           {post.autoPublish && <Send size={10} className="shrink-0 text-emerald-500" />}
         </div>
-        <div className={cn('font-semibold leading-tight text-ink dark:text-slate-100', comfortable ? 'truncate text-[13px]' : 'line-clamp-2 text-[11px]')}>{post.title || 'Sin título'}</div>
+        <div className={cn('font-semibold leading-tight text-ink dark:text-slate-100', comfortable ? 'truncate text-[13px]' : tall ? 'line-clamp-3 text-[12px]' : 'line-clamp-2 text-[11px]')}>{post.title || 'Sin título'}</div>
         <div className="mt-0.5 flex min-w-0 items-center gap-1">
           <span className="shrink-0 rounded-full px-1.5 text-[9px] font-bold leading-[14px] text-white" style={{ background: status.color }}>
             {status.short.replace(' ✓', '')}
