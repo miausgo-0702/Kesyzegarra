@@ -7,6 +7,7 @@ import type { SocialManager } from './social/manager'
 import type { Exporter } from './exporter'
 import type { ExcelSync } from './excelSync'
 import { defaultExcelPath } from './excelSync'
+import type { FolderSync } from './folderSync'
 import { paths } from './paths'
 
 type Handlers = {
@@ -20,8 +21,10 @@ function safeExternal(url: string) {
   return shell.openExternal(url)
 }
 
-export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManager; exporter: () => Exporter; excel: () => ExcelSync; win: () => BrowserWindow | null; closeDb: () => void }) {
-  const { db, social, exporter, excel, win } = deps
+export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManager; exporter: () => Exporter; excel: () => ExcelSync; sync: () => FolderSync; win: () => BrowserWindow | null; closeDb: () => void }) {
+  const { db, social, exporter, excel, sync, win } = deps
+  /** Este equipo pasa a ser el que publica la cola automática (sus redes están conectadas acá) */
+  const claimPublisher = <T>(r: T) => (db().setSettings({ publisherDeviceId: sync().deviceId }), r)
 
   const handlers: Handlers = {
     app: {
@@ -99,13 +102,13 @@ export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManage
     social: {
       list: () => social().list(),
       configure: (n, id: string, secret: string) => social().configure(n, id, secret),
-      connect: (n) => social().connect(n),
-      setToken: (n, t: string) => social().setToken(n, t),
+      connect: async (n) => claimPublisher(await social().connect(n)),
+      setToken: async (n, t: string) => claimPublisher(await social().setToken(n, t)),
       setPaused: (n, p: boolean) => social().setPaused(n, p),
       disconnect: (n) => social().disconnect(n),
       selectAccount: (n, id: string) => social().selectAccount(n, id),
       publishNow: (id: string) => social().publishNow(id),
-      schedule: (id: string) => social().schedule(id),
+      schedule: async (id: string) => claimPublisher(await social().schedule(id)),
       syncMetrics: (id: string) => social().syncMetrics(id),
       metrics: (id: string) => db().getMetrics(id)
     },
@@ -115,6 +118,14 @@ export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManage
       zip: (o) => exporter().zip(o),
       backup: () => exporter().backup(),
       restore: () => exporter().restore(deps.closeDb)
+    },
+    folderSync: {
+      status: () => sync().status(),
+      choose: () => sync().choose(),
+      enable: (folder: string) => sync().enable(folder),
+      disable: () => sync().disable(),
+      syncNow: () => sync().syncNow(),
+      open: () => shell.openPath(sync().status().dir).then(() => undefined)
     },
     excelSync: {
       status: () => excel().status(),
@@ -139,7 +150,7 @@ export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManage
   }
 
   // Métodos que solo leen: el resto modifica datos y dispara la actualización del Excel automático
-  const READ_ONLY = new Set(['list', 'get', 'version', 'stats', 'openPath', 'openExternal', 'metrics', 'reveal', 'pick', 'pdf', 'excel', 'zip', 'backup', 'status', 'syncNow', 'open', 'choose'])
+  const READ_ONLY = new Set(['list', 'get', 'version', 'stats', 'openPath', 'openExternal', 'metrics', 'reveal', 'pick', 'pdf', 'excel', 'zip', 'backup', 'status', 'syncNow', 'open', 'choose', 'enable', 'disable'])
 
   for (const [group, methods] of Object.entries(handlers)) {
     for (const [method, fn] of Object.entries(methods as Record<string, (...a: unknown[]) => unknown>)) {
@@ -147,7 +158,14 @@ export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManage
         // Solo la ventana principal de la app puede invocar al backend
         if (event.senderFrame?.url && !/^(file:|http:\/\/localhost)/.test(event.senderFrame.url)) throw new Error('Origen no permitido')
         const result = await fn(...args)
-        if (!READ_ONLY.has(method) && group !== 'assets') excel().touch()
+        if (!READ_ONLY.has(method) && group !== 'assets' && group !== 'folderSync') {
+          excel().touch()
+          // Las preferencias de cada PC no viajan; el país (feriados) sí
+          const prefsOnly = group === 'settings' && !Object.keys((args[0] as object) ?? {}).some((k) => ['country', 'onboarded'].includes(k))
+          if (!prefsOnly) sync().touch()
+        }
+        // Las imágenes importadas también viajan a las otras computadoras
+        if (group === 'assets' && ['pick', 'importPaths', 'update', 'addLink', 'remove'].includes(method)) sync().touch()
         return result
       })
     }

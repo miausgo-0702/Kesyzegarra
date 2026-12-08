@@ -334,7 +334,8 @@ export class Exporter {
     cpSync(paths.assets, join(safety, 'assets'), { recursive: true })
     closeDb()
     for (const f of ['miau.db', 'miau.db-wal', 'miau.db-shm']) rmSync(join(paths.root, f), { force: true })
-    rmSync(paths.assets, { recursive: true, force: true })
+    // Los backups "solo datos" (conflictos de sincronización) no traen medios: se conservan los actuales
+    if (zip.getEntries().some((e) => e.entryName.startsWith('assets/'))) rmSync(paths.assets, { recursive: true, force: true })
     zip.extractEntryTo('miau.db', paths.root, false, true)
     zip.getEntries()
       .filter((e) => e.entryName.startsWith('assets/') && !e.isDirectory)

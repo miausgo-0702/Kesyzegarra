@@ -7,6 +7,7 @@ import type {
   Client,
   DbStats,
   ExcelSyncStatus,
+  FolderSyncStatus,
   HashtagSet,
   MonthPlan,
   Network,
@@ -106,6 +107,16 @@ export interface MiauApi {
     zip(opts: ReportOptions): Promise<string | null>
     backup(): Promise<string | null>
     restore(): Promise<boolean>
+  }
+  /** Sincronización entre computadoras por una carpeta de Drive / OneDrive / Dropbox */
+  folderSync: {
+    status(): Promise<FolderSyncStatus>
+    /** Elegir la carpeta con el diálogo de Windows y activar */
+    choose(): Promise<FolderSyncStatus>
+    enable(folder: string): Promise<FolderSyncStatus>
+    disable(): Promise<FolderSyncStatus>
+    syncNow(): Promise<FolderSyncStatus>
+    open(): Promise<void>
   }
   /** Excel que la app mantiene actualizado sola */
   excelSync: {

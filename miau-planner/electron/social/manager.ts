@@ -246,8 +246,10 @@ export class SocialManager {
   }
 
   /** Cola local: revisa cada minuto si hay piezas programadas cuya hora llegó */
-  startScheduler() {
+  startScheduler(canPublish: () => boolean = () => true) {
     const tick = async () => {
+      // Con varias PCs sincronizadas, publica solo el equipo donde están conectadas las redes
+      if (!canPublish()) return
       const d = new Date()
       const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
       for (const p of this.db.duePosts(local)) {

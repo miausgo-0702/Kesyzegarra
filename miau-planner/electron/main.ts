@@ -7,6 +7,7 @@ import { registerIpc } from './ipc'
 import { SocialManager } from './social/manager'
 import { Exporter, resource } from './exporter'
 import { ExcelSync } from './excelSync'
+import { FolderSync } from './folderSync'
 
 configureUserDataPath()
 registerAssetScheme()
@@ -17,6 +18,7 @@ let db: MiauDb
 let social: SocialManager
 let exporter: Exporter
 let excel: ExcelSync
+let sync: FolderSync
 let mainWindow: BrowserWindow | null = null
 let splash: BrowserWindow | null = null
 let tray: Tray | null = null
@@ -102,6 +104,8 @@ function createMainWindow() {
     }
   })
   mainWindow.on('closed', () => (mainWindow = null))
+  // Al volver a la ventana se traen los cambios hechos en otra computadora
+  mainWindow.on('focus', () => sync?.onFocus())
   void loadPage(mainWindow, 'index')
 }
 
@@ -201,9 +205,15 @@ if (!app.requestSingleInstanceLock()) {
     db = new MiauDb(paths.db)
     db.seedIfEmpty()
     excel = new ExcelSync(() => db)
+    sync = new FolderSync(
+      () => db,
+      () => mainWindow,
+      (action) => mainWindow?.webContents.send('miau:menu', action)
+    )
     social = new SocialManager(db, () => {
       mainWindow?.webContents.send('miau:menu', 'refresh')
       excel.touch()
+      sync.touch()
     })
     exporter = new Exporter(db, () => mainWindow)
     handleAssetProtocol()
@@ -212,15 +222,18 @@ if (!app.requestSingleInstanceLock()) {
       social: () => social,
       exporter: () => exporter,
       excel: () => excel,
+      sync: () => sync,
       win: () => mainWindow,
       closeDb: () => {
+        sync.shutdown()
         social.stopScheduler()
         db.close()
       }
     })
     buildMenu()
     createMainWindow()
-    social.startScheduler()
+    social.startScheduler(() => sync.canPublish())
+    sync.start()
     const cloud = () => void exporter.autoCloudBackup().catch((e) => console.error('Backup en la nube:', e))
     setTimeout(cloud, 15_000)
     setInterval(cloud, 6 * 60 * 60_000)
@@ -235,6 +248,7 @@ if (!app.requestSingleInstanceLock()) {
   })
   app.on('will-quit', () => {
     try {
+      sync?.shutdown()
       social?.stopScheduler()
       db?.close()
     } catch {

@@ -192,6 +192,27 @@ export interface AppSettings {
   excelSync: { enabled: boolean; path: string }
   /** Efectos visuales: vidrio esmerilado, brillos y animaciones */
   effects: boolean
+  /** Con sincronización: equipo que publica automáticamente la cola (donde se conectaron las redes) */
+  publisherDeviceId?: string
+}
+
+export interface FolderSyncStatus {
+  enabled: boolean
+  /** Carpeta elegida (Drive / OneDrive / Dropbox) */
+  folder: string
+  /** Subcarpeta "MIAU Planner Sync" */
+  dir: string
+  deviceName: string
+  lastSync: string | null
+  /** Cambios de esta PC esperando a publicarse */
+  pending: boolean
+  error: string | null
+  /** Equipo que publicó la última versión, si no es este */
+  remoteFrom: string | null
+  /** Otras computadoras con la app abierta ahora */
+  activeElsewhere: string[]
+  /** Carpetas de Drive/OneDrive/Dropbox detectadas en esta PC */
+  candidates: { label: string; path: string }[]
 }
 
 export interface ExcelSyncStatus {

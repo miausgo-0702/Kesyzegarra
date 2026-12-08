@@ -14,7 +14,8 @@ const METHODS: Record<string, string[]> = {
   hashtags: ['list', 'upsert', 'remove'],
   social: ['list', 'configure', 'connect', 'setToken', 'setPaused', 'disconnect', 'selectAccount', 'publishNow', 'schedule', 'syncMetrics', 'metrics'],
   exporter: ['pdf', 'excel', 'zip', 'backup', 'restore'],
-  excelSync: ['status', 'syncNow', 'open', 'reveal', 'choose']
+  excelSync: ['status', 'syncNow', 'open', 'reveal', 'choose'],
+  folderSync: ['status', 'choose', 'enable', 'disable', 'syncNow', 'open']
 }
 
 const api: Record<string, Record<string, unknown>> = {}

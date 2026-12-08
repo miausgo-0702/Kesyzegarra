@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Cloud, Keyboard, Moon, Settings, Sun } from 'lucide-react'
+import { Keyboard, Moon, Settings, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '@shared/constants'
 import { Sidebar } from '@/components/Sidebar'
 import { ExcelSyncCard } from '@/components/ExcelSyncCard'
+import { FolderSyncCard, SyncBadge } from '@/components/FolderSync'
 import { PostDetailDrawer } from '@/components/PostDetailDrawer'
 import { MiauLogo, Modal, Tip, Toasts, Toggle } from '@/components/ui'
 import { CalendarView } from '@/views/CalendarView'
@@ -93,6 +94,16 @@ export default function App() {
           await reloadConnections()
           bump()
           break
+        case 'sync-pulled':
+          // Llegaron cambios de otra computadora
+          await s.init()
+          bump()
+          break
+        case 'sync-conflict':
+          toast('Se editó en dos computadoras a la vez: quedó la versión más reciente.\nLa otra se guardó en la carpeta “conflictos” por las dudas.', 'info')
+          await s.init()
+          bump()
+          break
       }
     })
   }, [setView, bump, openPost, reloadConnections, toast])
@@ -116,6 +127,7 @@ export default function App() {
         <header className="drag-region relative flex h-11 shrink-0 items-center gap-1 pl-6 pr-[150px]">
           <span className="text-xs font-semibold text-slate-400">MIAU Planner · Calendario Editorial para Community Managers</span>
           <div className="no-drag ml-auto flex items-center gap-1">
+            <SyncBadge onClick={() => setSettingsOpen(true)} />
             <Tip label="Atajos (F1)" side="bottom">
               <button className="btn-ghost p-2" onClick={() => setShortcuts(true)}>
                 <Keyboard size={16} />
@@ -155,7 +167,7 @@ export default function App() {
       <Toasts />
 
       {/* Ajustes */}
-      <Modal open={settingsOpen} onOpenChange={setSettingsOpen} title="Ajustes" description="Preferencias generales de MIAU Planner.">
+      <Modal open={settingsOpen} onOpenChange={setSettingsOpen} title="Ajustes" description="Preferencias generales de MIAU Planner." width="max-w-2xl">
         <div className="space-y-4">
           <div>
             <label className="label">Tu nombre (firma en comentarios)</label>
@@ -179,33 +191,8 @@ export default function App() {
             <Toggle checked={dark} onChange={(v) => void updateSettings({ theme: v ? 'dark' : 'light' })} label="Modo oscuro" />
             <Toggle checked={settings.effects !== false} onChange={(v) => void updateSettings({ effects: v })} label="Efectos visuales (vidrio y brillos)" />
           </div>
+          <FolderSyncCard />
           <ExcelSyncCard compact />
-          <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
-            <div className="mb-2 flex items-center gap-2 font-bold">
-              <Cloud size={16} className="text-miau" /> Sincronización en la nube (opcional)
-            </div>
-            <p className="mb-3 text-xs text-slate-500">
-              Elegí una carpeta sincronizada (Google Drive para escritorio, Dropbox u OneDrive) y MIAU Planner guardará ahí tus backups. Los datos siguen trabajando 100% offline.
-            </p>
-            <div className="flex gap-2">
-              <select
-                className="input w-40"
-                value={settings.cloudSync.provider}
-                onChange={(e) => void updateSettings({ cloudSync: { ...settings.cloudSync, provider: e.target.value as 'none', enabled: e.target.value !== 'none' } })}
-              >
-                <option value="none">Desactivada</option>
-                <option value="gdrive">Google Drive</option>
-                <option value="dropbox">Dropbox</option>
-              </select>
-              <input
-                className="input"
-                disabled={settings.cloudSync.provider === 'none'}
-                defaultValue={settings.cloudSync.folder}
-                placeholder="Ej: G:\Mi unidad\MIAU Backups"
-                onBlur={(e) => void updateSettings({ cloudSync: { ...settings.cloudSync, folder: e.target.value }, exportDir: e.target.value || settings.exportDir })}
-              />
-            </div>
-          </div>
           <p className="text-xs text-slate-400">{clients.length} clientes · versión {version}</p>
         </div>
       </Modal>
