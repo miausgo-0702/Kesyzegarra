@@ -1,0 +1,8 @@
+# Servicio Python de VendiX (Python 3.11 o más nuevo)
+fastapi==0.115.6
+uvicorn==0.34.0
+python-multipart==0.0.20
+openpyxl==3.1.5
+python-dotenv==1.0.1
+# zonas horarias en Windows (Linux ya las trae)
+tzdata==2024.2

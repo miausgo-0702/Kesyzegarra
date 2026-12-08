@@ -255,6 +255,17 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.4.0
+
+- **Videos**: pantalla nueva con reels de Instagram (componente React en `ui/vendix-ui.js`).
+  Necesita internet solo esa pantalla; sin conexión cada reel ofrece abrirse en Instagram y reintentar.
+  La ve el administrador; se habilita a otros usuarios con el permiso «Videos» en Usuarios y privilegios.
+- **Panel de control**: los números del día y del mes en una sola franja, más fácil de leer y comparar.
+  Sin degradés ni brillos: el color solo marca si subió (verde), bajó (rojo) o hay que mirar (ámbar).
+- Foco visible al moverse con el teclado (Tab) en toda la app.
+- Servicio Python opcional (carpeta `backend/` del código fuente) con salud, diagnóstico de datos,
+  reporte de finanzas y validación de planillas antes de importar. No es necesario para usar VendiX.
+
 ## Panel de control (2.3.3)
 
 - Tarjetas de estadísticas nuevas: ventas de hoy, ventas del mes, operaciones de hoy, ticket promedio del mes,

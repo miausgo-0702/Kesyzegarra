@@ -14,7 +14,7 @@ const Auth = (() => {
     ['productos', 'Carga de productos'], ['compras', 'Compras'], ['vencimientos', 'Vencimientos'], ['remitos', 'Remitos'],
     ['consultas', 'Consultas y reportes'], ['entidades', 'Clientes y proveedores'],
     ['importar', 'Importar / Migrar'], ['camaras', 'Cámaras de seguridad'], ['movil', 'Acceso móvil (QR)'],
-    ['finanzas', 'Finanzas (gastos y ganancias)'], ['config', 'Configuración'], ['usuarios', 'Usuarios y privilegios']
+    ['finanzas', 'Finanzas (gastos y ganancias)'], ['videos', 'Videos (reels de Instagram)'], ['config', 'Configuración'], ['usuarios', 'Usuarios y privilegios']
   ];
 
   const ACTIONS = [

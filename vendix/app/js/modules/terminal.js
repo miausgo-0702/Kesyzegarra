@@ -336,7 +336,7 @@ App.register('terminal', {
           const draw = () => {
             desde = el.querySelector('#hDesde').value; hasta = el.querySelector('#hHasta').value; q = el.querySelector('#hQ').value;
             const list = DB.all('sales').filter(s => {
-              const d = (s.date || '').slice(0, 10);
+              const d = U.localDay(s.date);
               return (!desde || d >= desde) && (!hasta || d <= hasta) && (!q || U.normalize(s.number + ' ' + s.customerName).includes(U.normalize(q)));
             }).slice(0, 200);
             if (!list.find(s => s.id === sel)) sel = list[0] ? list[0].id : null;
@@ -438,7 +438,7 @@ App.register('terminal', {
 
     const summaryModal = () => {
       const today = U.today();
-      const sales = DB.all('sales').filter(s => (s.date || '').slice(0, 10) === today && s.status !== 'cancelled' && s.type !== 'devolucion');
+      const sales = DB.all('sales').filter(s => U.localDay(s.date) === today && s.status !== 'cancelled' && s.type !== 'devolucion');
       const real = sales.filter(s => s.type === 'venta');
       const sum = real.reduce((a, s) => a + U.n(s.total), 0);
       const pays = {};
@@ -695,7 +695,7 @@ App.register('terminal', {
         const draw = () => {
           const term = U.normalize(q('#tkQ').value), d = q('#tkDesde').value, h = q('#tkHasta').value;
           const list = DB.all('sales').filter(s => {
-            const sd = (s.date || '').slice(0, 10);
+            const sd = U.localDay(s.date);
             return (!d || sd >= d) && (!h || sd <= h) && (!term || U.normalize(s.number + ' ' + s.customerName).includes(term));
           }).slice(0, 100);
           q('#tkList').innerHTML = `<div class="table-wrap scroll"><table><thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th class="num">Total</th><th></th></tr></thead><tbody>

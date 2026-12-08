@@ -280,7 +280,7 @@ App.register('ventas', {
     const renderHistory = (c) => {
       let q = hist.q, desde = hist.desde, hasta = hist.hasta;
       const list = () => DB.all('sales').filter(s => {
-        const d = (s.date || '').slice(0, 10);
+        const d = U.localDay(s.date);
         return (!desde || d >= desde) && (!hasta || d <= hasta) && (!q || U.normalize(s.number + s.customerName).includes(U.normalize(q)));
       });
       const paint = () => {

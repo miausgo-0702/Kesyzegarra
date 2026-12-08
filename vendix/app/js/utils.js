@@ -33,6 +33,9 @@ const U = (() => {
 
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const now = () => new Date().toISOString();
+  // Día (AAAA-MM-DD) en hora local de una fecha guardada. Las ventas se guardan en UTC:
+  // cortar el texto con slice(0, 10) pasa las ventas de después de las 21 h al día siguiente.
+  const localDay = (s) => { const d = parseDate(s); return d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : ''; };
 
   const download = (filename, content, mime = 'text/plain;charset=utf-8') => {
     const blob = content instanceof Blob ? content : new Blob(['\ufeff' + content], { type: mime });
@@ -222,5 +225,5 @@ const U = (() => {
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
-  return { uid, esc, n, money, dec, parseDate, date, today, now, download, toCSV, parseCSV, exportCSV, exportXLSX, readTable, modal, confirm, toast, printHTML, ticket, normalize, hash, clone };
+  return { uid, esc, n, money, dec, parseDate, date, today, now, localDay, download, toCSV, parseCSV, exportCSV, exportXLSX, readTable, modal, confirm, toast, printHTML, ticket, normalize, hash, clone };
 })();

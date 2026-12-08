@@ -131,7 +131,7 @@ const AI = (() => {
       module: 'consultas', label: 'Ver rentabilidad'
     });
     const sales = DB.all('sales').filter(s => s.status !== 'cancelled');
-    const byDay = k => sales.filter(s => (s.date || '').slice(0, 10) === k).reduce((a, s) => a + U.n(s.total), 0);
+    const byDay = k => sales.filter(s => U.localDay(s.date) === k).reduce((a, s) => a + U.n(s.total), 0);
     const d = new Date();
     const key = i => { const x = new Date(d.getTime() - i * 86400000); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
     let last = 0, prev = 0;
@@ -266,7 +266,7 @@ const AI = (() => {
     else if (/mes/.test(t)) { from = new Date(new Date().setDate(1)).toISOString().slice(0, 10); label = 'este mes'; }
     const n = nums(t).find(x => x >= 1 && x <= 365);
     if (n && /d[ií]as/.test(t)) { from = new Date(Date.now() - n * 86400000).toISOString().slice(0, 10); label = `los últimos ${n} días`; }
-    const list = sales.filter(s => (!from || (s.date || '').slice(0, 10) >= from) && (s.date || '').slice(0, 10) <= to);
+    const list = sales.filter(s => { const d = U.localDay(s.date); return (!from || d >= from) && d <= to; });
     const sum = list.reduce((a, s) => a + U.n(s.total), 0);
     return { text: `📊 ${label}: ${list.length} ventas por ${U.money(sum)}${list.length ? `, ticket promedio ${U.money(sum / list.length)}` : ''}.`, products: [] };
   };
@@ -327,8 +327,8 @@ const AI = (() => {
         const s = supplierOf(p);
         return { nombre: p.name, stock: p.stock, minimo: p.minStock, proveedor: s?.name || '', telefono: s?.phone || '' };
       }),
-      ventasHoy: sum(sales.filter(s => (s.date || '').slice(0, 10) === today)),
-      ventasMes: sum(sales.filter(s => (s.date || '').slice(0, 7) === today.slice(0, 7))),
+      ventasHoy: sum(sales.filter(s => U.localDay(s.date) === today)),
+      ventasMes: sum(sales.filter(s => U.localDay(s.date).slice(0, 7) === today.slice(0, 7))),
       deudas: debtors().map(c => ({ cliente: c.name, saldo: c.balance, telefono: c.phone || '' })),
       proveedores: providers().map(s => ({ nombre: s.name, telefono: s.phone || '', email: s.email || '', productos: s.items, stockBajo: s.low })),
       categorias: DB.all('categories').map(c => c.name)

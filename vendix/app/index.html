@@ -10,7 +10,8 @@
   <meta name="description" content="VendiX - Sistema integral de ventas e inventario para kioscos, supermercados e hipermercados">
   <title>VendiX · Gestión integral</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%232563eb%22/><text x=%2250%22 y=%2270%22 font-size=%2260%22 fill=%22white%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-weight=%22bold%22>V</text></svg>">
-  <link rel="stylesheet" href="css/styles.css?v=14">
+  <link rel="stylesheet" href="css/styles.css?v=15">
+  <link rel="stylesheet" href="ui/vendix-ui.css?v=1">
 </head>
 <body>
   <div id="app">
@@ -21,29 +22,32 @@
   <script src="vendor/xlsx.full.min.js"></script>
 
   <!-- Núcleo -->
-  <script src="js/utils.js?v=3"></script>
+  <script src="js/utils.js?v=4"></script>
   <script src="js/qr.js?v=1"></script>
   <script src="js/barcode.js?v=1"></script>
   <script src="js/precios.js?v=2"></script>
   <script src="js/ventas-core.js?v=2"></script>
   <script src="js/migracion.js?v=2"></script>
   <script src="js/db.js?v=13"></script>
-  <script src="js/auth.js?v=8"></script>
-  <script src="js/app.js?v=12"></script>
-  <script src="js/ai.js?v=5"></script>
+  <script src="js/auth.js?v=10"></script>
+  <script src="js/app.js?v=13"></script>
+  <script src="js/ai.js?v=6"></script>
   <script src="js/scanner.js?v=6"></script>
   <script src="js/ai-ui.js?v=4"></script>
 
+  <!-- Componentes React (compilados desde frontend/ con npm run build) -->
+  <script src="ui/vendix-ui.js?v=1"></script>
+
   <!-- Módulos -->
-  <script src="js/modules/dashboard.js?v=4"></script>
-  <script src="js/modules/ventas.js?v=6"></script>
-  <script src="js/modules/terminal.js?v=11"></script>
+  <script src="js/modules/dashboard.js?v=5"></script>
+  <script src="js/modules/ventas.js?v=7"></script>
+  <script src="js/modules/terminal.js?v=12"></script>
   <script src="js/modules/productos.js?v=3"></script>
   <script src="js/modules/compras.js?v=3"></script>
   <script src="js/modules/vencimientos.js?v=1"></script>
   <script src="js/modules/remitos.js?v=2"></script>
-  <script src="js/modules/consultas.js?v=3"></script>
-  <script src="js/modules/finanzas.js?v=2"></script>
+  <script src="js/modules/consultas.js?v=4"></script>
+  <script src="js/modules/finanzas.js?v=3"></script>
   <script src="js/modules/finanzas-analisis.js?v=1"></script>
   <script src="js/modules/entidades.js?v=2"></script>
   <script src="js/modules/importar.js"></script>
@@ -53,6 +57,7 @@
   <script src="js/modules/envivo.js?v=1"></script>
   <script src="js/modules/camaras.js?v=2"></script>
   <script src="js/modules/movil.js?v=3"></script>
+  <script src="js/modules/videos.js?v=1"></script>
 
   <script>
     (function () {

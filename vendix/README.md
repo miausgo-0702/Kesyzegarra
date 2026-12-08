@@ -1,0 +1,132 @@
+# VendiX
+
+Sistema de ventas, caja, stock y finanzas para kioscos y comercios. Versión **2.4.0**.
+
+## Cómo está armado
+
+```
+vendix/
+├── app/           El programa que se instala en el negocio (lo que copia VendiX-Setup.exe)
+│   ├── index.html, css/, js/, js/modules/   la app (JavaScript sin compilar)
+│   ├── ui/                                  componentes React YA COMPILADOS (sale de frontend/)
+│   ├── serve.ps1, VendiX.ps1, instalar.ps1  servidor y scripts de Windows
+│   ├── datos/                               datos del negocio (en git solo el archivo inicial)
+│   ├── vendor/                              librería de Excel (sin internet)
+│   └── tools/                               cloudflared.exe (no se versiona, ver tools/LEEME.txt)
+├── frontend/      Código fuente React + Vite. `npm run build` genera app/ui/
+├── backend/       Servicio Python (FastAPI) opcional: salud, diagnóstico, finanzas, planillas
+├── empaquetado/   Scripts que arman el .vxu y el VendiX-Setup.exe
+└── docs/          Auditoría, plan por fases y sistema de diseño
+```
+
+Cómo se conecta todo:
+
+```
+ navegador (PC del mostrador, celular)
+   │  http://localhost:8099
+   ▼
+ serve.ps1  ──── único que LEE y ESCRIBE ───►  app/datos/kiosco-compartido.json
+   │ entrega app/ (html, js, css, ui/vendix-ui.js)          ▲
+   │                                                         │ solo lectura
+   └─ js/modules/videos.js → VendixUI.mount(...)     backend/ (FastAPI, :8765, opcional)
+        (componente React compilado)
+```
+
+Decisiones y por qué:
+
+- **React se suma de a una pantalla, sin reescribir VendiX.** Las 18 pantallas actuales siguen en
+  JavaScript simple y funcionan igual. Los componentes React se compilan a un solo archivo
+  (`app/ui/vendix-ui.js`, React incluido, sin internet) y una pantalla los monta con
+  `VendixUI.mount(elemento, 'vista')`. Así se migra pantalla por pantalla con la venta siempre andando.
+- **Un solo archivo .js clásico**, no módulos ES ni chunks: `serve.ps1` solo entrega `.html .js .css`,
+  imágenes y fuentes, y debe seguir funcionando en las PCs ya instaladas.
+- **El servicio Python solo lee los datos.** `serve.ps1` sigue siendo el único que escribe
+  `kiosco-compartido.json`. Si dos programas escribieran el mismo archivo se podrían pisar ventas.
+- **La cuenta de Finanzas existe en JavaScript y en Python** y tienen que dar lo mismo:
+  `backend/tests/test_paridad_js.py` lo controla con datos reales de la demo.
+
+## Requisitos
+
+| Para | Qué hace falta |
+|---|---|
+| Usar VendiX | Windows 10/11 (lo instala VendiX-Setup.exe). Nada más. |
+| Compilar el frontend | Node.js 20 o más nuevo (probado con 22 LTS) y npm |
+| Servicio Python | Python 3.11 o más nuevo (probado con 3.13) |
+
+## Comandos
+
+### Frontend (React)
+
+Windows (PowerShell) y Linux, igual:
+
+```bash
+cd vendix/frontend
+npm ci
+npm test          # pruebas de los componentes (10)
+npm run build     # genera app/ui/vendix-ui.js y app/ui/vendix-ui.css
+npm run dev       # vista de desarrollo de los componentes en http://localhost:5173
+```
+
+`app/ui/` se versiona ya compilado: quien instala VendiX no necesita Node.
+
+### Servicio Python
+
+Windows (PowerShell):
+
+```powershell
+cd vendix\backend
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+Copy-Item .env.example .env     # y ajustá VENDIX_DATOS
+python -m pytest                # pruebas (19)
+python -m vendix_api            # arranca en http://127.0.0.1:8765
+```
+
+Linux / macOS:
+
+```bash
+cd vendix/backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+python -m pytest
+python -m vendix_api
+```
+
+En una PC con VendiX instalado, el archivo de datos está en
+`%LOCALAPPDATA%\VendiX\datos\kiosco-compartido.json`: poné esa ruta en `VENDIX_DATOS`.
+
+| Ruta | Para qué | Clave |
+|---|---|---|
+| `GET /api/salud` | ¿anda el servicio? ¿se puede leer el archivo de datos? | no |
+| `GET /api/diagnostico` | cantidades y problemas: stock negativo, precio menor al costo, códigos repetidos, cajas sin cerrar | sí* |
+| `GET /api/finanzas/resumen?desde=2026-12-01&hasta=2026-12-31` | el mismo resultado que la pantalla Finanzas | sí* |
+| `POST /api/planillas/productos/validar` (campo `archivo`, .xlsx o .csv) | revisa una lista de productos antes de importarla, fila por fila | sí* |
+| `/api/docs` | documentación interactiva | no |
+
+\* Solo si se configuró `VENDIX_API_TOKEN` (encabezado `X-VendiX-Token`). El servicio se niega a
+escuchar en la red (`VENDIX_API_HOST=0.0.0.0`) sin una clave de 16 caracteres o más.
+Nunca devuelve usuarios ni PIN.
+
+### Probar la app sin instalar
+
+```bash
+# Linux: abrir el archivo directamente (modo local, sin servidor)
+xdg-open vendix/app/index.html
+```
+
+En Windows, la forma real es con el servidor: `powershell -ExecutionPolicy Bypass -File vendix\app\VendiX.ps1`
+(usa los datos de `vendix\app\datos`).
+
+## Pruebas que conviene repetir en cada cambio
+
+1. `npm test` en `frontend/` y `python -m pytest` en `backend/`.
+2. `npm run build` y abrir VendiX: Panel de control, Terminal de venta, Caja, Finanzas y Videos.
+3. Una venta completa: abrir caja → vender → ver que bajó el stock y que aparece en el Panel.
+4. Videos sin internet: cada reel muestra «No hay conexión» y «Ver en Instagram»; al volver
+   la conexión, «Reintentar» los carga.
+5. Con un usuario Vendedor: no aparece «Videos» en el menú.
+
+Más detalle en [docs/](docs/).

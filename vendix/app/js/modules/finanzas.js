@@ -5,6 +5,8 @@
    - Flujo de dinero: lo que entró y salió (por medio de pago).
    - Movimientos: cada venta, devolución, compra, gasto, cobro y movimiento de caja.
    - Gastos: alquiler, luz, sueldos, impuestos... (lo que no es mercadería).
+   La misma cuenta está en Python (backend/vendix_api/finanzas.py, para la API de reportes).
+   Si cambia esta, hay que cambiar aquella: lo controla backend/tests/test_paridad_js.py.
    ============================================================ */
 const Finanzas = (() => {
   const CATS = ['Alquiler', 'Luz / gas / agua', 'Internet / teléfono', 'Sueldos', 'Cargas sociales', 'Impuestos / tasas', 'Comisiones (tarjeta / MP)',

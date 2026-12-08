@@ -62,7 +62,7 @@ App.register('dashboard', {
     const card = (o) => `<div class="kpi stat ${o.color}" ${o.go ? `data-go="${o.go}" role="button" tabindex="0"` : ''}>
         <div class="k-ico">${svg(o.icon)}</div>
         <div class="k-label">${o.title}</div>
-        <div class="k-value" data-count="${o.raw}" data-money="${o.money ? 1 : ''}">${o.value}</div>
+        <div class="k-value">${o.value}</div>
         ${o.change || ''}
         <div class="k-foot">${o.foot}</div></div>`;
     const statsCards = () => `<div class="grid g3 stats-grid" style="margin-bottom:16px">${[
@@ -160,13 +160,6 @@ App.register('dashboard', {
 
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => App.go(b.dataset.go));
     root.querySelectorAll('.kpi.stat[data-go]').forEach(c => c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); App.go(c.dataset.go); } });
-    // Los números suben hasta su valor al abrir el panel
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.querySelectorAll('.kpi.stat [data-count]').forEach(el => {
-      const end = U.n(el.dataset.count), money = !!el.dataset.money, t0 = performance.now(), ms = 800;
-      if (!end) return;
-      const step = t => { const p = Math.min(1, (t - t0) / ms), v = end * (1 - Math.pow(1 - p, 3)); el.textContent = money ? U.money(p < 1 ? Math.round(v) : end) : Math.round(v); if (p < 1 && el.isConnected) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    });
     const dai = root.querySelector('#dashAI'); if (dai) dai.onclick = () => AIUI.showInsights();
     const addDebt = root.querySelector('#dashAddDebt'); if (addDebt) addDebt.onclick = () => AIUI.openDebtorForm();
     const notifyBtn = root.querySelector('#dashNotify'); if (notifyBtn) notifyBtn.onclick = async () => {

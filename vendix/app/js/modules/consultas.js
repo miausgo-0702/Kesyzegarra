@@ -2,10 +2,10 @@ App.register('consultas', {
   title: 'Consultas y reportes',
   render(root) {
     let tab = 'ventas';
-    let desde = new Date(new Date().setDate(1)).toISOString().slice(0, 10);
+    let desde = U.today().slice(0, 8) + '01';
     let hasta = U.today();
 
-    const inRange = d => { const x = (d || '').slice(0, 10); return (!desde || x >= desde) && (!hasta || x <= hasta); };
+    const inRange = d => { const x = U.localDay(d); return (!desde || x >= desde) && (!hasta || x <= hasta); };
 
     const filters = () => `<div class="filters">
       <div class="field sm"><label>Desde</label><input type="date" id="cDesde" value="${desde}"></div>
@@ -65,7 +65,7 @@ App.register('consultas', {
             ${Object.entries(pay).sort((a, c) => c[1] - a[1]).map(([k, v]) => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><b>${U.esc(k)}</b><span>${U.money(v)} · ${total ? ((v / total) * 100).toFixed(1) : 0}%</span></div><div class="bar"><i style="width:${total ? (v / total) * 100 : 0}%"></i></div></div>`).join('') || '<p class="muted">Sin datos</p>'}
           </div></div>
           <div class="card"><div class="card-head"><h2>Ventas por día</h2></div><div class="card-body"><div class="table-wrap scroll"><table><thead><tr><th>Fecha</th><th class="num">Ventas</th><th class="num">Total</th></tr></thead><tbody>
-            ${Object.entries(sales.reduce((a, s) => { const d = (s.date || '').slice(0, 10); a[d] = a[d] || { c: 0, t: 0 }; a[d].c++; a[d].t += U.n(s.total); return a; }, {})).sort((a, c) => c[0].localeCompare(a[0])).slice(0, 30).map(([d, v]) => `<tr><td>${U.date(d)}</td><td class="num">${v.c}</td><td class="num"><b>${U.money(v.t)}</b></td></tr>`).join('') || `<tr><td colspan="3">${App.empty('📊', 'Sin datos', 'No hay ventas en el período')}</td></tr>`}
+            ${Object.entries(sales.reduce((a, s) => { const d = U.localDay(s.date); a[d] = a[d] || { c: 0, t: 0 }; a[d].c++; a[d].t += U.n(s.total); return a; }, {})).sort((a, c) => c[0].localeCompare(a[0])).slice(0, 30).map(([d, v]) => `<tr><td>${U.date(d)}</td><td class="num">${v.c}</td><td class="num"><b>${U.money(v.t)}</b></td></tr>`).join('') || `<tr><td colspan="3">${App.empty('📊', 'Sin datos', 'No hay ventas en el período')}</td></tr>`}
           </tbody></table></div></div></div>
         </div>`;
       bind();
