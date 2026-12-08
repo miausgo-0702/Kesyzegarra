@@ -141,7 +141,7 @@ App.register('terminal', {
       const box = root.querySelector('#termCartItems');
       if (!box) return;
       box.innerHTML = (cart.length ? `<div class="cart-cols" aria-hidden="true"><span>#</span><span>Producto</span><span>Cantidad</span><span class="r">Precio</span><span class="r">Subtotal</span><span></span></div>` : '') +
-        cart.map((i, idx) => `<div class="term-cart-row" data-row="${idx}">
+        cart.map((i, idx) => `<div class="term-cart-row" data-row="${idx}" title="${U.esc(i.name)} · ${i.weight ? money(i.price) + '/kg' : money(i.price) + ' c/u'}">
         <span class="tcr-num">${idx + 1}</span>
         <div class="tcr-info">
           <div class="tcr-name">${U.esc(i.name)}${i.manualPrice ? ' <span class="badge amber">precio editado</span>' : ''}</div>
@@ -155,7 +155,7 @@ App.register('terminal', {
         <span class="tcr-unit">${i.weight ? money(i.price) + '/kg' : money(i.price)}</span>
         <div class="tcr-right">
           <b>${money(Sales.line(i))}</b>
-          <div><button class="tcr-link" data-price="${idx}">precio</button> <button class="tcr-link red" data-rm="${idx}" aria-label="Quitar ${U.esc(i.name)}">✕</button></div>
+          <div><button class="tcr-link" data-price="${idx}" title="Cambiar el precio" aria-label="Cambiar el precio de ${U.esc(i.name)}">✎<span class="tcr-lbl"> precio</span></button> <button class="tcr-link red" data-rm="${idx}" title="Quitar del carrito" aria-label="Quitar ${U.esc(i.name)}">✕</button></div>
         </div>
       </div>`).join('') || `<div class="term-empty-cart"><div style="font-size:38px">🛒</div><b>Carrito vacío</b><p>Buscá, hacé clic o escaneá un código</p></div>`;
 
@@ -927,12 +927,10 @@ App.register('terminal', {
           <div class="cart-split" id="termCartSplit" aria-controls="termCartPanel"><span></span></div>
 
           <aside class="term-right" id="termCartPanel">
-            <div class="term-cust" id="termCustBtn">
-              <div><small>CLIENTE</small><b id="termCustomer">Consumidor final</b></div>
-              <div style="text-align:right"><span class="term-cust-debt" id="termCustomerDebt"></span><span class="term-change">Cambiar ›</span></div>
-            </div>
             <div class="caja-bar" id="termCajaBar" style="display:none">🔒 <b>Caja cerrada:</b> no se puede vender <button class="btn sm primary" id="termOpenCaja">Abrir caja</button></div>
-            <div class="term-cart-head"><b>🛒 Carrito</b><span class="term-count" id="termCount">0</span><button class="cart-size-btn" id="termCartSize" type="button">⤢ <span>Agrandar</span></button><button id="termClear">Vaciar</button></div>
+            <div class="term-cart-head"><b>🛒 Carrito</b><span class="term-count" id="termCount">0</span>
+              <button type="button" class="tch-cust" id="termCustBtn" title="Cambiar el cliente de esta venta"><span class="tch-cust-l">Cliente:</span> <span id="termCustomer">Consumidor final</span><span class="term-cust-debt" id="termCustomerDebt"></span><span aria-hidden="true">›</span></button>
+              <button class="cart-size-btn" id="termCartSize" type="button">⤢ <span>Agrandar</span></button><button id="termClear" class="tch-clear">Vaciar</button></div>
             <div class="term-cart-items" id="termCartItems"></div>
             <div class="term-last" id="termLastSale"></div>
             <div class="term-totals">
@@ -947,6 +945,7 @@ App.register('terminal', {
                 <button type="button" class="pay-method split" id="termSplit" title="Pagar con varios medios (ej.: parte efectivo y parte transferencia)"><span class="pm-ico">➗</span><span class="pm-name">Varios</span></button>
               </div>
               <div class="co-split" id="termPaymentLabel" hidden></div>
+              <div class="co-cash">
               <div class="co-fields">
                 <label class="co-field"><span>Pagó con</span><input id="termPaid" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
                 <label class="co-field"><span>Desc. $</span><input id="termDisc" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label>
@@ -955,8 +954,8 @@ App.register('terminal', {
                 <div class="term-cash"><button data-cash="exact">Exacto</button><button data-cash="5000">+5.000</button><button data-cash="10000">+10.000</button><button data-cash="20000">+20.000</button><button data-cash="50000">+50.000</button></div>
                 <div class="term-pcts"><span>Desc. %</span><button data-pct="0">0</button><button data-pct="5">5</button><button data-pct="10">10</button><button data-pct="20">20</button></div>
               </div>
-              <div class="term-due" id="termDue">Falta ${money(0)}</div>
-              <button class="term-charge" id="termCharge"><span class="co-lock" aria-hidden="true">🔒</span><span>Cobrar <b id="termChargeAmount">${money(0)}</b></span><span class="co-arrow" aria-hidden="true">→</span><small>F9</small></button>
+              </div>
+              <button class="term-charge" id="termCharge"><span class="co-lock" aria-hidden="true">🔒</span><span class="co-main"><span>Cobrar <b id="termChargeAmount">${money(0)}</b></span><span class="term-due" id="termDue">Falta ${money(0)}</span></span><span class="co-arrow" aria-hidden="true">→</span><small>F9</small></button>
               <div class="term-mini"><button id="termLast">🖨️ Último ticket</button><button id="termAnular">🚫 Anular última</button><button id="termHelp">⌨️ Atajos</button></div>
             </div>
           </aside>
@@ -1008,7 +1007,7 @@ App.register('terminal', {
     root.querySelector('#termAiSearch').onclick = () => aiSearch(s.value || 'stock bajo');
     root.querySelector('#termCustBtn').onclick = selectCustomer;
     root.querySelector('#termClear').onclick = clearCart;
-    const stopCartLayout = CartLayout.attach({ key: 'terminal', layout: root.querySelector('.term-main'), splitter: root.querySelector('#termCartSplit'), toggle: root.querySelector('#termCartSize'), def: 386, min: 320, minLeft: 300 });
+    const stopCartLayout = CartLayout.attach({ key: 'terminal', layout: root.querySelector('.term-main'), splitter: root.querySelector('#termCartSplit'), toggle: root.querySelector('#termCartSize'), def: Math.round(Math.max(420, Math.min(520, window.innerWidth * 0.34))), min: 320, minLeft: 300 });
     root.querySelector('#termCharge').onclick = () => Auth.require('action:sell') && finalize();
     root.querySelector('#termOpenCaja').onclick = () => Caja.require(() => { syncCaja(); focusSearch(); });
 

@@ -255,6 +255,14 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.5.1
+
+- **Terminal de venta: se ven todos los productos del carrito.** En una pantalla de 1366×768 la lista
+  quedaba casi sin lugar. Ahora cada producto va en un renglón (nombre completo, cantidad, subtotal,
+  ✎ precio, ✕ quitar), el cliente está en el encabezado del carrito, los totales en una línea,
+  lo que falta o el vuelto dentro del botón Cobrar, y los atajos de billetes y % aparecen al tocar
+  «Pagó con» o «Descuento». Con **Agrandar** la lista ocupa todo el alto al costado del cobro.
+
 ## Novedades 2.5.0
 
 - **Carrito completo y agrandable** (Terminal de venta y Punto de venta): el nombre de cada producto

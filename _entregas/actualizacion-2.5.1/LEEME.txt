@@ -1,0 +1,36 @@
+﻿VendiX 2.5.1 - Actualizacion
+=============================
+
+Que trae:
+ - Terminal de venta: se ven todos los productos del carrito (un renglon por producto,
+   cliente en el encabezado, cobro mas compacto).
+ - Carrito completo y agrandable (Terminal y Punto de venta): nombres enteros, barra para
+   agrandarlo arrastrando y boton Agrandar.
+ - Cobro con los medios de pago a la vista y boton Cobrar con el importe.
+ - Diseno Vidrio o Clasico (Configuracion > Apariencia) y Panel de control nuevo.
+ - PIN del ingreso en casillas; asistente con acciones rapidas. Se quito la pantalla Videos.
+ Y todo lo de las versiones anteriores (una PC con 2.3.1 pasa directo a la 2.5.1).
+
+Tus datos NO se tocan:
+ - La actualizacion solo reemplaza archivos del programa. No borra ningun archivo
+   y no puede escribir en la carpeta "datos" (VendiX lo rechaza).
+ - Productos, ventas, clientes, cajas, usuarios: todo queda igual.
+   Lo nuevo (vencimientos y gastos) arranca vacio.
+
+Como generar el .vxu (una sola vez, 1 minuto):
+ 1. Descomprimi esta carpeta dentro de tu carpeta de desarrollo de VendiX
+    (la que tiene la carpeta _build con clave-privada.xml).
+ 2. Doble clic en FIRMAR.bat.
+    Si no encuentra la clave solo, te pide que la elijas (_build\clave-privada.xml).
+ 3. Aparece VendiX-Actualizacion-2.5.1.vxu en esta misma carpeta.
+    El script ya comprobo que tus VendiX lo van a aceptar.
+
+Como instalarlo (igual que siempre):
+ Entra con el usuario maestro > Configuracion > Actualizar VendiX >
+ Elegir archivo de actualizacion > VendiX-Actualizacion-2.5.1.vxu
+
+Tambien esta VendiX-Setup-2.5.1.exe (instalador completo, no necesita firma):
+ - En una PC que ya tiene VendiX: ejecutalo y se actualiza a 2.5.1. Los datos se conservan
+   (dice "VendiX se actualizo correctamente. Tus datos se conservaron.").
+ - En una PC nueva: instala VendiX desde cero.
+ - Copia el programa sin tocar la carpeta "datos"; solo pone datos de ejemplo si no habia nada.

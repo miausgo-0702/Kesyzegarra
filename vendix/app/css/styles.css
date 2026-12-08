@@ -1063,3 +1063,71 @@ body.cart-resizing,body.cart-resizing *{cursor:col-resize!important;user-select:
 .btn.co-pay{font-weight:800;padding-left:16px;padding-right:16px}
 /* botón «Achicar» activo: texto blanco sobre el azul (la regla de color del encabezado es más específica) */
 .term-cart-head .cart-size-btn[aria-pressed="true"]{color:#fff;background:var(--primary);border-color:var(--primary)}
+
+/* ============================================================
+   2.5.1 · Carrito: la lista primero
+   En una PC con pantalla de 1366×768 y la barra del navegador quedan ~650 px de alto:
+   todo lo que no es la lista se achica para que se vean los productos agregados.
+   ============================================================ */
+/* Cliente dentro del encabezado del carrito (antes era un bloque aparte) */
+.term-cart-head{padding:7px 10px;gap:6px}
+.term-cart-head .tch-cust{margin-left:4px;flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;cursor:pointer}
+.term-cart-head .tch-cust:hover{border-color:var(--primary);color:var(--primary)}
+.term-cart-head .tch-cust #termCustomer{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tch-cust-l{color:var(--muted);font-weight:600}
+.term-cart-head .term-cust-debt{display:inline;color:var(--red);font-size:10.5px;margin-left:4px}
+.term-cart-head .cart-size-btn{margin-left:0;flex:none}
+.term-cart-head .tch-clear{margin-left:2px;flex:none}
+.term-right .caja-bar{margin:6px 8px 0;padding:6px 10px;font-size:12px}
+
+/* Renglones compactos cuando la lista es angosta: un renglón por producto (el nombre igual se ve entero) */
+@container (max-width:539px){
+  .term-cart-row,.cart-item{grid-template-columns:20px minmax(0,1fr) auto auto;grid-template-areas:"num name qty right" "num sub qty right";column-gap:7px;row-gap:1px;padding:6px 4px}
+  .cart-item{padding:7px 10px}
+  .tcr-num{width:20px;height:20px;font-size:10px;border-radius:6px}
+  .tcr-name,.cart-item .ci-name{font-size:12.5px;line-height:1.25}
+  .tcr-sub,.cart-item .ci-price{font-size:10.5px}
+  .tcr-qty button,.cart-item .qty button{width:24px;height:24px}
+  .tcr-qty input,.cart-item .qty input{width:38px;height:24px;font-size:12.5px}
+  .tcr-right,.cart-item .ci-total{min-width:64px}
+  .tcr-right b,.cart-item .ci-total b{font-size:13px}
+  .tcr-right .tcr-link{font-size:9.5px}
+}
+
+/* Totales en dos renglones cortos y sin el resumen de la última venta */
+.term-main:not([data-wide]) .term-totals{grid-template-columns:1fr 1fr;column-gap:12px;row-gap:0;padding:5px 12px}
+.term-main:not([data-wide]) .term-totals>div:not(.term-grand){font-size:10.5px}
+.term-main:not([data-wide]) .term-totals .term-grand{grid-column:1/-1;margin-top:2px;padding-top:3px}
+.term-main:not([data-wide]) .term-grand b{font-size:21px}
+.term-main:not([data-wide]) .term-last{display:none}
+.term-main:not([data-wide]) .term-paybox.checkout{gap:6px;padding:7px 10px 6px}
+/* atajos de billetes y % : aparecen al tocar «Pagó con» o «Descuento» */
+.term-main:not([data-wide]) .co-cash:not(:focus-within) .co-quick{display:none}
+.co-cash{display:grid;gap:6px}
+
+/* Lo que falta o el vuelto, dentro del botón Cobrar */
+.term-charge .co-main{display:grid;line-height:1.15;text-align:left;justify-items:start}
+.term-charge .term-due,.term-charge .term-due.ok{background:none;color:rgba(255,255,255,.86);padding:0;border-radius:0;font-size:11px;font-weight:700;text-align:left}
+.term-charge .term-due.ok{color:#bbf7d0}
+.term-main:not([data-wide]) .term-charge{padding:8px 12px}
+/* renglón de una sola línea en la lista angosta (el precio unitario aparece al pasar el mouse) */
+@container (max-width:539px){
+  .term-cart-row{grid-template-areas:"num name qty right";align-items:center;padding:4px 4px}
+  .term-cart-row .tcr-sub{display:none}
+  .term-cart-row .tcr-right{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+  .term-cart-row .tcr-right>div{display:flex;gap:2px}
+  .term-cart-row .tcr-lbl{display:none}
+  .term-cart-row .tcr-link{font-size:12px;text-decoration:none;padding:2px 4px;border-radius:5px}
+  .term-cart-row .tcr-link:hover{background:var(--primary-soft)}
+  .term-cart-row .tcr-link.red:hover{background:var(--red-soft)}
+}
+@container (max-width:539px){
+  /* columnas fijas: cantidades y subtotales alineados de renglón a renglón */
+  .term-cart-row{grid-template-columns:20px minmax(0,1fr) 88px 122px}
+  .term-cart-row .tcr-qty{justify-self:center}
+  .term-cart-row .tcr-right{min-width:0}
+}
+@container (max-width:380px){
+  .term-cart-row{grid-template-columns:20px minmax(0,1fr) 84px 104px}
+  .term-cart-row .tcr-right b{font-size:12px}
+}
