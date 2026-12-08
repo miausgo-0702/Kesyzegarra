@@ -6,10 +6,13 @@
   html, body, #root { height: 100%; }
   body { @apply bg-canvas-light text-ink antialiased dark:bg-canvas-dark dark:text-slate-100; font-feature-settings: 'tnum'; }
   ::selection { background: #EBE5FF; color: #1E1B4B; }
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
-  .dark ::-webkit-scrollbar-thumb { background-color: #334155; }
-  * { scrollbar-width: thin; }
+  /* Sin barras de desplazamiento visibles: se sigue deslizando con la rueda, el touchpad o el arrastre */
+  ::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  * { scrollbar-width: none; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  :focus-visible { outline: 2px solid rgba(124, 77, 255, 0.55); outline-offset: 2px; }
+  button:focus:not(:focus-visible) { outline: none; }
+  .dark .net-mono { color: #fff !important; }
   :root { --canvas: #F8FAFC; }
   .dark { --canvas: #0F172A; }
 }
@@ -70,6 +73,8 @@
   }
   .curve-tab::before { top: -22px; background: radial-gradient(circle at 0 0, transparent 21.5px, var(--canvas) 22px); }
   .curve-tab::after { bottom: -22px; background: radial-gradient(circle at 0 100%, transparent 21.5px, var(--canvas) 22px); }
+  /* Desvanecido suave en el borde inferior de listas que se deslizan (sin barra visible) */
+  .fade-bottom { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent); }
   .glow-icon { filter: drop-shadow(0 0 6px rgba(124, 77, 255, 0.65)); }
 
   /* Efectos desactivados (Ajustes → Efectos visuales) */

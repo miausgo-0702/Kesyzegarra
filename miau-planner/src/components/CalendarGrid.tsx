@@ -94,7 +94,7 @@ function DayCell({ date, props, tall }: { date: Date; props: CalendarGridProps; 
           })}
         </div>
       )}
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
+      <div className="fade-bottom flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-2 pr-0.5">
         {posts.map((p) => (
           <DraggablePostCard
             key={p.id}

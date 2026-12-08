@@ -175,7 +175,7 @@ export function AnnualPlanner() {
                 })}
               </div>
 
-              <ul className="mt-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto text-[10.5px]">
+              <ul className="fade-bottom mt-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto pb-2 text-[10.5px]">
                 {monthHol.map((h) => (
                   <li key={h.date + h.name} className="flex gap-1.5">
                     <span className="w-5 shrink-0 font-bold tabular-nums text-slate-400">{Number(h.date.slice(8))}</span>

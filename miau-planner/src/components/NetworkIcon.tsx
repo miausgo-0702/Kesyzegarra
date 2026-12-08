@@ -44,7 +44,7 @@ export function NetworkIcon({ network, size = 16, colored = true, className }: {
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      className={className}
+      className={[className, colored && (network === 'tiktok' || network === 'x') ? 'net-mono' : ''].filter(Boolean).join(' ') || undefined}
       style={colored ? { color: NETWORK_MAP[network].color } : undefined}
       aria-label={NETWORK_MAP[network].label}
       role="img"

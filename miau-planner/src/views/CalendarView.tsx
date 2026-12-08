@@ -41,7 +41,7 @@ function BacklogPanel({ posts, onOpen, onFocus, onCreate }: { posts: Post[]; onO
           </button>
         </div>
         <p className="mb-2 text-[11px] text-slate-400">Arrastrá una idea a un día para agendarla, o soltá una pieza acá para quitarle la fecha.</p>
-        <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1">
+        <div className="fade-bottom min-h-0 flex-1 space-y-1.5 overflow-y-auto pb-3 pr-1">
           {posts.map((p) => (
             <DraggablePostCard
               key={p.id}
