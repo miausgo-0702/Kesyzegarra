@@ -1061,3 +1061,5 @@ body.cart-resizing,body.cart-resizing *{cursor:col-resize!important;user-select:
 .co-summary b{font-size:22px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
 .co-summary span{font-weight:700}
 .btn.co-pay{font-weight:800;padding-left:16px;padding-right:16px}
+/* botón «Achicar» activo: texto blanco sobre el azul (la regla de color del encabezado es más específica) */
+.term-cart-head .cart-size-btn[aria-pressed="true"]{color:#fff;background:var(--primary);border-color:var(--primary)}
