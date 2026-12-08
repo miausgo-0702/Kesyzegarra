@@ -74,3 +74,15 @@ Los componentes React usan estas mismas variables, con un valor de respaldo para
   a la izquierda con todo el alto y el cobro al costado; si la lista tiene 540 px o más, cada
   producto va en columnas (producto, cantidad, precio, subtotal) con encabezado fijo.
 - El último producto agregado se resalta y queda a la vista aunque haya muchos.
+
+## Terminal de venta «Consola» (2.6.0)
+
+- Tema propio de la Terminal: `html[data-terminal="oscura"|"clara"]` (localStorage `vx_tema_terminal`,
+  por defecto oscura). Estilos en `app/css/tema-terminal.css`, todos bajo `body.term-mode` para no
+  tocar el resto del programa.
+- Paneles de vidrio oscuro (`--tc-panel`, blur 22px, radio 18), fondo ámbar → azul acero,
+  acento celeste `--tc-accent`, importes en monoespaciada (`--tc-mono`), botones píldora
+  (activo = blanco). Sin transparencias si el sistema pide «reducir transparencia».
+- Carrito: 60 % del ancho por defecto (clave `terminal-v2`), Agrandar = 78 %. Un renglón por producto
+  (≈45 px); desde 540 px de lista, columnas con encabezado fijo. Total y cobro en una sola columna
+  (`.term-checkout`) al costado de la lista.

@@ -933,6 +933,7 @@ App.register('terminal', {
               <button class="cart-size-btn" id="termCartSize" type="button">⤢ <span>Agrandar</span></button><button id="termClear" class="tch-clear">Vaciar</button></div>
             <div class="term-cart-items" id="termCartItems"></div>
             <div class="term-last" id="termLastSale"></div>
+            <div class="term-checkout">
             <div class="term-totals">
               <div><span>Subtotal</span><b id="termSubtotal">${money(0)}</b></div>
               <div><span>Descuento</span><b id="termDiscount" class="neg">- ${money(0)}</b></div>
@@ -957,6 +958,7 @@ App.register('terminal', {
               </div>
               <button class="term-charge" id="termCharge"><span class="co-lock" aria-hidden="true">🔒</span><span class="co-main"><span>Cobrar <b id="termChargeAmount">${money(0)}</b></span><span class="term-due" id="termDue">Falta ${money(0)}</span></span><span class="co-arrow" aria-hidden="true">→</span><small>F9</small></button>
               <div class="term-mini"><button id="termLast">🖨️ Último ticket</button><button id="termAnular">🚫 Anular última</button><button id="termHelp">⌨️ Atajos</button></div>
+            </div>
             </div>
           </aside>
         </div>
@@ -1007,7 +1009,7 @@ App.register('terminal', {
     root.querySelector('#termAiSearch').onclick = () => aiSearch(s.value || 'stock bajo');
     root.querySelector('#termCustBtn').onclick = selectCustomer;
     root.querySelector('#termClear').onclick = clearCart;
-    const stopCartLayout = CartLayout.attach({ key: 'terminal', layout: root.querySelector('.term-main'), splitter: root.querySelector('#termCartSplit'), toggle: root.querySelector('#termCartSize'), def: Math.round(Math.max(420, Math.min(520, window.innerWidth * 0.34))), min: 320, minLeft: 300 });
+    const stopCartLayout = CartLayout.attach({ key: 'terminal-v2', layout: root.querySelector('.term-main'), splitter: root.querySelector('#termCartSplit'), toggle: root.querySelector('#termCartSize'), def: (w) => Math.round(Math.max(420, w * 0.6)), min: 320, minLeft: 300 });
     root.querySelector('#termCharge').onclick = () => Auth.require('action:sell') && finalize();
     root.querySelector('#termOpenCaja').onclick = () => Caja.require(() => { syncCaja(); focusSearch(); });
 

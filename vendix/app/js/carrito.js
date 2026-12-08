@@ -18,7 +18,9 @@ const CartLayout = (() => {
   const attach = (opts) => {
     const { layout, splitter, toggle, key } = opts;
     if (!layout || !splitter) return () => {};
-    const def = opts.def || 386, min = opts.min || 320, minLeft = opts.minLeft || 360;
+    // def puede ser un número o una función (ancho inicial según la pantalla)
+    const min = opts.min || 320, minLeft = opts.minLeft || 360;
+    const defW = () => (typeof opts.def === 'function' ? opts.def(layout.getBoundingClientRect().width) : opts.def) || 386;
     const wKey = 'vx_carrito_ancho_' + key, bKey = 'vx_carrito_grande_' + key;
     const maxW = () => Math.max(min, layout.getBoundingClientRect().width - minLeft - splitter.getBoundingClientRect().width);
     const clamp = (w) => Math.round(Math.min(maxW(), Math.max(min, w)));
@@ -30,6 +32,8 @@ const CartLayout = (() => {
       // ancho suficiente: la lista de productos al costado del cobro, con todo el alto para verse completa
       if (v >= (opts.wideAt || 680)) layout.dataset.wide = '1'; else delete layout.dataset.wide;
       if (save) write(wKey, String(v));
+      // al cambiar el tamaño, el último producto agregado sigue a la vista
+      requestAnimationFrame(() => { const r = layout.querySelector('.just-added'); if (r) r.scrollIntoView({ block: 'nearest' }); });
       return v;
     };
     const isBig = () => layout.dataset.cart === 'big';
@@ -41,8 +45,8 @@ const CartLayout = (() => {
         toggle.title = on ? 'Volver el carrito a su tamaño normal' : 'Agrandar el carrito para ver todo lo agregado';
         toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
-      if (on) setWidth(Math.max(Number(read(wKey)) || 0, layout.getBoundingClientRect().width * 0.62), false);
-      else setWidth(Number(read(wKey)) || def, false);
+      if (on) setWidth(Math.max(Number(read(wKey)) || 0, layout.getBoundingClientRect().width * (opts.bigShare || 0.78)), false);
+      else setWidth(Number(read(wKey)) || defW(), false);
       if (opts.onChange) opts.onChange(on);
     };
 
@@ -83,7 +87,7 @@ const CartLayout = (() => {
     splitter.addEventListener('pointercancel', onUp);
     splitter.addEventListener('dblclick', () => { write(wKey, null); setBig(false); });
     splitter.addEventListener('keydown', (e) => {
-      const cur = parseInt(getComputedStyle(layout).getPropertyValue('--cart-w'), 10) || def;
+      const cur = parseInt(getComputedStyle(layout).getPropertyValue('--cart-w'), 10) || defW();
       const step = e.shiftKey ? 80 : 24;
       // la barra está a la izquierda del carrito: ← lo agranda, → lo achica
       if (e.key === 'ArrowLeft') { e.preventDefault(); setWidth(cur + step, true); }
@@ -93,10 +97,10 @@ const CartLayout = (() => {
     if (toggle) toggle.onclick = () => setBig(!isBig());
 
     // Estado inicial
-    setWidth(Number(read(wKey)) || def, false);
+    setWidth(Number(read(wKey)) || defW(), false);
     if (read(bKey) === '1') setBig(true); else if (toggle) setBigLabel(false);
     // Si cambia el tamaño de la ventana, el carrito no puede tapar los productos
-    const onResize = () => setWidth(parseInt(getComputedStyle(layout).getPropertyValue('--cart-w'), 10) || def, false);
+    const onResize = () => setWidth(parseInt(getComputedStyle(layout).getPropertyValue('--cart-w'), 10) || defW(), false);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   };

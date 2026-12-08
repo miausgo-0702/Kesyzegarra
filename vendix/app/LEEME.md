@@ -255,6 +255,17 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.6.0
+
+- **Terminal de venta más grande y con estilo «consola».** El carrito ocupa ahora el 60 % de la
+  pantalla (con **Agrandar**, casi toda): la lista va al costado del cobro con todo el alto, cada
+  producto en un solo renglón con letra más grande (nombre, cantidad, precio, subtotal). En
+  1366×768 se ven unos 10 productos a la vez sin desplazar. Al agrandar o achicar, el último
+  producto agregado sigue a la vista.
+- **Diseño nuevo de la Terminal**: paneles de vidrio oscuro sobre fondo ámbar–azul, botones tipo
+  píldora, números en letra monoespaciada y el botón Cobrar celeste. Si preferís la anterior:
+  **Configuración › Apariencia › Terminal de venta › Clara**.
+
 ## Novedades 2.5.1
 
 - **Terminal de venta: se ven todos los productos del carrito.** En una pantalla de 1366×768 la lista

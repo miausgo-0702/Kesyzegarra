@@ -213,7 +213,18 @@ App.register('config', {
         <div class="tema-opts" role="radiogroup" aria-label="Diseño de VendiX">
           ${[['vidrio', 'Vidrio', 'Fondo con degradé suave, tarjetas translúcidas y menú claro.'], ['clasico', 'Clásico', 'El diseño de siempre: fondo gris y menú oscuro.']].map(([k, t, d]) => `<button type="button" class="tema-opt ${k}" role="radio" aria-checked="${(document.documentElement.dataset.tema || 'vidrio') === k}" data-tema="${k}"><span class="tema-prev" aria-hidden="true"><i></i><i></i><i></i></span><b>${t}</b><small>${d}</small></button>`).join('')}
         </div>
+        <div style="font-size:12px;font-weight:700;margin:16px 0 8px">Terminal de venta</div>
+        <div class="tema-opts" role="radiogroup" aria-label="Diseño de la Terminal de venta">
+          ${[['oscura', 'Consola oscura', 'Vidrio ahumado sobre fondo cálido y azul, números grandes. Descansa la vista.'], ['clara', 'Clara', 'Como el resto del sistema. Mejor si la pantalla da al sol.']].map(([k, t, d]) => `<button type="button" class="tema-opt term-${k}" role="radio" aria-checked="${(document.documentElement.dataset.terminal || 'oscura') === k}" data-tterm="${k}"><span class="tema-prev" aria-hidden="true"><i></i><i></i><i></i></span><b>${t}</b><small>${d}</small></button>`).join('')}
+        </div>
       </div></div>`;
+      b.querySelectorAll('[data-tterm]').forEach(btn => btn.onclick = () => {
+        const t = btn.dataset.tterm;
+        document.documentElement.dataset.terminal = t;
+        try { localStorage.setItem('vx_tema_terminal', t); } catch (e) { }
+        b.querySelectorAll('[data-tterm]').forEach(x => x.setAttribute('aria-checked', String(x === btn)));
+        U.toast(t === 'oscura' ? 'Terminal: consola oscura' : 'Terminal: clara', 'ok');
+      });
       b.querySelectorAll('[data-tema]').forEach(btn => btn.onclick = () => {
         const t = btn.dataset.tema;
         document.documentElement.dataset.tema = t;

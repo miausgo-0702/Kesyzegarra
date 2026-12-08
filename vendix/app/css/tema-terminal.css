@@ -1,0 +1,186 @@
+/* ============================================================
+   VendiX · Terminal de venta «Consola» (2.6.0)
+   Inspirada en «Voxia – AI Voice Agents Console» (@soidesmax):
+   - fondo cálido→azul acero, como una foto desenfocada detrás del vidrio
+   - paneles de vidrio ahumado oscuro, borde fino claro, esquinas de 18 px
+   - texto claro, números grandes en tipografía monoespaciada, acentos celeste acero
+   - botones y filtros en píldoras translúcidas
+   Se aplica solo a la Terminal de venta y se elige en Configuración › Apariencia
+   (Terminal: «Consola oscura» o «Clara»). Todo va bajo :root[data-terminal="oscura"].
+   ============================================================ */
+:root[data-terminal="oscura"] body.term-mode{
+  --tc-bg:#0f1a24;
+  --tc-panel:rgba(16,26,36,.52);
+  --tc-panel-2:rgba(255,255,255,.06);
+  --tc-line:rgba(255,255,255,.14);
+  --tc-line-2:rgba(255,255,255,.22);
+  --tc-text:#f1f5f9;
+  --tc-muted:rgba(226,232,240,.66);
+  --tc-faint:rgba(226,232,240,.42);
+  --tc-accent:#7cc4e4;
+  --tc-accent-2:#38bdf8;
+  --tc-mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  color:var(--tc-text);
+}
+
+/* ---------- Fondo ---------- */
+:root[data-terminal="oscura"] body.term-mode .content{
+  background:
+    radial-gradient(900px 640px at 6% 10%,rgba(201,140,84,.55) 0%,rgba(201,140,84,0) 62%),
+    radial-gradient(760px 560px at 18% 92%,rgba(120,86,60,.5) 0%,rgba(120,86,60,0) 60%),
+    radial-gradient(900px 700px at 88% 18%,rgba(92,150,186,.55) 0%,rgba(92,150,186,0) 62%),
+    radial-gradient(700px 520px at 70% 100%,rgba(38,82,112,.6) 0%,rgba(38,82,112,0) 65%),
+    linear-gradient(110deg,#5b4636 0%,#3d5566 45%,#2f5874 72%,#203e56 100%) !important;
+}
+
+/* ---------- Paneles de vidrio ahumado ---------- */
+:root[data-terminal="oscura"] body.term-mode .term-left,
+:root[data-terminal="oscura"] body.term-mode .term-right{
+  background:var(--tc-panel);
+  border:1px solid var(--tc-line);
+  border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 60px -30px rgba(0,0,0,.7);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);
+  backdrop-filter:blur(22px) saturate(1.25);
+  color:var(--tc-text);
+}
+
+/* ---------- Barra superior ---------- */
+:root[data-terminal="oscura"] body.term-mode .term-top{
+  background:rgba(14,22,30,.5);
+  border:1px solid var(--tc-line);
+  border-radius:18px;
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+:root[data-terminal="oscura"] body.term-mode .term-logo{background:rgba(124,196,228,.2);color:#e0f2fe;border:1px solid rgba(124,196,228,.45);box-shadow:none}
+:root[data-terminal="oscura"] body.term-mode .term-brand small{color:var(--tc-accent)}
+:root[data-terminal="oscura"] body.term-mode .term-clock{background:rgba(255,255,255,.06);border-color:var(--tc-line)}
+:root[data-terminal="oscura"] body.term-mode .term-clock b{font-family:var(--tc-mono);letter-spacing:.02em}
+:root[data-terminal="oscura"] body.term-mode .term-tool{background:rgba(255,255,255,.07);border-color:var(--tc-line);color:#e2e8f0;border-radius:999px;padding:7px 12px}
+:root[data-terminal="oscura"] body.term-mode .term-tool:hover{background:rgba(255,255,255,.14);border-color:var(--tc-line-2)}
+:root[data-terminal="oscura"] body.term-mode .term-exit{border-radius:999px;padding:7px 13px}
+
+/* ---------- Buscador, cantidades, herramientas, filtros ---------- */
+:root[data-terminal="oscura"] body.term-mode .term-searchbar{background:rgba(255,255,255,.08);border:1px solid var(--tc-line-2);border-radius:14px;box-shadow:0 0 0 4px rgba(124,196,228,.08)}
+:root[data-terminal="oscura"] body.term-mode .term-searchbar:focus-within{border-color:var(--tc-accent);box-shadow:0 0 0 4px rgba(124,196,228,.18)}
+:root[data-terminal="oscura"] body.term-mode .term-searchbar input{background:transparent;color:var(--tc-text)}
+:root[data-terminal="oscura"] body.term-mode .term-searchbar input::placeholder{color:var(--tc-faint)}
+:root[data-terminal="oscura"] body.term-mode .ts-ico{color:var(--tc-accent)}
+:root[data-terminal="oscura"] body.term-mode .ts-hint{background:rgba(124,196,228,.16);color:#bae6fd}
+:root[data-terminal="oscura"] body.term-mode .cam-scan-btn{background:rgba(255,255,255,.08);border-color:var(--tc-line)}
+:root[data-terminal="oscura"] body.term-mode .tq-label,
+:root[data-terminal="oscura"] body.term-mode .tq-note,
+:root[data-terminal="oscura"] body.term-mode .tools-label,
+:root[data-terminal="oscura"] body.term-mode .term-list-head{color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .tq,
+:root[data-terminal="oscura"] body.term-mode .tool-btn,
+:root[data-terminal="oscura"] body.term-mode .tf{background:rgba(255,255,255,.07);border:1px solid var(--tc-line);color:#e2e8f0;border-radius:999px}
+:root[data-terminal="oscura"] body.term-mode .tq:hover,
+:root[data-terminal="oscura"] body.term-mode .tool-btn:hover,
+:root[data-terminal="oscura"] body.term-mode .tf:hover{background:rgba(255,255,255,.14);border-color:var(--tc-line-2);color:#fff;transform:none}
+:root[data-terminal="oscura"] body.term-mode .tq.active,
+:root[data-terminal="oscura"] body.term-mode .tf.active{background:rgba(255,255,255,.88);border-color:#fff;color:#0f1a24;box-shadow:none}
+:root[data-terminal="oscura"] body.term-mode .tq.purple{background:rgba(124,196,228,.14);border-color:rgba(124,196,228,.4);color:#bae6fd}
+:root[data-terminal="oscura"] body.term-mode .tq-sep{background:var(--tc-line)}
+:root[data-terminal="oscura"] body.term-mode .term-tools{background:rgba(255,255,255,.04);border:1px solid var(--tc-line);border-radius:14px}
+:root[data-terminal="oscura"] body.term-mode .term-flash{color:#86efac}
+
+/* ---------- Productos ---------- */
+:root[data-terminal="oscura"] body.term-mode .term-tile{background:rgba(255,255,255,.07);border:1px solid var(--tc-line);border-radius:14px;box-shadow:none}
+:root[data-terminal="oscura"] body.term-mode .term-tile:hover{background:rgba(255,255,255,.13);border-color:rgba(124,196,228,.55);box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+:root[data-terminal="oscura"] body.term-mode .term-tile:active{background:rgba(124,196,228,.18)}
+:root[data-terminal="oscura"] body.term-mode .term-tile.low{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.08)}
+:root[data-terminal="oscura"] body.term-mode .tt-img{background:rgba(255,255,255,.06)}
+:root[data-terminal="oscura"] body.term-mode .tt-name{color:var(--tc-text)}
+:root[data-terminal="oscura"] body.term-mode .tt-meta,
+:root[data-terminal="oscura"] body.term-mode .tt-stock{color:var(--tc-faint)}
+:root[data-terminal="oscura"] body.term-mode .tt-stock.warn{background:rgba(251,191,36,.18);color:#fcd34d}
+:root[data-terminal="oscura"] body.term-mode .tt-price{color:var(--tc-accent);font-family:var(--tc-mono);letter-spacing:-.02em}
+:root[data-terminal="oscura"] body.term-mode .term-empty .empty,
+:root[data-terminal="oscura"] body.term-mode .term-empty-cart{color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .term-more-wrap .btn{background:rgba(255,255,255,.08);border-color:var(--tc-line);color:#e2e8f0;border-radius:999px}
+
+/* ---------- Carrito ---------- */
+:root[data-terminal="oscura"] body.term-mode .caja-bar{background:rgba(220,38,38,.16);border-color:rgba(248,113,113,.4);color:#fecaca}
+:root[data-terminal="oscura"] body.term-mode .term-cart-head{border-bottom-color:var(--tc-line);color:var(--tc-text)}
+:root[data-terminal="oscura"] body.term-mode .term-count{background:var(--tc-accent);color:#0f1a24}
+:root[data-terminal="oscura"] body.term-mode .term-cart-head .tch-cust{background:rgba(255,255,255,.07);border-color:var(--tc-line);color:#e2e8f0}
+:root[data-terminal="oscura"] body.term-mode .term-cart-head .tch-cust:hover{border-color:var(--tc-accent);color:#fff}
+:root[data-terminal="oscura"] body.term-mode .tch-cust-l{color:var(--tc-faint)}
+:root[data-terminal="oscura"] body.term-mode .cart-size-btn{background:rgba(255,255,255,.07);border-color:var(--tc-line);color:#bae6fd;border-radius:999px}
+:root[data-terminal="oscura"] body.term-mode .cart-size-btn[aria-pressed="true"],
+:root[data-terminal="oscura"] body.term-mode .term-cart-head .cart-size-btn[aria-pressed="true"]{background:rgba(255,255,255,.88);color:#0f1a24;border-color:#fff}
+:root[data-terminal="oscura"] body.term-mode .tch-clear{color:#fca5a5}
+:root[data-terminal="oscura"] body.term-mode .term-cart-items{background:transparent}
+:root[data-terminal="oscura"] body.term-mode .cart-cols{background:#1b2a36;backdrop-filter:none;color:var(--tc-faint);box-shadow:0 1px 0 var(--tc-line)}
+:root[data-terminal="oscura"] body.term-mode .term-cart-row{border-bottom:1px solid rgba(255,255,255,.07)}
+:root[data-terminal="oscura"] body.term-mode .term-cart-row:hover{background:rgba(255,255,255,.04)}
+:root[data-terminal="oscura"] body.term-mode .term-cart-row.just-added{animation:termFlashDark 1.4s ease-out}
+@keyframes termFlashDark{0%{background:rgba(124,196,228,.26)}100%{background:transparent}}
+:root[data-terminal="oscura"] body.term-mode .tcr-num{background:rgba(255,255,255,.08);border-color:var(--tc-line);color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .tcr-name{color:var(--tc-text)}
+:root[data-terminal="oscura"] body.term-mode .tcr-sub,
+:root[data-terminal="oscura"] body.term-mode .tcr-unit{color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .tcr-unit,
+:root[data-terminal="oscura"] body.term-mode .tcr-right b{font-family:var(--tc-mono);letter-spacing:-.02em}
+:root[data-terminal="oscura"] body.term-mode .tcr-right b{color:#fff}
+:root[data-terminal="oscura"] body.term-mode .tcr-qty{border-color:var(--tc-line);background:rgba(255,255,255,.05)}
+:root[data-terminal="oscura"] body.term-mode .tcr-qty button{background:rgba(255,255,255,.08);color:#e2e8f0}
+:root[data-terminal="oscura"] body.term-mode .tcr-qty button:hover{background:var(--tc-accent);color:#0f1a24}
+:root[data-terminal="oscura"] body.term-mode .tcr-qty input{background:transparent;color:#fff;font-family:var(--tc-mono)}
+:root[data-terminal="oscura"] body.term-mode .tcr-link{color:#bae6fd}
+:root[data-terminal="oscura"] body.term-mode .tcr-link.red{color:#fca5a5}
+:root[data-terminal="oscura"] body.term-mode .term-cart-row .tcr-link:hover{background:rgba(255,255,255,.1)}
+:root[data-terminal="oscura"] body.term-mode .term-last{border-top-color:var(--tc-line);color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .term-last summary{color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .cart-split span{background:rgba(255,255,255,.3)}
+:root[data-terminal="oscura"] body.term-mode .cart-split:hover span,
+:root[data-terminal="oscura"] body.term-mode .cart-split.dragging span{background:var(--tc-accent)}
+
+/* ---------- Totales y cobro ---------- */
+:root[data-terminal="oscura"] body.term-mode .term-totals{background:rgba(255,255,255,.04);border-color:var(--tc-line)}
+:root[data-terminal="oscura"] body.term-mode .term-totals>div{color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .term-totals b{color:var(--tc-text);font-family:var(--tc-mono)}
+:root[data-terminal="oscura"] body.term-mode .term-totals .neg{color:#fca5a5}
+:root[data-terminal="oscura"] body.term-mode .term-grand{border-top-color:var(--tc-line);color:var(--tc-text)}
+:root[data-terminal="oscura"] body.term-mode .term-grand b{color:#fff;font-family:var(--tc-mono);letter-spacing:-.03em}
+:root[data-terminal="oscura"] body.term-mode .term-paybox{border-top-color:var(--tc-line);background:transparent}
+:root[data-terminal="oscura"] body.term-mode .co-label{color:var(--tc-faint)}
+:root[data-terminal="oscura"] body.term-mode .pay-method{background:rgba(255,255,255,.06);border-color:var(--tc-line);color:#e2e8f0}
+:root[data-terminal="oscura"] body.term-mode .pay-method:hover{border-color:var(--tc-line-2);background:rgba(255,255,255,.1)}
+:root[data-terminal="oscura"] body.term-mode .pay-method[aria-checked="true"]{background:rgba(124,196,228,.18);border-color:var(--tc-accent);color:#fff;box-shadow:0 0 0 3px rgba(124,196,228,.16)}
+:root[data-terminal="oscura"] body.term-mode .co-split{background:rgba(124,196,228,.14);color:#e0f2fe}
+:root[data-terminal="oscura"] body.term-mode .co-field{background:rgba(255,255,255,.06);border-color:var(--tc-line)}
+:root[data-terminal="oscura"] body.term-mode .co-field:focus-within{border-color:var(--tc-accent);box-shadow:0 0 0 3px rgba(124,196,228,.16)}
+:root[data-terminal="oscura"] body.term-mode .co-field span{color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .co-field input{color:#fff;font-family:var(--tc-mono)}
+:root[data-terminal="oscura"] body.term-mode .term-cash button,
+:root[data-terminal="oscura"] body.term-mode .term-pcts button{background:rgba(255,255,255,.07);border-color:var(--tc-line);color:#e2e8f0;border-radius:999px}
+:root[data-terminal="oscura"] body.term-mode .term-cash button:hover,
+:root[data-terminal="oscura"] body.term-mode .term-pcts button:hover{background:rgba(124,196,228,.2);border-color:var(--tc-accent);color:#fff}
+:root[data-terminal="oscura"] body.term-mode .term-pcts span{color:var(--tc-faint)}
+:root[data-terminal="oscura"] body.term-mode .term-charge{background:linear-gradient(135deg,#9bd5ee 0%,#5fb4d9 55%,#3b9fd1 100%);color:#06202f;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 14px 30px -14px rgba(56,189,248,.8);border-radius:14px}
+:root[data-terminal="oscura"] body.term-mode .term-charge b{font-family:var(--tc-mono);letter-spacing:-.02em}
+:root[data-terminal="oscura"] body.term-mode .term-charge .term-due,
+:root[data-terminal="oscura"] body.term-mode .term-charge .term-due.ok{color:rgba(6,32,47,.75)}
+:root[data-terminal="oscura"] body.term-mode .term-charge small{background:rgba(6,32,47,.12);color:#06202f}
+:root[data-terminal="oscura"] body.term-mode .term-charge.locked{background:rgba(255,255,255,.12);color:rgba(241,245,249,.55);box-shadow:none}
+:root[data-terminal="oscura"] body.term-mode .term-charge.locked .term-due{color:rgba(241,245,249,.5)}
+:root[data-terminal="oscura"] body.term-mode .term-mini button{color:var(--tc-muted)}
+:root[data-terminal="oscura"] body.term-mode .term-mini button:hover{color:#fff}
+
+/* barras de desplazamiento finas y claras */
+:root[data-terminal="oscura"] body.term-mode .term-grid,
+:root[data-terminal="oscura"] body.term-mode .term-cart-items{scrollbar-color:rgba(255,255,255,.28) transparent}
+
+/* Foco visible sobre fondo oscuro */
+:root[data-terminal="oscura"] body.term-mode button:focus-visible,
+:root[data-terminal="oscura"] body.term-mode input:focus-visible{outline:2px solid var(--tc-accent);outline-offset:2px}
+
+@media(prefers-reduced-transparency:reduce){
+  :root[data-terminal="oscura"] body.term-mode .term-left,
+  :root[data-terminal="oscura"] body.term-mode .term-right,
+  :root[data-terminal="oscura"] body.term-mode .term-top{background:#16222e}
+}
+:root[data-terminal="oscura"] body.term-mode .term-main[data-wide] .term-checkout{border-left-color:var(--tc-line)}

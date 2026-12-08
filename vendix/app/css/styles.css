@@ -1131,3 +1131,48 @@ body.cart-resizing,body.cart-resizing *{cursor:col-resize!important;user-select:
   .term-cart-row{grid-template-columns:20px minmax(0,1fr) 84px 104px}
   .term-cart-row .tcr-right b{font-size:12px}
 }
+
+/* ============================================================
+   2.6.0 · Carrito de la Terminal más grande y legible
+   (el carrito arranca en el 60 % del ancho, con la lista al costado del cobro)
+   ============================================================ */
+@container (max-width:539px){
+  .term-cart-row{grid-template-columns:24px minmax(0,1fr) 100px 136px;padding:7px 6px}
+  .term-cart-row .tcr-num{width:24px;height:24px;font-size:11px}
+  .term-cart-row .tcr-name{font-size:14.5px;line-height:1.25}
+  .term-cart-row .tcr-qty button{width:28px;height:28px;font-size:15px}
+  .term-cart-row .tcr-qty input{width:42px;height:28px;font-size:14px}
+  .term-cart-row .tcr-right b{font-size:15.5px}
+  .term-cart-row .tcr-link{font-size:13px}
+}
+@container (min-width:540px){
+  .term-cart-row .tcr-name{font-size:15px}
+  .term-cart-row .tcr-right b{font-size:16px}
+}
+.term-main[data-wide] .term-grand b{font-size:30px}
+.term-main[data-wide] .term-cart-head{align-self:stretch;align-items:center}
+.tema-opt.term-oscura .tema-prev{background:linear-gradient(110deg,#7a5a40,#3d6680)}
+.tema-opt.term-oscura .tema-prev i{background:rgba(16,26,36,.6)}.tema-opt.term-oscura .tema-prev i:nth-child(2){background:#7cc4e4}
+.tema-opt.term-clara .tema-prev{background:#eef2fb}
+.tema-opt.term-clara .tema-prev i{background:#fff}.tema-opt.term-clara .tema-prev i:nth-child(2){background:#2563eb}
+/* en columnas también un solo renglón por producto (el precio unitario tiene su columna) */
+@container (min-width:540px){
+  .term-cart-row{grid-template-columns:30px minmax(0,1fr) 128px 112px 150px;grid-template-areas:"num name qty unit right";padding:7px 8px;align-items:center}
+  .term-cart-row .tcr-sub{display:none}
+  .term-cart-row .tcr-right{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+  .term-cart-row .tcr-right>div{display:flex;gap:2px}
+  .term-cart-row .tcr-lbl{display:none}
+  .term-cart-row .tcr-link{font-size:13px;text-decoration:none;padding:2px 5px;border-radius:5px}
+  .term-cart-items .cart-cols{grid-template-columns:30px minmax(0,1fr) 128px 112px 150px;padding:8px 8px 6px}
+  .term-cart-row .tcr-qty button{width:30px;height:30px}
+  .term-cart-row .tcr-qty input{width:48px;height:30px;font-size:15px}
+}
+/* total + cobro en una sola columna: el encabezado del carrito queda en su alto natural */
+.term-checkout{display:contents}
+.term-main[data-wide] .term-right{grid-template-columns:minmax(0,1fr) minmax(290px,330px);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"caja caja" "head co" "items co" "last co"}
+.term-main[data-wide] .term-checkout{grid-area:co;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);overflow:auto}
+.term-main[data-wide] .term-checkout .term-totals,.term-main[data-wide] .term-checkout .term-paybox{grid-area:auto;border-left:0}
+.term-main[data-wide] .term-checkout .term-paybox{flex:1;overflow:visible}
+.term-main[data-wide] .term-cart-head{align-self:start}
+/* el encabezado fijo tapa también el relleno superior de la lista (no asoma el renglón de arriba) */
+@container (min-width:540px){ .term-cart-items .cart-cols{top:-6px;padding-top:14px} }
