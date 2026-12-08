@@ -162,7 +162,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   currentClientId: null,
   exportDir: '',
   cloudSync: { enabled: false, provider: 'none', folder: '' },
-  onboarded: false
+  onboarded: false,
+  excelSync: { enabled: true, path: '' },
+  effects: true
 }
 
 export class MiauDb {

@@ -6,6 +6,7 @@ import type {
   Campaign,
   Client,
   DbStats,
+  ExcelSyncStatus,
   HashtagSet,
   MonthPlan,
   Network,
@@ -105,6 +106,16 @@ export interface MiauApi {
     zip(opts: ReportOptions): Promise<string | null>
     backup(): Promise<string | null>
     restore(): Promise<boolean>
+  }
+  /** Excel que la app mantiene actualizado sola */
+  excelSync: {
+    status(): Promise<ExcelSyncStatus>
+    syncNow(): Promise<ExcelSyncStatus>
+    /** Actualiza y abre el Excel */
+    open(): Promise<void>
+    reveal(): Promise<void>
+    /** Elegir otra ubicación para el Excel */
+    choose(): Promise<ExcelSyncStatus>
   }
 }
 

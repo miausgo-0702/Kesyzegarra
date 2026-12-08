@@ -4,6 +4,7 @@ import type { DbStats, Post, ReportOptions } from '@shared/types'
 import { FORMATS, NETWORKS, STATUSES } from '@shared/constants'
 import { PageHeader, Toggle } from '@/components/ui'
 import { NetworkIcon } from '@/components/NetworkIcon'
+import { ExcelSyncCard } from '@/components/ExcelSyncCard'
 import { MONTHS, formatBytes } from '@/lib/dates'
 import { useLoad } from '@/lib/hooks'
 import { attempt, useApp, useCurrentClient } from '@/store/useApp'
@@ -58,6 +59,10 @@ export function ReportsView() {
   return (
     <div className="h-full overflow-y-auto pb-6">
       <PageHeader title="Informes y Exportación" subtitle={`Material para presentar a ${current?.name ?? 'todos los clientes'} con el branding de MIAU Estudio Creativo.`} />
+
+      <div className="mb-4">
+        <ExcelSyncCard />
+      </div>
 
       <div className="grid grid-cols-[1.1fr_1fr] gap-4">
         <div className="card p-5">

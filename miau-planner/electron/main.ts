@@ -6,6 +6,7 @@ import { handleAssetProtocol, registerAssetScheme } from './assets'
 import { registerIpc } from './ipc'
 import { SocialManager } from './social/manager'
 import { Exporter, resource } from './exporter'
+import { ExcelSync } from './excelSync'
 
 configureUserDataPath()
 registerAssetScheme()
@@ -15,6 +16,7 @@ app.setAppUserModelId('com.miauestudio.planner') // ícono y notificaciones corr
 let db: MiauDb
 let social: SocialManager
 let exporter: Exporter
+let excel: ExcelSync
 let mainWindow: BrowserWindow | null = null
 let splash: BrowserWindow | null = null
 let tray: Tray | null = null
@@ -198,13 +200,18 @@ if (!app.requestSingleInstanceLock()) {
 
     db = new MiauDb(paths.db)
     db.seedIfEmpty()
-    social = new SocialManager(db, () => mainWindow?.webContents.send('miau:menu', 'refresh'))
+    excel = new ExcelSync(() => db)
+    social = new SocialManager(db, () => {
+      mainWindow?.webContents.send('miau:menu', 'refresh')
+      excel.touch()
+    })
     exporter = new Exporter(db, () => mainWindow)
     handleAssetProtocol()
     registerIpc({
       db: () => db,
       social: () => social,
       exporter: () => exporter,
+      excel: () => excel,
       win: () => mainWindow,
       closeDb: () => {
         social.stopScheduler()
@@ -218,6 +225,8 @@ if (!app.requestSingleInstanceLock()) {
     setTimeout(cloud, 15_000)
     setInterval(cloud, 6 * 60 * 60_000)
     if (db.queuedCount() > 0) ensureTray()
+    // Excel automático: se regenera al abrir la app y después de cada cambio
+    setTimeout(() => void excel.syncNow(), 4_000)
   })
 
   app.on('before-quit', () => (quitting = true))

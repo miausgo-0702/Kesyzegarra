@@ -13,7 +13,8 @@ const METHODS: Record<string, string[]> = {
   monthPlans: ['list', 'upsert'],
   hashtags: ['list', 'upsert', 'remove'],
   social: ['list', 'configure', 'connect', 'setToken', 'setPaused', 'disconnect', 'selectAccount', 'publishNow', 'schedule', 'syncMetrics', 'metrics'],
-  exporter: ['pdf', 'excel', 'zip', 'backup', 'restore']
+  exporter: ['pdf', 'excel', 'zip', 'backup', 'restore'],
+  excelSync: ['status', 'syncNow', 'open', 'reveal', 'choose']
 }
 
 const api: Record<string, Record<string, unknown>> = {}

@@ -188,6 +188,21 @@ export interface AppSettings {
   exportDir: string
   cloudSync: { enabled: boolean; provider: 'none' | 'gdrive' | 'dropbox'; folder: string }
   onboarded: boolean
+  /** Excel que la app mantiene actualizado sola. path vacío = Documentos/MIAU Planner */
+  excelSync: { enabled: boolean; path: string }
+  /** Efectos visuales: vidrio esmerilado, brillos y animaciones */
+  effects: boolean
+}
+
+export interface ExcelSyncStatus {
+  enabled: boolean
+  /** Ruta absoluta del Excel automático */
+  path: string
+  /** ISO de la última actualización correcta */
+  lastSync: string | null
+  /** Hay cambios esperando (por ejemplo, el archivo está abierto en Excel) */
+  pending: boolean
+  error: string | null
 }
 
 export interface ReportOptions {

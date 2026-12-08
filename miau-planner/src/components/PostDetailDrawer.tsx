@@ -82,7 +82,7 @@ export function PostDetailDrawer() {
           <motion.div key="ov" className="fixed inset-0 z-40 bg-ink/20 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => openPost(null)} />
           <motion.div
             key="drawer"
-            className="fixed inset-y-0 right-0 z-40 flex w-[min(760px,92vw)] flex-col bg-white shadow-drawer dark:bg-slate-950"
+            className="glass-strong fixed inset-y-0 right-0 z-40 flex w-[min(760px,92vw)] flex-col rounded-l-[28px] !border-y-0 !border-r-0"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}

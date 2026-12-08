@@ -3,6 +3,7 @@ import { Cloud, Keyboard, Moon, Settings, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { COUNTRIES } from '@shared/constants'
 import { Sidebar } from '@/components/Sidebar'
+import { ExcelSyncCard } from '@/components/ExcelSyncCard'
 import { PostDetailDrawer } from '@/components/PostDetailDrawer'
 import { MiauLogo, Modal, Tip, Toasts, Toggle } from '@/components/ui'
 import { CalendarView } from '@/views/CalendarView'
@@ -104,9 +105,15 @@ export default function App() {
   return (
     <div className="flex h-full overflow-hidden">
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* Brillos ambientales: dan profundidad al vidrio esmerilado de las tarjetas */}
+        <div className="ambient">
+          <i style={{ width: 420, height: 420, right: -120, top: -140, background: '#C4B5FD' }} />
+          <i style={{ width: 360, height: 360, left: -140, bottom: -120, background: '#A5B4FC', animationDelay: '-8s' }} />
+          <i style={{ width: 260, height: 260, right: '28%', bottom: '18%', background: '#F0ABFC', opacity: 0.3, animationDelay: '-16s' }} />
+        </div>
         {/* Barra superior (zona arrastrable de la ventana; los botones nativos de Windows quedan a la derecha) */}
-        <header className="drag-region flex h-11 shrink-0 items-center gap-1 pl-6 pr-[150px]">
+        <header className="drag-region relative flex h-11 shrink-0 items-center gap-1 pl-6 pr-[150px]">
           <span className="text-xs font-semibold text-slate-400">MIAU Planner · Calendario Editorial para Community Managers</span>
           <div className="no-drag ml-auto flex items-center gap-1">
             <Tip label="Atajos (F1)" side="bottom">
@@ -127,9 +134,17 @@ export default function App() {
           </div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-hidden px-6 pb-5">
+        <main className="relative min-h-0 flex-1 overflow-hidden px-6 pb-5">
           <AnimatePresence mode="wait">
-            <motion.div key={view} className="h-full" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.16 }}>
+            <motion.div
+              key={view}
+              className="h-full"
+              initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
+              // filter: 'none' al terminar: un filtro activo cortaría el vidrio (backdrop-filter) de las tarjetas
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+              exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            >
               <Current />
             </motion.div>
           </AnimatePresence>
@@ -160,7 +175,11 @@ export default function App() {
             <label className="label">Carpeta de exportación por defecto</label>
             <input className="input" defaultValue={settings.exportDir} placeholder="Documentos (por defecto)" onBlur={(e) => void updateSettings({ exportDir: e.target.value })} />
           </div>
-          <Toggle checked={dark} onChange={(v) => void updateSettings({ theme: v ? 'dark' : 'light' })} label="Modo oscuro" />
+          <div className="flex flex-wrap gap-6">
+            <Toggle checked={dark} onChange={(v) => void updateSettings({ theme: v ? 'dark' : 'light' })} label="Modo oscuro" />
+            <Toggle checked={settings.effects !== false} onChange={(v) => void updateSettings({ effects: v })} label="Efectos visuales (vidrio y brillos)" />
+          </div>
+          <ExcelSyncCard compact />
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
             <div className="mb-2 flex items-center gap-2 font-bold">
               <Cloud size={16} className="text-miau" /> Sincronización en la nube (opcional)

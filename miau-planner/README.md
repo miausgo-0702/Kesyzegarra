@@ -20,6 +20,8 @@ Funciona 100 % offline sobre SQLite local. Si conectás las redes, también publ
 | **Clientes y Marcas** | Logo, color, paleta, perfiles sociales, notas de tono y opción de archivar. El selector de workspace muestra un solo cliente a la vez. |
 | **Conexión de Redes** | Estado de cada red, credenciales cifradas con DPAPI, OAuth, selección de la cuenta destino, pausar y desconectar. |
 | **Informes y Exportación** | PDF con portada de MIAU y del cliente, grilla del mes y detalle de cada pieza. Excel con formato y resumen. ZIP con una carpeta por pieza (`Día_14_Reel_Croissant/`) con los medios y un `copy.txt`. Backup `.miaubackup` y restauración. |
+| **Excel automático** | Un único `Documentos\MIAU Planner\MIAU Planner - Calendario.xlsx` que la app reescribe sola unos segundos después de cada cambio, y también al abrirse. Tiene tres hojas: Calendario completo con filtros y estados en color, Resumen del año por mes y por cliente, y Banco de Ideas. Si el archivo está abierto en Excel, Windows lo bloquea: el cambio queda pendiente y se aplica cuando lo cerrás. La ubicación se cambia en Informes o en Ajustes (por ejemplo, a una carpeta de OneDrive o Drive). |
+| **Estética** | Barra lateral curva, donde el ítem activo es una pestaña que se funde con el contenido, y paneles de vidrio esmerilado (glassmorphism) con brillos ambientales. Las transiciones son suaves. Se desactiva en Ajustes → *Efectos visuales* para equipos con poca potencia. |
 | **Extras** | Splash screen, modo oscuro, menú nativo con atajos, bandeja del sistema (la app sigue viva mientras haya piezas en cola), notificaciones de Windows, backup diario a una carpeta de Drive o Dropbox (opcional). |
 
 ### Integraciones de redes

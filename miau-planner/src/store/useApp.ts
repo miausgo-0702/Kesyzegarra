@@ -62,7 +62,7 @@ export const useApp = create<AppState>((set, get) => ({
 
   async init() {
     const [settings, clients, connections] = await Promise.all([window.miau.settings.get(), window.miau.clients.list(), window.miau.social.list()])
-    document.documentElement.classList.toggle('dark', settings.theme === 'dark')
+    applyTheme(settings)
     set({ settings, clients, connections, ready: true })
   },
   bump: () => set((s) => ({ version: s.version + 1 })),
@@ -77,7 +77,7 @@ export const useApp = create<AppState>((set, get) => ({
   },
   async updateSettings(patch) {
     const settings = await window.miau.settings.set(patch)
-    document.documentElement.classList.toggle('dark', settings.theme === 'dark')
+    applyTheme(settings)
     set({ settings })
   },
   async reloadClients() {
@@ -107,4 +107,9 @@ export async function attempt<T>(fn: () => Promise<T>, ok?: string): Promise<T |
     useApp.getState().toast(msg, 'error')
     return undefined
   }
+}
+
+function applyTheme(s: AppSettings) {
+  document.documentElement.classList.toggle('dark', s.theme === 'dark')
+  document.documentElement.classList.toggle('no-fx', s.effects === false)
 }

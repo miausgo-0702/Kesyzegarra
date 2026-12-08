@@ -5,6 +5,8 @@ import type { MiauDb } from './db'
 import { deleteAssetFile, importFiles, absolutePath } from './assets'
 import type { SocialManager } from './social/manager'
 import type { Exporter } from './exporter'
+import type { ExcelSync } from './excelSync'
+import { defaultExcelPath } from './excelSync'
 import { paths } from './paths'
 
 type Handlers = {
@@ -18,8 +20,8 @@ function safeExternal(url: string) {
   return shell.openExternal(url)
 }
 
-export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManager; exporter: () => Exporter; win: () => BrowserWindow | null; closeDb: () => void }) {
-  const { db, social, exporter, win } = deps
+export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManager; exporter: () => Exporter; excel: () => ExcelSync; win: () => BrowserWindow | null; closeDb: () => void }) {
+  const { db, social, exporter, excel, win } = deps
 
   const handlers: Handlers = {
     app: {
@@ -113,15 +115,40 @@ export function registerIpc(deps: { db: () => MiauDb; social: () => SocialManage
       zip: (o) => exporter().zip(o),
       backup: () => exporter().backup(),
       restore: () => exporter().restore(deps.closeDb)
+    },
+    excelSync: {
+      status: () => excel().status(),
+      syncNow: () => excel().syncNow(),
+      open: async () => {
+        const st = await excel().syncNow()
+        const err = await shell.openPath(st.path)
+        if (err) throw new Error(err)
+      },
+      reveal: () => shell.showItemInFolder(excel().status().path),
+      choose: async () => {
+        const r = await dialog.showSaveDialog(win()!, {
+          defaultPath: excel().status().path || defaultExcelPath(),
+          filters: [{ name: 'Excel', extensions: ['xlsx'] }]
+        })
+        if (r.canceled || !r.filePath) return excel().status()
+        const s = db().getSettings()
+        db().setSettings({ excelSync: { ...s.excelSync, enabled: true, path: r.filePath } })
+        return excel().syncNow()
+      }
     }
   }
+
+  // Métodos que solo leen: el resto modifica datos y dispara la actualización del Excel automático
+  const READ_ONLY = new Set(['list', 'get', 'version', 'stats', 'openPath', 'openExternal', 'metrics', 'reveal', 'pick', 'pdf', 'excel', 'zip', 'backup', 'status', 'syncNow', 'open', 'choose'])
 
   for (const [group, methods] of Object.entries(handlers)) {
     for (const [method, fn] of Object.entries(methods as Record<string, (...a: unknown[]) => unknown>)) {
       ipcMain.handle(`miau:${group}.${method}`, async (event, ...args) => {
         // Solo la ventana principal de la app puede invocar al backend
         if (event.senderFrame?.url && !/^(file:|http:\/\/localhost)/.test(event.senderFrame.url)) throw new Error('Origen no permitido')
-        return fn(...args)
+        const result = await fn(...args)
+        if (!READ_ONLY.has(method) && group !== 'assets') excel().touch()
+        return result
       })
     }
   }

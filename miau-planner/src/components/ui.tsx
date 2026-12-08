@@ -33,9 +33,9 @@ export function Tip({ label, children, side = 'top' }: { label: ReactNode; child
     <Tooltip.Root>
       <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
       <Tooltip.Portal>
-        <Tooltip.Content side={side} sideOffset={6} className="z-[100] rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg">
+        <Tooltip.Content side={side} sideOffset={6} className="z-[100] rounded-lg bg-ink/90 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg ring-1 ring-white/10 backdrop-blur-md">
           {label}
-          <Tooltip.Arrow className="fill-ink" />
+          <Tooltip.Arrow className="fill-ink/90" />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
@@ -63,7 +63,7 @@ export function Modal({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm data-[state=open]:animate-[fadeIn_.15s]" />
         <Dialog.Content
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[92vw] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900',
+            'glass-strong fixed left-1/2 top-1/2 z-50 max-h-[88vh] w-[92vw] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl p-6 data-[state=open]:animate-[popIn_.22s_cubic-bezier(.22,1,.36,1)]',
             width
           )}
         >
@@ -96,7 +96,7 @@ export function Toasts() {
             exit={{ opacity: 0, x: 40 }}
             className={cn(
               'pointer-events-auto flex max-w-md items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium shadow-xl',
-              t.kind === 'error' ? 'bg-rose-600 text-white' : t.kind === 'info' ? 'bg-ink text-white' : 'bg-white text-ink ring-1 ring-miau/20 dark:bg-slate-800 dark:text-white'
+              t.kind === 'error' ? 'bg-rose-600/90 text-white backdrop-blur-xl' : t.kind === 'info' ? 'bg-ink/85 text-white ring-1 ring-white/10 backdrop-blur-xl' : 'glass-strong text-ink dark:text-white'
             )}
           >
             {t.kind === 'ok' ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-500" /> : t.kind === 'error' ? <XCircle size={18} className="mt-0.5 shrink-0" /> : <Info size={18} className="mt-0.5 shrink-0" />}
@@ -111,7 +111,7 @@ export function Toasts() {
 export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-      <div className="grid h-16 w-16 place-items-center rounded-3xl bg-miau-100 text-miau dark:bg-miau/20">{icon}</div>
+      <div className="grid h-16 w-16 place-items-center rounded-3xl bg-miau-100 text-miau shadow-[0_0_32px_rgba(124,77,255,.35)] dark:bg-miau/20">{icon}</div>
       <h3 className="text-lg font-bold">{title}</h3>
       <p className="max-w-sm text-sm text-slate-500">{text}</p>
       {action}
