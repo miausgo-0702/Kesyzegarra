@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Vendix · Reconectando</title>
+<!-- Página que muestra el celular (sw.js) cuando el link de VendiX ya no responde.
+     Busca el link nuevo que publicó la PC del local y entra solo. No usa nada del servidor. -->
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:#e2e8f0;
+    background:radial-gradient(700px 500px at 10% 0%,rgba(37,99,235,.45),transparent 60%),radial-gradient(600px 500px at 100% 100%,rgba(249,115,22,.35),transparent 60%),#0b1220}
+  .card{width:100%;max-width:420px;text-align:center;padding:28px 22px 22px;border-radius:22px;background:rgba(15,23,42,.6);border:1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+  img{width:74px;height:74px;object-fit:contain}
+  h1{font-size:20px;margin:10px 0 6px}
+  p{margin:6px 0;color:#94a3b8;font-size:14px;line-height:1.5}
+  .st{margin:16px 0 4px;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);font-size:14px;color:#e2e8f0;min-height:46px}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#7cc4e4;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+  button{margin-top:14px;padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#3b82f6,#f97316);color:#fff;font-weight:700;font-size:15px;cursor:pointer;width:100%}
+  button:focus-visible{outline:3px solid #7cc4e4;outline-offset:2px}
+  small{display:block;margin-top:12px;color:#64748b;font-size:12px}
+</style>
+</head>
+<body>
+<main class="card" aria-live="polite">
+  <img src="img/logo-v-192.png" alt="Vendix">
+  <h1>Reconectando con tu local…</h1>
+  <p>El link de VendiX cambió o la PC del local no responde. Buscamos el link nuevo y entramos solos: no hace falta escanear el QR.</p>
+  <div class="st" id="st"><span class="spin" aria-hidden="true"></span>Buscando…</div>
+  <button type="button" id="again">Reintentar ahora</button>
+  <small id="det"></small>
+</main>
+<script>
+(function () {
+  var st = document.getElementById('st'), det = document.getElementById('det'), timer = null;
+  var cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem('vx_reconexion') || '{}') || {}; } catch (e) { }
+  var say = function (html, busy) { st.innerHTML = (busy ? '<span class="spin" aria-hidden="true"></span>' : '') + html; };
+  var go = function (origin) {
+    var u = origin.replace(/\/+$/, '') + '/?k=' + encodeURIComponent(cfg.key || '') + (cfg.terminal ? '&terminal=1' : '') + (cfg.hash || '');
+    say('Encontramos el link nuevo. Entrando…', true);
+    location.replace(u);
+  };
+  var b64 = function (s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+  var decrypt = async function (msg) {
+    var kb = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vendix:' + cfg.key));
+    var k = await crypto.subtle.importKey('raw', kb, { name: 'AES-CBC' }, false, ['decrypt']);
+    var raw = b64(msg.trim());
+    var pt = await crypto.subtle.decrypt({ name: 'AES-CBC', iv: raw.slice(0, 16) }, k, raw.slice(16));
+    return JSON.parse(new TextDecoder().decode(pt));
+  };
+  // ¿El link de siempre volvió a andar? (la PC estaba apagada y se prendió con el mismo link)
+  var alive = async function () {
+    try { var r = await fetch('api/ping', { cache: 'no-store' }); if (!r.ok) return false; var j = await r.json(); return !!(j && j.ok); } catch (e) { return false; }
+  };
+  var latest = async function () {
+    var r = await fetch('https://ntfy.sh/' + encodeURIComponent(cfg.topic) + '/json?poll=1&since=all', { cache: 'no-store' });
+    if (!r.ok) throw new Error('canal ' + r.status);
+    var lines = (await r.text()).split('\n').filter(Boolean), best = null;
+    for (var i = 0; i < lines.length; i++) {
+      try {
+        var m = JSON.parse(lines[i]); if (m.event !== 'message' || !m.message) continue;
+        var d = await decrypt(m.message);
+        if (d && /^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(d.u) && (!best || (m.time || 0) >= best.time)) best = { u: d.u.replace(/\/+$/, ''), time: m.time || 0 };
+      } catch (e) { /* mensaje ajeno o de otra clave: se ignora */ }
+    }
+    return best;
+  };
+  var wait = function (s) {
+    clearTimeout(timer);
+    var n = s, tick = function () { det.textContent = 'Próximo intento en ' + n + ' s'; if (n-- <= 0) { det.textContent = ''; run(); } else timer = setTimeout(tick, 1000); };
+    tick();
+  };
+  var run = async function () {
+    clearTimeout(timer);
+    if (!cfg.key) { say('Este celular todavía no tiene guardado el acceso. <b>Escaneá el QR una vez más</b> desde la PC (Acceso móvil) y después ya se reconecta solo.'); return; }
+    say('Buscando el link de tu local…', true);
+    if (await alive()) { say('¡Volvió! Entrando…', true); location.replace(location.pathname + location.search + location.hash); return; }
+    if (cfg.fixed) { say('La PC del local está apagada o sin internet. Cuando vuelva, entramos solos.'); return wait(15); }
+    if (!cfg.topic) { say('No se pudo buscar el link nuevo. <b>Escaneá el QR una vez más.</b>'); return; }
+    try {
+      var b = await latest();
+      if (b && b.u !== location.origin) return go(b.u);
+      say('La PC del local está <b>apagada o sin internet</b>. Cuando se prenda, entramos solos con el link nuevo.');
+    } catch (e) { say('Este celular no tiene internet o no se pudo consultar el link. Reintentamos…'); }
+    wait(15);
+  };
+  document.getElementById('again').onclick = run;
+  run();
+})();
+</script>
+</body>
+</html>

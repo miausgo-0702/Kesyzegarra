@@ -1,7 +1,9 @@
 App.register('entidades', {
   title: 'Clientes y proveedores',
   render(root, params) {
-    let tab = params?.tab === 'proveedores' ? 'proveedores' : 'clientes';
+    // la pestaña elegida se recuerda (al guardar precios la pantalla se vuelve a dibujar)
+    let tab = params?.tab || (params?.prices ? 'proveedores' : '') || (() => { try { return sessionStorage.getItem('vx_ent_tab'); } catch (e) { return ''; } })();
+    if (tab !== 'proveedores') tab = 'clientes';
 
     const draw = () => {
       root.innerHTML = `
@@ -10,6 +12,7 @@ App.register('entidades', {
         <div class="tabs"><button class="tab ${tab === 'clientes' ? 'active' : ''}" data-t="clientes">👥 Clientes</button>
         <button class="tab ${tab === 'proveedores' ? 'active' : ''}" data-t="proveedores">🚚 Proveedores</button></div>
         <div id="entBody"></div>`;
+      try { sessionStorage.setItem('vx_ent_tab', tab); } catch (e) { }
       root.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
       root.querySelector('[data-new]').onclick = () => openForm();
       const body = root.querySelector('#entBody');
@@ -46,12 +49,17 @@ App.register('entidades', {
     const renderProveedores = (b) => {
       const ps = DB.all('suppliers');
       b.innerHTML = `<div class="card"><div class="card-head"><h2>Proveedores</h2><div class="right"><span class="badge">${ps.length}</span><button class="btn sm" id="expP">⬆ Excel</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>CUIT</th><th>Teléfono</th><th>Email</th><th>Dirección</th><th class="num">Compras</th><th></th></tr></thead><tbody>
-        ${ps.map(p => `<tr><td><b>${U.esc(p.name)}</b></td><td>${U.esc(p.cuit || '-')}</td><td>${U.esc(p.phone || '-')}</td><td>${U.esc(p.email || '-')}</td><td>${U.esc(p.address || '-')}</td>
+        <div class="term-note" style="margin:0 16px 12px">💲 <b>Precios</b>: ves y cambiás los costos y precios de todos los productos del proveedor, aplicás su aumento (%) o cargás su lista en Excel.
+          Al guardar se actualiza en todo el sistema (terminal, punto de venta, carritos abiertos, celulares y otras PCs).</div>
+        <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>CUIT</th><th>Teléfono</th><th>Email</th><th class="num">Productos</th><th class="num">Compras</th><th>Última lista</th><th></th></tr></thead><tbody>
+        ${ps.map(p => `<tr><td><b>${U.esc(p.name)}</b></td><td>${U.esc(p.cuit || '-')}</td><td>${U.esc(p.phone || '-')}</td><td>${U.esc(p.email || '-')}</td>
+        <td class="num">${DB.all('products').filter(x => x.supplierId === p.id).length}</td>
         <td class="num">${DB.all('purchases').filter(x => x.supplierId === p.id).length}</td>
-        <td class="nowrap"><button class="btn sm" data-edit="${p.id}">✎</button><button class="btn sm danger" data-del="${p.id}">🗑</button></td></tr>`).join('')}
+        <td class="muted nowrap" style="font-size:12px">${p.priceListAt ? U.date(p.priceListAt) : '—'}</td>
+        <td class="nowrap"><button class="btn sm primary" data-prices="${p.id}">💲 Precios</button> <button class="btn sm" data-edit="${p.id}" aria-label="Editar ${U.esc(p.name)}">✎</button><button class="btn sm danger" data-del="${p.id}" aria-label="Eliminar ${U.esc(p.name)}">🗑</button></td></tr>`).join('')}
         </tbody></table></div></div>`;
       bindRows(b);
+      b.querySelectorAll('[data-prices]').forEach(x => x.onclick = () => SupplierPrices.open(x.dataset.prices));
       b.querySelector('#expP').onclick = () => U.exportXLSX('proveedores.xlsx', { Proveedores: ps.map(p => ({ Nombre: p.name, CUIT: p.cuit, Telefono: p.phone, Email: p.email, Direccion: p.address })) });
     };
 
@@ -92,14 +100,24 @@ App.register('entidades', {
           if (isCli) Object.assign(data, { dni: g('eDni'), cuit: g('eCuit'), balance: U.n(g('eBal')) });
           else Object.assign(data, { cuit: g('eDni') });
           if (isNew) DB.add(isCli ? 'customers' : 'suppliers', data);
-          else DB.update(isCli ? 'customers' : 'suppliers', e.id, data);
+          else {
+            // Si cambia el nombre del proveedor, también en sus compras (así se ve igual en todo el sistema)
+            if (!isCli && e.name !== name) DB.all('purchases').forEach(pu => { if (pu.supplierId === e.id) pu.supplierName = name; });
+            DB.update(isCli ? 'customers' : 'suppliers', e.id, data);
+          }
           DB.log('Entidades', (isNew ? 'Alta ' : 'Edición ') + name);
           close(); U.toast('Guardado correctamente', 'ok'); draw();
+          // Proveedor nuevo: ofrecer cargar sus precios enseguida
+          if (isNew && !isCli) {
+            const s = DB.all('suppliers').find(x => x.name === name);
+            if (s) U.confirm('Proveedor guardado', `¿Querés cargar ahora la lista de precios de <b>${U.esc(name)}</b>? Podés sumar sus productos o cargar su planilla de Excel.`, '💲 Cargar precios').then(ok => { if (ok) SupplierPrices.open(s.id); });
+          }
         }
       });
     };
 
     draw();
+    if (params?.prices) setTimeout(() => SupplierPrices.open(params.prices), 100);
     if (params?.id) {
       const c = DB.get('customers', params.id);
       if (c) setTimeout(() => openForm(c), 100);

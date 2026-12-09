@@ -255,6 +255,30 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.8.0
+
+- **Logo nuevo de Vendix** (la V con la flecha): en el menú, la Terminal de venta, la pantalla de
+  ingreso, la pestaña del navegador, el ícono del Escritorio y el ícono del celular.
+- **Lista de precios por proveedor** (Clientes y proveedores › Proveedores › **💲 Precios**, o
+  Compras › **💲 Precios de un proveedor**):
+  - todos los productos del proveedor con costo, margen, precio de venta y mayorista, para
+    cambiarlos ahí mismo (si cambiás el margen se calcula el precio, y al revés);
+  - **Aumento del proveedor %**: sube todos los costos y, si está marcado «mantener el margen»,
+    también el precio de venta y el mayorista, con el redondeo elegido;
+  - **Cargar lista del proveedor (Excel / CSV)**: reconoce solas las columnas (código, código de
+    barras, producto, costo / precio de lista, precio de venta, mayorista) y entiende «$ 1.234,56»;
+    avisa qué renglones no encontró;
+  - **＋ Agregar productos** / ✕ para sumar o quitar productos de ese proveedor.
+  Nada se guarda hasta tocar **Guardar**. Al guardar, el precio nuevo se ve **al instante en todo
+  el sistema**: productos, punto de venta, terminal (también en los carritos abiertos), celulares y
+  las otras PCs. Queda en el historial de precios y ofrece imprimir las etiquetas.
+  Si cambiás el nombre de un proveedor, también se actualiza en sus compras.
+- **QR sin volver a escanear**: el celular que entró una vez por «Desde cualquier lugar» se
+  **reconecta solo** cuando la PC se reinicia y el link de internet cambia (también desde el ícono
+  de la pantalla de inicio). El link nuevo viaja cifrado con la clave de acceso. La pantalla
+  Acceso móvil actualiza el QR sola y permite un **link fijo propio** con un dominio en Cloudflare.
+- Corregido: los botones que llevan a «Proveedores» abrían la pestaña Clientes.
+
 ## Novedades 2.7.0
 
 - **Personalizar colores** (Configuración › Apariencia › Personalizar colores). Se ve al instante:

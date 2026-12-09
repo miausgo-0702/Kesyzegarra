@@ -30,6 +30,7 @@ const App = (() => {
 
   const register = (id, mod) => { modules[id] = mod; };
 
+  let nextParams = {};   // parámetros del próximo dibujado (p. ej. la pestaña de Proveedores); se usan una vez
   const go = (id, params = {}) => {
     if (!modules[id]) { U.toast('Módulo no disponible: ' + id, 'err'); return; }
     if (!Auth.can('module:' + id)) {
@@ -37,7 +38,7 @@ const App = (() => {
       else U.toast('No tenés permiso para acceder a este módulo', 'err');
       return;
     }
-    current = id;
+    current = id; nextParams = params || {};
     location.hash = '#' + id + (params.id ? '/' + encodeURIComponent(params.id) : '');
     render();
   };
@@ -82,7 +83,8 @@ const App = (() => {
     if (root._termCleanup) { root._termCleanup(); root._termCleanup = null; }
     document.body.classList.toggle('term-mode', current === 'terminal');
     root.innerHTML = '';
-    try { mod.render(root); }
+    const params = nextParams; nextParams = {};
+    try { mod.render(root, params); }
     catch (e) { console.error(e); root.innerHTML = `<div class="card card-body"><h2>Error al cargar el módulo</h2><p class="muted">${U.esc(e.message)}</p></div>`; }
     document.querySelector('.sidebar').classList.remove('open');
     window.scrollTo(0, 0);
@@ -92,8 +94,8 @@ const App = (() => {
     document.getElementById('app').innerHTML = `
       <aside class="sidebar">
         <div class="brand">
-          <div class="brand-mark">V</div>
-          <div><div class="brand-name">VendiX</div><div class="brand-sub">Gestión integral v1.0</div></div>
+          <img class="brand-mark" src="img/logo-v-192.png" alt="">
+          <div><div class="brand-name">Vendix</div><div class="brand-sub">Software de ventas</div></div>
         </div>
         <nav>${nav.map(n => n.group
           ? `<div class="nav-label">${n.group}</div>`

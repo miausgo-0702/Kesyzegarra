@@ -132,3 +132,20 @@ En Windows, la forma real es con el servidor: `powershell -ExecutionPolicy Bypas
 5. Ingreso: el PIN en casillas; una clave con letras pasa sola a campo común.
 
 Más detalle en [docs/](docs/).
+
+## Link permanente para el celular (2.8.0)
+
+El acceso «Desde cualquier lugar» usa un túnel rápido de Cloudflare cuyo link cambia cuando la PC
+se reinicia. Para no tener que volver a escanear el QR:
+
+1. `serve.ps1` crea una vez un canal privado (`datos/reconexion.json`, nombre aleatorio largo) y,
+   cada vez que el link cambia (y cada 6 h), publica en `https://ntfy.sh/<canal>` el link **cifrado**
+   con AES-256-CBC usando `SHA-256("vendix:" + clave de acceso)`. Sin la clave no se puede leer.
+2. El celular, al entrar por https, pide `/api/reconexion` (necesita sesión), guarda canal y clave en
+   su navegador (`localStorage.vx_reconexion`) e instala `sw.js`.
+3. Si al abrir VendiX el link viejo no responde (error de red o 502/503/504/52x/530), `sw.js`
+   muestra `reconectar.html`, que lee el canal, descifra el último link y entra solo con `?k=`.
+   Hay que ingresar el PIN otra vez (la sesión es por link).
+
+Con un **link fijo propio** (token de un túnel de Cloudflare + dominio, en Acceso móvil) el link no
+cambia y esto no hace falta. Configuración en `datos/online.json` (`enabled`, `token`, `fixedUrl`).

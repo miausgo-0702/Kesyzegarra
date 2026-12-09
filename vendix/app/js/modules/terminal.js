@@ -873,7 +873,7 @@ App.register('terminal', {
     root.innerHTML = `
       <div class="term" id="term">
         <header class="term-top no-print">
-          <div class="term-brand"><span class="term-logo">V</span><div><b>VendiX</b><small>TERMINAL DE VENTA</small></div></div>
+          <div class="term-brand"><img class="term-logo" src="img/logo-v-192.png" alt=""><div><b>Vendix</b><small>TERMINAL DE VENTA</small></div></div>
           <div class="term-clock" id="termClock"></div>
           <div class="term-top-actions">
             <button class="term-tool" id="termHistory">🧾 <span>Historial</span></button>

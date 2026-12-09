@@ -97,3 +97,12 @@ Los componentes React usan estas mismas variables, con un valor de respaldo para
   Calcula solo los tonos derivados (oscuro, suave, 2.º color girando el tono) y el contraste del
   menú y de los títulos sobre fondos oscuros.
 - El panel está en `config.js` (`Personalizar.montar`). Los temas listos son `Personal.PRESETS`.
+
+## Logo (2.8.0)
+
+- Archivos en `app/img/`: `logo-v.png` / `logo-v-192.png` (símbolo con fondo transparente),
+  `logo-completo.png` (símbolo + «Vendix · Software de ventas», para fondos claros),
+  `favicon-64.png`, `apple-touch-icon.png` (fondo blanco, para el celular) y `app/vendix.ico`
+  (accesos directos de Windows, 16–256 px).
+- En la interfaz el símbolo va sin caja de color (`img.brand-mark`, `img.term-logo`), con una
+  sombra suave; el nombre visible es «Vendix» y el subtítulo «Software de ventas».

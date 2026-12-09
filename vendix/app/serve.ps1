@@ -26,6 +26,19 @@ if (-not $script:accessKey) {
   @{ key = $script:accessKey; created = (Get-Date).ToString('o') } | ConvertTo-Json | Set-Content $keyFile -Encoding UTF8
 }
 
+# --- Link permanente para el celular (2.8.0) ---
+# Cuando cambia el link de internet, el servidor lo publica cifrado con la clave de acceso en un
+# canal privado de ntfy.sh. El celular que ya entro una vez lo lee y se reconecta solo (sw.js).
+$relayFile = Join-Path $dataDir 'reconexion.json'
+$script:relayTopic = ''
+if (Test-Path $relayFile) {
+  try { $script:relayTopic = [string](Get-Content $relayFile -Raw -Encoding UTF8 | ConvertFrom-Json).topic } catch { }
+}
+if (-not $script:relayTopic) {
+  $script:relayTopic = 'vendix-' + [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N').Substring(0, 8)
+  try { @{ topic = $script:relayTopic; created = (Get-Date).ToString('o') } | ConvertTo-Json | Set-Content $relayFile -Encoding UTF8 } catch { }
+}
+
 # --- Permiso de red y firewall ---
 # Los configura el instalador una sola vez (con permiso de administrador); despues VendiX
 # abre sin pedir permisos. Si el servidor se ejecuta como administrador, los crea aca.
@@ -558,8 +571,15 @@ $script:tunnel = [hashtable]::Synchronized(@{ state = 'apagado'; url = $null })
 $startupLnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'VendiX.lnk'
 
 function Get-OnlineCfg {
-  $c = @{ enabled = $false }
-  if (Test-Path $onlineFile) { try { $j = Get-Content $onlineFile -Raw | ConvertFrom-Json; $c.enabled = [bool]$j.enabled } catch { } }
+  $c = @{ enabled = $false; token = ''; fixedUrl = '' }
+  if (Test-Path $onlineFile) {
+    try {
+      $j = Get-Content $onlineFile -Raw | ConvertFrom-Json
+      $c.enabled = [bool]$j.enabled
+      if ($j.token) { $c.token = [string]$j.token }
+      if ($j.fixedUrl) { $c.fixedUrl = [string]$j.fixedUrl }
+    } catch { }
+  }
   return $c
 }
 
@@ -581,8 +601,33 @@ $tunnelWorker = @'
 $exe = Join-Path $root 'tools\cloudflared.exe'
 $pidF = Join-Path $dataDir 'tunel.pid'; $urlF = Join-Path $dataDir 'tunel-url.txt'
 $log = Join-Path $dataDir 'tunel.log'; $stF = Join-Path $dataDir 'tunel-estado.txt'
-$proc = $null; $url = $null; $ready = $false; $since = Get-Date
+$modeF = Join-Path $dataDir 'tunel-modo.txt'
+$proc = $null; $url = $null; $ready = $false; $since = Get-Date; $curMode = 'rapido'
+$pubUrl = $null; $nextPub = [datetime]::MinValue
 function Set-TState($s, $u) { $t.url = $u; $t.state = $s; try { $s | Set-Content $stF -Encoding ASCII } catch { } }   # primero el link, despues el estado
+# Publica el link (cifrado con la clave de acceso) en el canal privado del celular
+function Publish-Link($u) {
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $k = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes('vendix:' + $akey))
+    $aes = [Security.Cryptography.Aes]::Create()
+    $aes.Mode = [Security.Cryptography.CipherMode]::CBC
+    $aes.Padding = [Security.Cryptography.PaddingMode]::PKCS7
+    $aes.Key = $k
+    $aes.GenerateIV()
+    $plain = [Text.Encoding]::UTF8.GetBytes((@{ u = $u; t = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json -Compress))
+    $ct = $aes.CreateEncryptor().TransformFinalBlock($plain, 0, $plain.Length)
+    $all = New-Object byte[] ($aes.IV.Length + $ct.Length)
+    [Array]::Copy($aes.IV, 0, $all, 0, $aes.IV.Length)
+    [Array]::Copy($ct, 0, $all, $aes.IV.Length, $ct.Length)
+    $payload = [Convert]::ToBase64String($all)
+    Invoke-RestMethod -Method Post -Uri ('https://ntfy.sh/' + $relayTopic) -Body $payload -ContentType 'text/plain' -TimeoutSec 20 | Out-Null
+    return $true
+  }
+  catch { return $false }
+}
+if (Test-Path $modeF) { try { $curMode = (Get-Content $modeF -Raw).Trim() } catch { } }
 # Adoptar un tunel que ya estaba andando
 if ((Test-Path $pidF) -and (Test-Path $urlF)) {
   $id = 0
@@ -592,8 +637,23 @@ if ((Test-Path $pidF) -and (Test-Path $urlF)) {
   }
 }
 while ($true) {
-  $enabled = $false
-  if (Test-Path $onlineF) { try { $enabled = [bool]((Get-Content $onlineF -Raw | ConvertFrom-Json).enabled) } catch { } }
+  $enabled = $false; $token = ''; $fixed = ''
+  if (Test-Path $onlineF) {
+    try {
+      $oc = Get-Content $onlineF -Raw | ConvertFrom-Json
+      $enabled = [bool]$oc.enabled
+      if ($oc.token) { $token = [string]$oc.token }
+      if ($oc.fixedUrl) { $fixed = ([string]$oc.fixedUrl).TrimEnd('/') }
+    } catch { }
+  }
+  # Link fijo propio (tunel de Cloudflare con token) o link rapido que cambia al reiniciar
+  $wantMode = 'rapido'
+  if ($token -and $fixed) { $wantMode = 'fijo' }
+  if ($proc -and $curMode -ne $wantMode) {
+    try { if (-not $proc.HasExited) { $proc.Kill() } } catch { }
+    $proc = $null; $url = $null; $ready = $false
+    Remove-Item $pidF, $urlF -Force -ErrorAction SilentlyContinue
+  }
   if (-not $enabled) {
     if ($proc) {
       try { if (-not $proc.HasExited) { $proc.Kill() } } catch { }
@@ -606,11 +666,29 @@ while ($true) {
   if (-not (Test-Path $exe)) { Set-TState 'error: falta tools\cloudflared.exe' $null; Start-Sleep -Seconds 10; continue }
   if (-not $proc -or $proc.HasExited) {
     Remove-Item $log, $urlF -Force -ErrorAction SilentlyContinue
-    $proc = Start-Process -FilePath $exe -WindowStyle Hidden -PassThru -RedirectStandardError $log -RedirectStandardOutput (Join-Path $dataDir 'tunel-out.log') `
-      -ArgumentList @('tunnel', '--no-autoupdate', '--http-host-header', "localhost:$port", '--url', "http://localhost:$port")
+    $targs = @('tunnel', '--no-autoupdate', '--http-host-header', "localhost:$port", '--url', "http://localhost:$port")
+    if ($wantMode -eq 'fijo') { $targs = @('tunnel', '--no-autoupdate', 'run', '--token', $token) }
+    $proc = Start-Process -FilePath $exe -WindowStyle Hidden -PassThru -RedirectStandardError $log -RedirectStandardOutput (Join-Path $dataDir 'tunel-out.log') -ArgumentList $targs
     $proc.Id | Set-Content $pidF -Encoding ASCII
+    $curMode = $wantMode
+    try { $curMode | Set-Content $modeF -Encoding ASCII } catch { }
     $url = $null; $ready = $false; $since = Get-Date
     Set-TState 'iniciando' $null
+  }
+  if ($wantMode -eq 'fijo') {
+    # Link fijo: el link es siempre el mismo; esta listo cuando Cloudflare registra la conexion
+    if (-not $ready) {
+      $url = $fixed
+      $ok = Select-String -Path $log -Pattern 'Registered tunnel connection' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($ok) { $ready = $true; $url | Set-Content $urlF -Encoding ASCII; Set-TState 'listo' $url }
+      elseif (((Get-Date) - $since).TotalSeconds -gt 60) {
+        try { $proc.Kill() } catch { }
+        Set-TState 'sin conexion: revisa internet o el token del link fijo' $null
+        Start-Sleep -Seconds 30; continue
+      }
+      else { Set-TState 'preparando' $null }
+    }
+    Start-Sleep -Seconds 2; continue
   }
   if (-not $url) {
     $m = Select-String -Path $log -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' -ErrorAction SilentlyContinue | Select-Object -Last 1
@@ -627,12 +705,19 @@ while ($true) {
     try { if (Resolve-DnsName ([Uri]$url).Host -Server 1.1.1.1 -DnsOnly -QuickTimeout -ErrorAction Stop) { Start-Sleep -Seconds 3; $ready = $true } } catch { }
     Set-TState $(if ($ready) { 'listo' } else { 'preparando' }) $url
   }
+  # Link nuevo (o cada 6 horas, para que el canal no lo olvide): se avisa a los celulares
+  if ($ready -and $url) {
+    if ($url -ne $pubUrl) { $pubUrl = $url; $nextPub = [datetime]::MinValue }
+    if ((Get-Date) -ge $nextPub) {
+      if (Publish-Link $url) { $nextPub = (Get-Date).AddHours(6) } else { $nextPub = (Get-Date).AddMinutes(5) }
+    }
+  }
   Start-Sleep -Seconds 2
 }
 '@
 try {
   $tunRs = [runspacefactory]::CreateRunspace(); $tunRs.Open()
-  foreach ($v in @(@('root', $root), @('dataDir', $dataDir), @('port', $Port), @('t', $script:tunnel), @('onlineF', $onlineFile))) { $tunRs.SessionStateProxy.SetVariable($v[0], $v[1]) }
+  foreach ($v in @(@('root', $root), @('dataDir', $dataDir), @('port', $Port), @('t', $script:tunnel), @('onlineF', $onlineFile), @('akey', $script:accessKey), @('relayTopic', $script:relayTopic))) { $tunRs.SessionStateProxy.SetVariable($v[0], $v[1]) }
   $tunPs = [powershell]::Create(); $tunPs.Runspace = $tunRs
   [void]$tunPs.AddScript($tunnelWorker); [void]$tunPs.BeginInvoke()
 }
@@ -731,7 +816,7 @@ if ($bound -notlike '*+*') {
   Write-Output "ADVERTENCIA: funcionando solo en esta PC. Para usarlo desde otras PCs o el celular, reinstala VendiX y acepta el permiso de administrador."
 }
 
-$allowedExt = @('.html', '.js', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp', '.woff', '.woff2', '.ttf')
+$allowedExt = @('.html', '.js', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.ico', '.webp', '.woff', '.woff2', '.ttf', '.webmanifest')
 
 while ($listener.IsListening) {
   $ctx = $null
@@ -855,11 +940,20 @@ while ($listener.IsListening) {
         Send-Json $ctx @{ ok = $true }
       }
     }
-    elseif ($path -like '/api/cam*' -or $path -eq '/api/access' -or $path -eq '/api/online') {
+    elseif ($path -like '/api/cam*' -or $path -eq '/api/access' -or $path -eq '/api/online' -or $path -eq '/api/reconexion') {
       $disk = Read-Disk
       $me = if ($disk) { Get-Me $ctx $disk.state } else { $null }
       if (-not $me) { Send-Json $ctx @{ ok = $false; auth = $false; error = 'Sesion vencida' } 401; continue }
       $isAdmin = Test-IsAdmin $me
+
+      if ($path -eq '/api/reconexion') {
+        # Para el celular: el canal privado donde se publica el link nuevo y la clave para leerlo
+        $oc = Get-OnlineCfg
+        $fx = ''
+        if ($oc.token -and $oc.fixedUrl) { $fx = $oc.fixedUrl }
+        Send-Json $ctx @{ ok = $true; topic = $script:relayTopic; key = $script:accessKey; fixedUrl = $fx }
+        continue
+      }
 
       if ($path -eq '/api/access') {
         if (-not (Test-Perm $me 'module:movil')) { Send-Json $ctx @{ ok = $false; error = 'Sin permiso' } 403; continue }
@@ -871,16 +965,33 @@ while ($listener.IsListening) {
         $fw = [bool](Get-NetFirewallRule -DisplayName "VendiX $HttpsPort" -ErrorAction SilentlyContinue)
         Send-Json $ctx @{ ok = $true; key = $script:accessKey; lan = @($lanIps | ForEach-Object { "http://${_}:$Port" }); online = $online; network = ($bound -like '*+*')
           lanHttps = @(if ($script:httpsState.ok) { $lanIps | ForEach-Object { "https://${_}:$HttpsPort" } }); httpsFirewall = $fw; httpsError = $script:httpsState.error
-          onlineEnabled = (Get-OnlineCfg).enabled; onlineState = $tState; autostart = (Test-Path $startupLnk); admin = $isAdmin }
+          onlineEnabled = (Get-OnlineCfg).enabled; onlineState = $tState; autostart = (Test-Path $startupLnk); admin = $isAdmin
+          fixedUrl = (Get-OnlineCfg).fixedUrl; hasToken = [bool](Get-OnlineCfg).token; relay = [bool]$script:relayTopic }
         continue
       }
 
       if ($path -eq '/api/online' -and $method -eq 'POST') {
         if (-not $isAdmin) { Send-Json $ctx @{ ok = $false; error = 'Solo un administrador cambia esta opcion' } 403; continue }
         $b = (Read-Body $ctx) | ConvertFrom-Json
-        if ($null -ne $b.enabled) { @{ enabled = [bool]$b.enabled } | ConvertTo-Json | Set-Content $onlineFile -Encoding ASCII }
+        $oc = Get-OnlineCfg
+        $chg = $false
+        if ($null -ne $b.enabled) { $oc.enabled = [bool]$b.enabled; $chg = $true }
+        if ($null -ne $b.fixedUrl) {
+          # Link fijo propio: https://ventas.midominio.com (vacio = volver al link rapido)
+          $fu = ([string]$b.fixedUrl).Trim().TrimEnd('/')
+          if ($fu -and $fu -notmatch '^https://[A-Za-z0-9.-]+$') { Send-Json $ctx @{ ok = $false; error = 'El link fijo tiene que ser como https://ventas.tunegocio.com' } 400; continue }
+          $oc.fixedUrl = $fu; $chg = $true
+        }
+        if ($null -ne $b.token) {
+          $tk = ([string]$b.token).Trim()
+          if ($tk -match '--token\s+(\S+)') { $tk = $Matches[1] }   # si pegan el comando entero de Cloudflare
+          if ($tk -and $tk -notmatch '^[A-Za-z0-9._=+/-]{40,}$') { Send-Json $ctx @{ ok = $false; error = 'El token no parece valido: copialo completo desde Cloudflare' } 400; continue }
+          $oc.token = $tk; $chg = $true
+        }
+        if ($chg) { @{ enabled = $oc.enabled; token = $oc.token; fixedUrl = $oc.fixedUrl } | ConvertTo-Json | Set-Content $onlineFile -Encoding ASCII }
         if ($null -ne $b.autostart) { Set-Autostart ([bool]$b.autostart) }
-        Send-Json $ctx @{ ok = $true; onlineEnabled = (Get-OnlineCfg).enabled; autostart = (Test-Path $startupLnk); onlineState = $script:tunnel.state }
+        $oc = Get-OnlineCfg
+        Send-Json $ctx @{ ok = $true; onlineEnabled = $oc.enabled; autostart = (Test-Path $startupLnk); onlineState = $script:tunnel.state; fixedUrl = $oc.fixedUrl; hasToken = [bool]$oc.token }
         continue
       }
 
@@ -1018,6 +1129,7 @@ while ($listener.IsListening) {
               '.woff' { 'font/woff' }
               '.woff2'{ 'font/woff2' }
               '.ttf'  { 'font/ttf' }
+              '.webmanifest' { 'application/manifest+json; charset=utf-8' }
               default { 'application/octet-stream' }
             }
             $bytes = [System.IO.File]::ReadAllBytes($file)

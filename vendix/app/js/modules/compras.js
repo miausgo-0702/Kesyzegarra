@@ -51,6 +51,7 @@ App.register('compras', {
       root.innerHTML = `
         ${App.pageHead('Compras a proveedores', 'Registrá pedidos y recepciones; el stock y el costo se actualizan automáticamente', `
           <button class="btn" data-action="suppliers">🚚 Proveedores</button>
+          <button class="btn" data-action="prices">💲 Precios de un proveedor</button>
           <button class="btn" data-action="export">⬆ Exportar</button>
           <button class="btn primary" data-action="new">＋ Nueva compra</button>`)}
         <div class="grid g4" style="margin-bottom:16px">
@@ -74,6 +75,15 @@ App.register('compras', {
         U.toast('Compras exportadas', 'ok');
       };
       root.querySelector('[data-action="suppliers"]').onclick = () => App.go('entidades', { tab: 'proveedores' });
+      root.querySelector('[data-action="prices"]').onclick = () => {
+        const ss = DB.all('suppliers');
+        if (!ss.length) return U.toast('Primero cargá un proveedor', 'err');
+        if (ss.length === 1) return SupplierPrices.open(ss[0].id);
+        U.modal({ title: '💲 ¿De qué proveedor?', size: 'sm',
+          body: `<div class="field"><label>Proveedor</label><select id="spSel">${ss.map(s => `<option value="${s.id}">${U.esc(s.name)}</option>`).join('')}</select></div>`,
+          footer: `<button class="btn" data-close>Cancelar</button><button class="btn primary" data-ok>Ver lista de precios</button>`,
+          onOpen: (el, close) => el.querySelector('[data-ok]').onclick = () => { const id = el.querySelector('#spSel').value; close(); SupplierPrices.open(id); } });
+      };
       root.querySelectorAll('[data-det]').forEach(b => b.onclick = () => detail(DB.get('purchases', b.dataset.det)));
       root.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => receiveForm(DB.get('purchases', b.dataset.rec)));
       root.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {

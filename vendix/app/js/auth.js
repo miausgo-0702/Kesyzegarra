@@ -142,9 +142,9 @@ const Auth = (() => {
     loginModal = null;
     const remembered = (() => { try { return !!localStorage.getItem(REMEMBER_KEY); } catch (e) { return false; } })();
     loginModal = U.modal({
-      title: '🔒 VendiX · Ingreso al sistema',
+      title: '🔒 Ingreso al sistema',
       size: 'sm', closable: false,
-      body: `<div class="login-hero"><div class="login-lock" aria-hidden="true">🔒</div><p>Ingresá con tu usuario y tu PIN.</p></div>
+      body: `<div class="login-hero"><img class="login-logo" src="img/logo-completo.png" alt="Vendix · Software de ventas"><p>Ingresá con tu usuario y tu PIN.</p></div>
         <div class="field"><label>Usuario</label><input id="lqUser" autocomplete="username" autofocus value="${remembered ? U.esc(MASTER_USER) : ''}"></div>
         <div class="field"><label for="lqPin">PIN</label>
           <div class="pin-wrap" id="lqPinWrap">

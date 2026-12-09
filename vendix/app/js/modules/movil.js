@@ -18,9 +18,11 @@ App.register('movil', {
 
     const TARGETS = [['envivo', '📈 Ventas en vivo'], ['full', '🖥 Sistema completo'], ['terminal', '🧾 Terminal de venta'], ['camaras', '📹 Cámaras']];
     const STATES = { listo: '🟢 Encendido', iniciando: '🟡 Conectando…', preparando: '🟡 Preparando el link…', apagado: '⚪ Apagado' };
-    let refresh = null;
+    let refresh = null, lastSig = '';
     root._termCleanup = () => clearTimeout(refresh);
 
+    // puerto del servidor común (http), el que tiene que usar el túnel propio
+    const httpPort = () => { const m = /:(\d+)\/?$/.exec(info.lan[0] || ''); return m ? m[1] : (location.protocol === 'http:' && location.port) || '8099'; };
     const useHttps = () => via === 'lan' && secure && info.lanHttps.length > 0;
     const link = () => {
       const base = via === 'online' ? info.online : useHttps() ? info.lanHttps[lanIdx] : info.lan[lanIdx];
@@ -57,6 +59,11 @@ App.register('movil', {
                 ? App.empty('🌐', STATES[info.onlineState] || ('🟠 ' + info.onlineState), 'El acceso por internet se está encendiendo. El código aparece acá solo en menos de un minuto.')
                 : App.empty('🌐', 'El acceso por internet está apagado', info.admin ? 'Encendelo con el interruptor de la derecha («Acceso por internet»).' : 'Pedile al administrador que encienda el acceso por internet.'))
               : App.empty('📶', 'Sin dirección de red', 'Conectá esta PC a la red del local.')}
+            ${via === 'online' && url ? `<div class="term-note mv-perm" style="margin-top:12px;text-align:left">
+              ♾️ <b>No hace falta volver a escanear.</b> ${info.fixedUrl && info.hasToken
+                ? `Usás tu <b>link fijo</b> (${U.esc(info.fixedUrl)}): es siempre el mismo.`
+                : `Si la PC se reinicia y el link cambia, el celular que ya entró una vez <b>se reconecta solo</b> al link nuevo (también desde el ícono de la pantalla de inicio). Solo hay que escanear este QR una vez por celular.`}
+            </div>` : ''}
             ${warn ? `<div class="term-note" style="margin-top:12px;text-align:left;border-color:#f3c2c2;background:var(--red-soft)">${warn}</div>` : ''}
             ${firstTime}
           </div></div>
@@ -80,6 +87,14 @@ App.register('movil', {
                 <span><b>🌐 Acceso por internet</b> · ${STATES[info.onlineState] || U.esc(info.onlineState)}<br><span class="muted" style="font-size:12px">Para ver VendiX desde cualquier red (datos móviles, tu casa). Se mantiene encendido y se reconecta solo.</span></span></label>
               <label style="display:flex;gap:9px;align-items:center;font-size:13px"><input type="checkbox" id="onAuto" ${info.autostart ? 'checked' : ''}>
                 <span><b>⚡ Encender VendiX al prender la PC</b><br><span class="muted" style="font-size:12px">Arranca solo (con el acceso por internet si está encendido), sin abrir ventanas.</span></span></label>
+              <details class="mv-fixed" ${info.fixedUrl ? 'open' : ''}><summary><b>🔗 Link fijo propio</b> <span class="muted" style="font-size:12px">(opcional · ${info.fixedUrl && info.hasToken ? 'activo' : 'no configurado'})</span></summary>
+                <p class="muted" style="font-size:12px;margin:8px 0">Con un dominio propio en Cloudflare (gratis, el dominio cuesta unos US$ 10 por año) el link es <b>siempre el mismo</b>, por ejemplo <code>https://ventas.tunegocio.com</code>.
+                  En Cloudflare: <b>Zero Trust › Networks › Tunnels › Create a tunnel</b> (Cloudflared), copiá el <b>token</b>; en <b>Public Hostname</b> poné tu dirección y como servicio <code>http://localhost:${U.esc(httpPort())}</code>
+                  (en <i>Additional settings › HTTP Host Header</i>: <code>localhost:${U.esc(httpPort())}</code>).</p>
+                <div class="field"><label>Tu dirección</label><input id="fxUrl" placeholder="https://ventas.tunegocio.com" value="${U.esc(info.fixedUrl || '')}"></div>
+                <div class="field"><label>Token del túnel ${info.hasToken ? '<span class="badge green">guardado</span>' : ''}</label><input id="fxTok" type="password" autocomplete="off" placeholder="${info.hasToken ? 'Dejalo vacío para conservar el guardado' : 'Pegá el token (o el comando entero de Cloudflare)'}"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary sm" id="fxSave">Guardar link fijo</button>${info.fixedUrl || info.hasToken ? '<button class="btn sm danger" id="fxDel">Quitar y volver al link automático</button>' : ''}</div>
+              </details>
             </div>` : ''}
             <label class="muted" style="font-size:12px;font-weight:600">¿Qué se abre al escanear?</label>
             <div style="margin:6px 0 16px">${TARGETS.map(([id, l]) => `<button class="chip ${target === id ? 'active' : ''}" data-target="${id}">${l}</button>`).join('')}</div>
@@ -91,7 +106,7 @@ App.register('movil', {
             </ol>
             <div class="term-note">🔒 El código incluye la <b>clave de acceso</b> del servidor. No lo publiques ni lo mandes a desconocidos:
               igual cada persona necesita su usuario y PIN, y vos controlás qué puede hacer desde <b>Usuarios y privilegios</b>.
-              ${via === 'online' ? '<br>El link de internet se mantiene mientras la PC esté prendida. Si la PC se reinicia o se corta del todo, el link cambia: volvé a escanear el QR de esta pantalla.' : ''}</div>
+              ${via === 'online' ? '<br>Este QR se actualiza solo si el link cambia. Los celulares que ya entraron se reconectan solos.' : ''}</div>
           </div></div>
       </div>`;
 
@@ -102,13 +117,24 @@ App.register('movil', {
         try {
           const { j } = await DB.api('/api/online', { method: 'POST', body });
           if (!j.ok) return U.toast(j.error || 'No se pudo cambiar', 'err');
-          Object.assign(info, { onlineEnabled: j.onlineEnabled, autostart: j.autostart, onlineState: j.onlineState });
+          Object.assign(info, { onlineEnabled: j.onlineEnabled, autostart: j.autostart, onlineState: j.onlineState, fixedUrl: j.fixedUrl || '', hasToken: !!j.hasToken });
+          if (body.fixedUrl !== undefined) U.toast(body.fixedUrl ? 'Link fijo guardado: se conecta en menos de un minuto' : 'Volviste al link automático', 'ok');
           if (body.enabled) { via = 'online'; U.toast('Encendiendo el acceso por internet…', 'ok'); }
           draw(); schedule();
         } catch (e) { U.toast('No se pudo conectar con el servidor', 'err'); }
       };
       const on = root.querySelector('#onOn'); if (on) on.onchange = () => setOnline({ enabled: on.checked });
       const au = root.querySelector('#onAuto'); if (au) au.onchange = () => setOnline({ autostart: au.checked });
+      const fxS = root.querySelector('#fxSave');
+      if (fxS) fxS.onclick = async () => {
+        const fixedUrl = root.querySelector('#fxUrl').value.trim().replace(/\/+$/, ''), token = root.querySelector('#fxTok').value.trim();
+        if (!/^https:\/\/[a-z0-9.-]+$/i.test(fixedUrl)) return U.toast('La dirección tiene que ser como https://ventas.tunegocio.com', 'err');
+        if (!token && !info.hasToken) return U.toast('Pegá el token del túnel de Cloudflare', 'err');
+        const body = { fixedUrl, enabled: true }; if (token) body.token = token;
+        await setOnline(body);
+      };
+      const fxD = root.querySelector('#fxDel');
+      if (fxD) fxD.onclick = async () => { if (await U.confirm('Quitar link fijo', 'Se vuelve al link automático (cambia si la PC se reinicia, y los celulares se reconectan solos).', 'Quitar')) setOnline({ fixedUrl: '', token: '' }); };
       root.querySelectorAll('[data-target]').forEach(b => b.onclick = () => { target = b.dataset.target; draw(); });
       root.querySelector('#qrReload').onclick = load;
       const copy = root.querySelector('#qrCopy');
@@ -132,7 +158,10 @@ App.register('movil', {
     // Mientras el acceso por internet se enciende, la pantalla se actualiza sola hasta que esté el QR
     const schedule = () => {
       clearTimeout(refresh);
-      if (info && info.onlineEnabled && info.onlineState !== 'listo' && root.isConnected) refresh = setTimeout(() => load(true), 4000);
+      if (!info || !root.isConnected) return;
+      if (info.onlineEnabled && info.onlineState !== 'listo') refresh = setTimeout(() => load(true), 4000);
+      // con el link listo se sigue mirando cada 30 s: si cambia, el QR se actualiza solo
+      else if (info.onlineEnabled) refresh = setTimeout(() => load(true), 30000);
     };
 
     const load = async (quiet) => {
@@ -141,7 +170,12 @@ App.register('movil', {
         const { j } = await DB.api('/api/access');
         if (!j.ok) { root.querySelector('.card').textContent = j.error || 'No se pudo obtener la dirección del servidor'; return; }
         info = { key: j.key, lan: j.lan || [], online: j.online || null, network: !!j.network, lanHttps: j.lanHttps || [], httpsFirewall: !!j.httpsFirewall,
-          onlineEnabled: !!j.onlineEnabled, onlineState: j.onlineState || 'apagado', autostart: !!j.autostart, admin: !!j.admin };
+          onlineEnabled: !!j.onlineEnabled, onlineState: j.onlineState || 'apagado', autostart: !!j.autostart, admin: !!j.admin,
+          fixedUrl: j.fixedUrl || '', hasToken: !!j.hasToken };
+        // Sin cambios en el link: no se vuelve a dibujar (no se pierde lo que se está escribiendo)
+        const sig = JSON.stringify([info.online, info.onlineState, info.lan, info.fixedUrl, info.hasToken]);
+        if (quiet && sig === lastSig) { schedule(); return; }
+        lastSig = sig;
         if (info.onlineState === 'listo' && !info.online) info.onlineState = 'preparando';
         if (lanIdx >= info.lan.length) lanIdx = 0;
         // Si la PC no está en red pero el túnel está activo, se ofrece directamente internet
