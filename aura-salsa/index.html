@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aura Bar · Salsa y Bachata Night (animado)</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0306;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{height:100vh;width:auto;max-width:100vw;aspect-ratio:9/16;object-fit:contain;display:block}
+  body.capture canvas{height:1920px;width:1080px;max-width:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920, LOOP = 8;          // seamless 8 s loop
+const BEAT = 0.5;                            // 120 bpm
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const TAU = Math.PI * 2;
+
+// ---------- assets ----------
+const SRC = { base:'flyer.jpg', mask:'shine-mask.png', title:'title-glow.png', logo:'logo-glow.png', drums:'drums.png' };
+const img = {};
+const ready = Promise.all(Object.entries(SRC).map(([k, s]) => new Promise(res => {
+  const i = new Image(); i.onload = () => { img[k] = i; res(); }; i.src = s;
+})));
+
+const off = document.createElement('canvas'); off.width = W; off.height = H;
+const octx = off.getContext('2d');
+
+// ---------- helpers ----------
+function rng(seed){ return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+const frac = x => x - Math.floor(x);
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const ease = x => x * x * (3 - 2 * x);
+const pulse = (t, period, decay=6, offset=0) => Math.exp(-frac((t - offset) / period) * period * decay);
+function hash(n){ return frac(Math.sin(n * 127.1 + 311.7) * 43758.5453); }
+
+// ---------- particle systems (all periodic in LOOP => seamless) ----------
+const R = rng(42);
+const sparks = Array.from({length: 140}, () => ({
+  x: R() * W, ph: R(), sp: 1 + Math.floor(R() * 3), sway: 10 + R() * 40, sw: 1 + Math.floor(R()*3),
+  r: 1 + R() * 2.6, hue: R() < .7 ? 'gold' : 'violet'
+}));
+const bokeh = Array.from({length: 26}, () => ({
+  x: R() * W, ph: R(), r: 25 + R() * 70, sway: 30 + R()*60, purple: R() < .5
+}));
+const confetti = Array.from({length: 70}, () => ({
+  x: R() * W, ph: R(), sp: 1 + Math.floor(R() * 2), rot: R() * TAU, spin: 1 + Math.floor(R()*4),
+  w: 8 + R() * 10, h: 4 + R() * 6, c: ['#ffd36b','#f5b93a','#b46bff','#ffffff','#e7a0ff'][Math.floor(R()*5)], sway: 20 + R()*50
+}));
+const glints = [
+  [218,705,0.0],[560,682,0.9],[905,770,1.7],[128,1000,2.6],[975,960,3.4],[300,1185,4.3],
+  [842,1212,5.1],[1000,1300,6.0],[460,1425,6.8],[700,140,1.2],[372,180,5.6],[815,478,3.0],
+  [96,512,2.2],[1004,528,4.8],[640,1035,7.4]
+];
+const bells = [ {x:92,y:520,dir:-1}, {x:82,y:628,dir:-1}, {x:992,y:522,dir:1}, {x:1008,y:640,dir:1} ];
+const notes = Array.from({length: 24}, (_, i) => ({
+  bell: i % 4, ph: (i / 24) + hash(i) * 0.03, sway: hash(i+9)*TAU, size: 0.8 + hash(i+3)*0.7, kind: i % 3
+}));
+const streaks = [
+  {x0:-200,y0:1500,x1:900,y1:500,off:0.3},{x0:1300,y0:1450,x1:150,y1:350,off:2.3},
+  {x0:-200,y0:400,x1:1100,y1:1500,off:4.4},{x0:1300,y0:250,x1:-100,y1:1300,off:6.2}
+];
+
+// ---------- draw pieces ----------
+function drawBeams(t){
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  const src = [ {x:160,y:-80,base:0.95,c:'190,90,255'}, {x:920,y:-80,base:2.19,c:'255,190,90'},
+                {x:540,y:-140,base:1.57,c:'200,90,230'} ];
+  src.forEach((s, i) => {
+    const a = s.base + 0.45 * Math.sin(TAU * t / LOOP * (i % 2 ? -1 : 1) + i);
+    const len = 2300, spread = 0.11;
+    const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, len);
+    const al = (i === 2 ? 0.08 : 0.15) + 0.06 * Math.sin(TAU * t / 2 + i * 2);
+    g.addColorStop(0, `rgba(${s.c},${al})`); g.addColorStop(1, `rgba(${s.c},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x + Math.cos(a - spread) * len, s.y + Math.sin(a - spread) * len);
+    ctx.lineTo(s.x + Math.cos(a + spread) * len, s.y + Math.sin(a + spread) * len);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawBokeh(t){
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  bokeh.forEach(b => {
+    const p = frac(t / LOOP + b.ph);
+    const y = H + 150 - p * (H + 300);
+    const x = b.x + Math.sin(TAU * (p + b.ph)) * b.sway;
+    const a = 0.10 * Math.sin(Math.PI * p);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+    const c = b.purple ? '170,90,255' : '255,200,110';
+    g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(.7, `rgba(${c},${a*.6})`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, b.r, 0, TAU); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function drawSparks(t){
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  sparks.forEach(s => {
+    const p = frac(t / LOOP * s.sp + s.ph);
+    const y = H + 20 - p * (H + 60);
+    const x = s.x + Math.sin(TAU * (p * s.sw + s.ph)) * s.sway;
+    const tw = 0.55 + 0.45 * Math.sin(TAU * (t * 2 + s.ph * 7));
+    const a = Math.sin(Math.PI * p) * tw;
+    const c = s.hue === 'gold' ? '255,205,110' : '200,130,255';
+    const g = ctx.createRadialGradient(x, y, 0, x, y, s.r * 5);
+    g.addColorStop(0, `rgba(255,255,240,${a})`); g.addColorStop(.25, `rgba(${c},${a*.8})`); g.addColorStop(1, `rgba(${c},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s.r * 5, 0, TAU); ctx.fill();
+  });
+  ctx.restore();
+}
+
+function star(x, y, size, a, rot=0){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0,0,0,0,0,size*0.35);
+  g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.4, `rgba(255,220,150,${a*.6})`); g.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,size*.35,0,TAU); ctx.fill();
+  for (let k = 0; k < 4; k++) {
+    const L = k % 2 ? size * 0.6 : size;
+    const lg = ctx.createLinearGradient(0, 0, L, 0);
+    lg.addColorStop(0, `rgba(255,255,255,${a})`); lg.addColorStop(1, 'rgba(255,230,180,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(0, -size*0.03); ctx.lineTo(L, 0); ctx.lineTo(0, size*0.03); ctx.fill();
+    ctx.rotate(Math.PI / 2);
+  }
+  ctx.restore();
+}
+
+function drawGlints(t){
+  glints.forEach(([x, y, o]) => {
+    const p = frac((t - o) / LOOP) * LOOP;      // seconds since trigger
+    if (p < 0.9) { const e = Math.sin(Math.PI * p / 0.9); star(x, y, 70 + 50 * e, e, p * 1.2); }
+  });
+}
+
+function drawTrumpets(t){
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  bells.forEach((b, i) => {
+    const e = pulse(t, 1, 4, (i < 2 ? 0 : 0.5) + (i % 2) * 0.25);
+    const r = 90 + 60 * e;
+    const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+    g.addColorStop(0, `rgba(255,240,200,${0.55*e})`); g.addColorStop(.4, `rgba(255,170,60,${0.35*e})`); g.addColorStop(1, 'rgba(255,120,30,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, TAU); ctx.fill();
+    // sound rings
+    for (let k = 0; k < 2; k++) {
+      const p = frac(t / 1 - (i < 2 ? 0 : 0.5) - k * 0.33);
+      ctx.strokeStyle = `rgba(255,210,130,${0.5 * (1 - p)})`; ctx.lineWidth = 4 * (1 - p) + 1;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 30 + p * 160, b.dir < 0 ? Math.PI*0.6 : -Math.PI*0.4, b.dir < 0 ? Math.PI*1.4 : Math.PI*0.4); ctx.stroke();
+    }
+  });
+  ctx.restore();
+}
+
+function note(x, y, s, kind, a, rot){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.globalAlpha = a; ctx.fillStyle = '#ffd77a'; ctx.strokeStyle = '#ffd77a'; ctx.lineWidth = 4;
+  ctx.shadowColor = 'rgba(255,170,40,.9)'; ctx.shadowBlur = 18;
+  const head = (hx, hy) => { ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.4); ctx.beginPath(); ctx.ellipse(0,0,11,8,0,0,TAU); ctx.fill(); ctx.restore(); };
+  if (kind === 0) { head(0, 0); ctx.beginPath(); ctx.moveTo(9, -3); ctx.lineTo(9, -46); ctx.quadraticCurveTo(14, -30, 26, -24); ctx.stroke(); }
+  else { head(-14, 4); head(16, -2); ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(-5, -42); ctx.moveTo(25, -5); ctx.lineTo(25, -48); ctx.stroke();
+         ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-5, -40); ctx.lineTo(25, -46); ctx.stroke();
+         if (kind === 2) { ctx.beginPath(); ctx.moveTo(-5, -28); ctx.lineTo(25, -34); ctx.stroke(); } }
+  ctx.restore();
+}
+
+function drawNotes(t){
+  notes.forEach(n => {
+    const b = bells[n.bell];
+    const p = frac(t / LOOP * 2 + n.ph);           // 4 s life, 2 cycles per loop
+    const x = b.x + b.dir * (p * 260) - b.dir * 20 + Math.sin(TAU * p * 2 + n.sway) * 25;
+    const y = b.y - p * 420 + Math.cos(TAU * p + n.sway) * 15;
+    const a = clamp(p * 6) * (1 - ease(clamp((p - .55) / .45)));
+    note(x, y, n.size * (0.6 + p * 0.7), n.kind, a, Math.sin(TAU * p + n.sway) * 0.35);
+  });
+}
+
+function drawConfetti(t){
+  ctx.save();
+  confetti.forEach(c => {
+    const p = frac(t / LOOP * c.sp + c.ph);
+    const y = -40 + p * (H + 80);
+    const x = c.x + Math.sin(TAU * (p * 2 + c.ph)) * c.sway;
+    const rot = c.rot + TAU * p * c.spin;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(Math.cos(TAU * p * c.spin * 2), 1);
+    ctx.globalAlpha = 0.85; ctx.fillStyle = c.c; ctx.fillRect(-c.w/2, -c.h/2, c.w, c.h);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+function drawStreaks(t){
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  streaks.forEach(s => {
+    const p = frac((t - s.off) / LOOP) * LOOP / 0.7;  // 0.7 s travel
+    if (p > 1) return;
+    const hx = s.x0 + (s.x1 - s.x0) * p, hy = s.y0 + (s.y1 - s.y0) * p;
+    const dx = s.x1 - s.x0, dy = s.y1 - s.y0, d = Math.hypot(dx, dy), tail = 380;
+    const tx = hx - dx / d * tail, ty = hy - dy / d * tail;
+    const g = ctx.createLinearGradient(tx, ty, hx, hy);
+    g.addColorStop(0, 'rgba(255,180,80,0)'); g.addColorStop(1, 'rgba(255,240,200,.95)');
+    ctx.strokeStyle = g; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(255,170,60,1)'; ctx.shadowBlur = 20;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+    star(hx, hy, 60, 0.9, p);
+  });
+  ctx.restore();
+}
+
+function roundRect(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+
+function drawFreeRing(t){
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 2; k++) {
+    const p = frac(t / 1 - k * 0.5);
+    const grow = p * 40;
+    ctx.strokeStyle = `rgba(255,205,110,${0.7 * (1 - p)})`; ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(255,180,60,1)'; ctx.shadowBlur = 16;
+    roundRect(ctx, 295 - grow, 437 - grow * .45, 490 + grow * 2, 70 + grow * .9, 35 + grow * .4); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function maskedSweep(t, cam){
+  // a diagonal light band that only shines on bright (gold / white) parts of the flyer
+  const period = 4, dur = 1.4, p = frac(t / period) * period / dur;
+  if (p > 1) return;
+  octx.setTransform(1,0,0,1,0,0); octx.globalCompositeOperation = 'source-over'; octx.clearRect(0,0,W,H);
+  const cx = -500 + p * (W + 1000);
+  octx.save(); octx.translate(cx, H / 2); octx.rotate(0.35);
+  const g = octx.createLinearGradient(-180, 0, 180, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,245,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  octx.fillStyle = g; octx.fillRect(-180, -2000, 360, 4000);
+  octx.restore();
+  octx.globalCompositeOperation = 'destination-in';
+  cam(octx); octx.drawImage(img.mask, 0, 0); octx.setTransform(1,0,0,1,0,0);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.75; ctx.drawImage(off, 0, 0); ctx.restore();
+}
+
+function neon(t){
+  // irregular neon flicker for the AURA logo
+  const n = Math.floor(t * 24);
+  let v = 0.75 + 0.25 * Math.sin(TAU * t * 1.5);
+  const tt = t % LOOP;
+  if ((tt > 2.9 && tt < 3.15) || (tt > 6.4 && tt < 6.55)) v *= hash(n) < .5 ? 0.15 : 1.1;
+  return v;
+}
+
+// ---------- frame ----------
+function render(t){
+  t = ((t % LOOP) + LOOP) % LOOP;
+  const kick = pulse(t, BEAT, 7);          // every beat
+  const down = pulse(t, 2, 3);             // every bar
+  const zoom = 1.018 + 0.012 * Math.sin(TAU * t / LOOP) + 0.008 * kick + 0.008 * down;
+  const panX = 6 * Math.sin(TAU * t / LOOP), panY = 8 * Math.cos(TAU * t / LOOP);
+  const shake = down * 3;
+  const cam = c => {
+    c.setTransform(1,0,0,1,0,0);
+    c.translate(W/2 + panX + shake * Math.sin(t * 90), H/2 + panY + shake * Math.cos(t * 77));
+    c.rotate(0.003 * Math.sin(TAU * t / 4)); c.scale(zoom, zoom); c.translate(-W/2, -H/2);
+  };
+
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
+
+  // base + layered elements under the camera
+  ctx.save(); cam(ctx);
+  ctx.drawImage(img.base, 0, 0, W, H);
+  // drums "hit" on every beat
+  const ds = 1 + 0.035 * kick;
+  ctx.save(); ctx.translate(545, 690); ctx.scale(ds, ds); ctx.translate(-545, -690);
+  ctx.drawImage(img.drums, 190, 470); ctx.restore();
+  // neon logo
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.55 * neon(t); ctx.drawImage(img.logo, 0, 0);
+  ctx.globalAlpha = 0.35 * neon(t + .37); ctx.drawImage(img.logo, 0, 0);
+  // title glow pulse
+  ctx.globalAlpha = 0.18 + 0.32 * kick + 0.2 * down; ctx.drawImage(img.title, 0, 0);
+  ctx.restore();
+
+  drawBeams(t);
+  drawBokeh(t);
+  maskedSweep(t, cam);
+  drawTrumpets(t);
+  drawFreeRing(t);
+  drawNotes(t);
+  drawStreaks(t);
+  drawGlints(t);
+  drawSparks(t);
+  drawConfetti(t);
+
+  // light leak
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  const lx = W * (0.5 + 0.7 * Math.sin(TAU * t / LOOP)), ly = H * (0.35 + 0.25 * Math.cos(TAU * t / LOOP));
+  const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, 700);
+  lg.addColorStop(0, 'rgba(255,120,60,.16)'); lg.addColorStop(.5, 'rgba(200,60,160,.07)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0,0,W,H);
+  // beat flash
+  ctx.fillStyle = `rgba(255,230,200,${0.07 * pulse(t, 4, 5)})`; ctx.fillRect(0,0,W,H);
+  ctx.restore();
+
+  // vignette
+  const v = ctx.createRadialGradient(W/2, H/2, H*0.32, W/2, H/2, H*0.72);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${0.45 + 0.1 * Math.sin(TAU * t / 2)})`);
+  ctx.fillStyle = v; ctx.fillRect(0,0,W,H);
+}
+
+window.renderAt = async t => { await ready; render(t); };
+window.assetsReady = ready;
+
+if (new URLSearchParams(location.search).has('capture')) {
+  document.body.classList.add('capture');
+} else {
+  ready.then(() => {
+    const t0 = performance.now();
+    const loop = now => { render((now - t0) / 1000); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+}
+</script>
+</body>
+</html>
