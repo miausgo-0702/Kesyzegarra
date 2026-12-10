@@ -255,6 +255,21 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.8.1
+
+- **Cambiar precios desde Compras.** En **Nueva compra** y al **Recibir** un pedido, cada producto
+  tiene **costo, margen y precio de venta**:
+  - si cambiás el costo y está marcado «mantener el margen», el precio de venta se recalcula solo
+    (con el redondeo elegido); también podés escribir el margen o el precio a mano;
+  - el precio anterior se ve tachado arriba del nuevo;
+  - con **Guardar y recibir** (o al recibir el pedido) los precios nuevos se aplican en todo el
+    sistema: productos, punto de venta, terminal, carritos abiertos, celulares y otras PCs. El
+    mayorista acompaña el cambio en la misma proporción. Queda en el historial de precios y ofrece
+    imprimir las etiquetas;
+  - en un **pedido** pregunta si actualizar los precios ya o cuando llegue la mercadería.
+- Botón **💲 Precios** en cada compra (y «Cambiar precios de venta» en su detalle): abre los
+  productos de esa compra para cambiar costo, margen, precio y mayorista, o aplicar un aumento %.
+
 ## Novedades 2.8.0
 
 - **Logo nuevo de Vendix** (la V con la flecha): en el menú, la Terminal de venta, la pantalla de

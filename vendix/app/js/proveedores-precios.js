@@ -47,9 +47,13 @@ const SupplierPrices = (() => {
     return out;
   };
 
+  /* opts.ids: en vez de los productos de un proveedor, estos productos (p. ej. los de una compra),
+     con opts.title y opts.reason (motivo en el historial de precios) */
   const open = (supplierId, opts = {}) => {
-    const sup = DB.get('suppliers', supplierId);
-    if (!sup) return U.toast('Proveedor no encontrado', 'err');
+    const sup = supplierId ? DB.get('suppliers', supplierId) : null;
+    const ids = Array.isArray(opts.ids) ? new Set(opts.ids) : null;
+    if (!sup && !ids) return U.toast('Proveedor no encontrado', 'err');
+    const who = sup ? sup.name : (opts.who || 'esta compra');
     const step0 = U.n(Prices.cfg().rounding);
     // Borrador: nada se guarda hasta «Guardar»
     const draft = new Map();        // id -> { cost, price, wholesalePrice }
@@ -58,7 +62,7 @@ const SupplierPrices = (() => {
     let notFound = [];              // renglones de la planilla sin producto
     let q = '';
 
-    const inList = () => DB.all('products').filter(p => (p.supplierId === supplierId && !unassign.has(p.id)) || assign.has(p.id))
+    const inList = () => DB.all('products').filter(p => ids ? ids.has(p.id) : (p.supplierId === supplierId && !unassign.has(p.id)) || assign.has(p.id))
       .sort((a, b) => String(a.name).localeCompare(String(b.name)));
     const val = (p, f) => { const d = draft.get(p.id); return d && f in d ? d[f] : U.n(p[f]); };
     const setv = (p, f, v) => {
@@ -72,7 +76,7 @@ const SupplierPrices = (() => {
     };
 
     U.modal({
-      title: `💲 Lista de precios · ${U.esc(sup.name)}`, size: 'xl',
+      title: opts.title || `💲 Lista de precios · ${U.esc(who)}`, size: 'xl',
       body: `
         <div class="pl-tools">
           <input id="plQ" type="search" placeholder="Buscar en la lista…" aria-label="Buscar en la lista">
@@ -85,7 +89,7 @@ const SupplierPrices = (() => {
         </div>
         <div class="pl-opts">
           <label><input type="checkbox" id="plKeep" checked> Al cambiar el costo, <b>mantener el margen</b> (sube o baja el precio de venta y el mayorista)</label>
-          <span class="pl-actions">
+          <span class="pl-actions"${ids ? ' hidden' : ''}>
             <button class="btn sm" id="plFile" type="button">📥 Cargar lista del proveedor (Excel / CSV)</button>
             <input type="file" id="plFileIn" accept=".xlsx,.xls,.csv,.ods,.txt" hidden>
             <button class="btn sm" id="plAdd" type="button">＋ Agregar productos</button>
@@ -125,7 +129,7 @@ const SupplierPrices = (() => {
             <td class="num">${was('price')}<input class="pl-in${cls('price')}" data-f="price" type="number" min="0" step="0.01" value="${val(p, 'price')}" aria-label="Precio de venta de ${U.esc(p.name)}"></td>
             <td class="num">${was('wholesalePrice')}<input class="pl-in${cls('wholesalePrice')}" data-f="wholesalePrice" type="number" min="0" step="0.01" value="${val(p, 'wholesalePrice') || ''}" placeholder="—" aria-label="Precio mayorista de ${U.esc(p.name)}"></td>
             <td class="num">${U.dec(p.stock, 0)}</td>
-            <td><button class="btn sm ghost" data-unassign="${p.id}" title="Quitar de este proveedor" aria-label="Quitar ${U.esc(p.name)} de este proveedor">✕</button></td></tr>`;
+            <td>${ids ? '' : `<button class="btn sm ghost" data-unassign="${p.id}" title="Quitar de este proveedor" aria-label="Quitar ${U.esc(p.name)} de este proveedor">✕</button>`}</td></tr>`;
         };
 
         const paint = () => {
@@ -135,7 +139,7 @@ const SupplierPrices = (() => {
           $('#plInfo').innerHTML = notFound.length ? `<div class="term-note pl-nf"><b>${notFound.length} renglones de la planilla no coinciden con ningún producto</b> (se buscó por código de barras, código y nombre):
             <span class="muted">${notFound.slice(0, 12).map(U.esc).join(' · ')}${notFound.length > 12 ? ' …' : ''}</span></div>` : '';
           const n = pending();
-          $('#plSum').innerHTML = n ? `<b>${n}</b> producto${n === 1 ? '' : 's'} con cambios sin guardar` : `<span class="muted">${inList().length} productos de ${U.esc(sup.name)}</span>`;
+          $('#plSum').innerHTML = n ? `<b>${n}</b> producto${n === 1 ? '' : 's'} con cambios sin guardar` : `<span class="muted">${inList().length} productos de ${U.esc(who)}</span>`;
           $('#plSave').disabled = !n;
           bindRows();
         };
@@ -155,7 +159,7 @@ const SupplierPrices = (() => {
           });
           bindRows(); summary();
         };
-        const summary = () => { const n = pending(); $('#plSum').innerHTML = n ? `<b>${n}</b> producto${n === 1 ? '' : 's'} con cambios sin guardar` : `<span class="muted">${inList().length} productos de ${U.esc(sup.name)}</span>`; $('#plSave').disabled = !n; };
+        const summary = () => { const n = pending(); $('#plSum').innerHTML = n ? `<b>${n}</b> producto${n === 1 ? '' : 's'} con cambios sin guardar` : `<span class="muted">${inList().length} productos de ${U.esc(who)}</span>`; $('#plSave').disabled = !n; };
 
         const bindRows = () => {
           el.querySelectorAll('#plBody .pl-in').forEach(inp => {
@@ -227,14 +231,14 @@ const SupplierPrices = (() => {
 
         $('#plSave').onclick = async () => {
           const n = pending();
-          if (!(await U.confirm('Guardar lista de precios', `Se actualizan <b>${n}</b> productos de <b>${U.esc(sup.name)}</b>. El cambio se ve al instante en todo el sistema: productos, punto de venta, terminal (también en los carritos abiertos), celulares y las otras PCs. Queda en el historial de precios.`, 'Guardar y actualizar'))) return;
+          if (!(await U.confirm('Guardar lista de precios', `Se actualizan <b>${n}</b> productos de <b>${U.esc(who)}</b>. El cambio se ve al instante en todo el sistema: productos, punto de venta, terminal (también en los carritos abiertos), celulares y las otras PCs. Queda en el historial de precios.`, 'Guardar y actualizar'))) return;
           const at = U.now();
           assign.forEach(id => { const p = DB.get('products', id); if (p) { p.supplierId = supplierId; p.updatedAt = at; } });
           unassign.forEach(id => { const p = DB.get('products', id); if (p && p.supplierId === supplierId) { p.supplierId = ''; p.updatedAt = at; } });
-          const changed = Prices.apply([...draft.entries()].map(([id, changes]) => ({ id, changes })), 'Lista de precios · ' + sup.name);
+          const changed = Prices.apply([...draft.entries()].map(([id, changes]) => ({ id, changes })), opts.reason || ('Lista de precios · ' + who));
           DB.save();
-          sup.priceListAt = at; DB.update('suppliers', sup.id, { priceListAt: at });
-          DB.log('Proveedores', `Lista de precios de ${sup.name}: ${changed.length} productos con precio nuevo${assign.size ? `, ${assign.size} sumados` : ''}${unassign.size ? `, ${unassign.size} quitados` : ''}`);
+          if (sup) { sup.priceListAt = at; DB.update('suppliers', sup.id, { priceListAt: at }); }
+          DB.log(sup ? 'Proveedores' : 'Precios', `${sup ? 'Lista de precios de ' + sup.name : (opts.reason || 'Precios')}: ${changed.length} productos con precio nuevo${assign.size ? `, ${assign.size} sumados` : ''}${unassign.size ? `, ${unassign.size} quitados` : ''}`);
           close();
           U.toast(`Listo: ${changed.length} productos con precio nuevo en todo el sistema`, 'ok');
           if (typeof App !== 'undefined') App.render();
