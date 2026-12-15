@@ -255,6 +255,17 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.8.2
+
+- **Corregido «Error al guardar: almacenamiento lleno»** (sobre todo en el celular). El navegador
+  del celular guarda unos 5 MB y las fotos de productos y el logo se guardaban a tamaño completo
+  (2 a 5 MB cada una):
+  - las fotos y el logo nuevos se achican al cargarlos (una foto de 5 MB queda en unos 20 KB);
+  - las fotos grandes que ya estaban se achican solas al abrir VendiX (una sola vez);
+  - en modo red (celular o PC conectados al servidor) los datos se guardan en el servidor: si al
+    navegador no le alcanza el espacio para su copia, se deja de usar esa copia sin mostrar error.
+  Los cambios que daban el error igual se habían guardado en el servidor.
+
 ## Novedades 2.8.1
 
 - **Cambiar precios desde Compras.** En **Nueva compra** y al **Recibir** un pedido, cada producto

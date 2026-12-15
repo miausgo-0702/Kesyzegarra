@@ -246,7 +246,7 @@ App.register('config', {
       };
       b.querySelector('#logoFile').onchange = e => {
         const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = () => { biz.logo = r.result; DB.save(); U.toast('Logo guardado', 'ok'); draw(); }; r.readAsDataURL(f);
+        U.shrinkImage(f, 480, 0.88).then(d => { if (!d) return U.toast('No se pudo leer la imagen', 'err'); biz.logo = d; DB.save(); U.toast('Logo guardado', 'ok'); draw(); });
       };
       b.querySelector('#delLogo').onclick = () => { biz.logo = ''; DB.save(); draw(); };
     };

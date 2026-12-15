@@ -134,7 +134,9 @@ const DB = (() => {
   const load = () => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (!raw) { state = seed(); save(); }
+      // Equipo en modo red que se quedó sin espacio: no tiene copia local, los datos vienen del servidor
+      if (!raw && localStorage.getItem(KEY + '_red')) state = blank();
+      else if (!raw) { state = seed(); save(); }
       else {
         state = JSON.parse(raw);
         const b = blank();
@@ -158,9 +160,32 @@ const DB = (() => {
     changeTimer = setTimeout(() => { try { window.dispatchEvent(new CustomEvent('vendix:data')); } catch (e) { } }, 250);
   };
 
+  /* Copia en este navegador. En modo red el servidor guarda todo: si el navegador (sobre todo el
+     del celular, que guarda unos 5 MB) no tiene lugar, se deja de usar la copia local sin molestar. */
+  let cacheOff = false, quotaWarned = 0;
+  const writeCache = () => {
+    if (cacheOff) return true;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      if (shared) { try { localStorage.removeItem(KEY + '_red'); } catch (e) { } }
+      return true;
+    } catch (e) {
+      if (shared) {
+        cacheOff = true;
+        try { localStorage.removeItem(KEY); localStorage.setItem(KEY + '_red', '1'); } catch (x) { }
+        console.warn('VendiX: sin espacio para la copia local; los datos se guardan en el servidor');
+        return true;
+      }
+      if (Date.now() - quotaWarned > 60000) {
+        quotaWarned = Date.now();
+        U.toast('Este navegador se quedó sin espacio para guardar. Achicá o quitá fotos grandes de productos y hacé un respaldo; si podés, abrí VendiX con el ícono del Escritorio (así guarda en la PC).', 'err');
+      }
+      return false;
+    }
+  };
+
   const save = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { U.toast('Error al guardar: almacenamiento lleno', 'err'); }
+    writeCache();
     if (shared && ready) schedulePush();
     notifyChange();
   };
@@ -280,7 +305,7 @@ const DB = (() => {
         });
       } else if (status !== 401) U.toast('No se pudo guardar: ' + (j.error || 'error del servidor'), 'err');
     } catch (e) {
-      U.toast('Servidor no disponible · datos guardados en esta PC', 'warn');
+      U.toast(cacheOff ? 'Sin conexión con el servidor · el cambio se guarda cuando vuelva (no cierres esta pantalla)' : 'Servidor no disponible · datos guardados en esta PC', 'warn');
     } finally {
       pushing = false;
       if (pendingPush) { pendingPush = false; setTimeout(pushNow, 100); }
@@ -300,7 +325,7 @@ const DB = (() => {
     state = dirty ? merge(base, state, remote) : remote;
     base = U.clone(remote);
     rev = remoteRev;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { }
+    writeCache();
     if (dirty) {
       schedulePush();
       if (!silent) U.toast('Se combinaron tus cambios con los de otra PC', 'info');
@@ -476,6 +501,31 @@ const DB = (() => {
     p.venc = p.venc.filter(l => !filter(l)); p.updatedAt = U.now(); save();
   };
 
+  /* Achica las fotos de productos y el logo que se guardaron a tamaño completo (versiones
+     anteriores a la 2.8.2). Una sola vez por sesión; en modo red espera a que haya un usuario. */
+  let compacting = false;
+  const compactImages = async (tries = 0) => {
+    if (compacting || typeof U.shrinkImage !== 'function') return 0;
+    if (shared && !me) { if (tries < 30) setTimeout(() => compactImages(tries + 1), 10000); return 0; }
+    compacting = true;
+    let n = 0;
+    try {
+      for (const p of state.products) {
+        if (typeof p.image === 'string' && p.image.startsWith('data:') && p.image.length > 60000) {
+          const small = await U.shrinkImage(p.image, 320);
+          if (small && small.length < p.image.length) { p.image = small; p.updatedAt = U.now(); n++; }
+        }
+      }
+      const b = state.meta.business;
+      if (typeof b.logo === 'string' && b.logo.startsWith('data:') && b.logo.length > 120000) {
+        const small = await U.shrinkImage(b.logo, 480, 0.88);
+        if (small && small.length < b.logo.length) { b.logo = small; n++; }
+      }
+      if (n) { save(); console.info('VendiX: se achicaron ' + n + ' imágenes'); }
+    } catch (e) { console.warn(e); }
+    return n;
+  };
+
   const log = (action, detail) => {
     state.logs.unshift({ id: U.uid('log'), date: U.now(), action, detail });
     if (state.logs.length > 500) state.logs.length = 500;
@@ -486,6 +536,6 @@ const DB = (() => {
     KEY, get state() { return state; }, get shared() { return shared; }, get rev() { return rev; }, get ready() { return ready; },
     get me() { return me; }, set me(v) { me = v; }, set onAuthLost(fn) { onAuthLost = fn; }, get version() { return version; },
     blank, seed, load, save, reset, replace, all, get, add, update, remove, findProduct,
-    categoryName, supplierName, next, stock, addVenc, removeVenc, trimVenc, log, initRemote: () => (initP = initP || initRemote()), whenReady, api, merge, pushNow, pull
+    categoryName, supplierName, next, stock, addVenc, removeVenc, trimVenc, log, compactImages, initRemote: () => (initP = initP || initRemote()), whenReady, api, merge, pushNow, pull
   };
 })();

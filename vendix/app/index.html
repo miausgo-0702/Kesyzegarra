@@ -30,7 +30,7 @@
   <script src="vendor/xlsx.full.min.js"></script>
 
   <!-- Núcleo -->
-  <script src="js/utils.js?v=4"></script>
+  <script src="js/utils.js?v=5"></script>
   <script src="js/qr.js?v=1"></script>
   <script src="js/barcode.js?v=1"></script>
   <script src="js/precios.js?v=2"></script>
@@ -39,7 +39,7 @@
   <script src="js/ventas-core.js?v=3"></script>
   <script src="js/carrito.js?v=3"></script>
   <script src="js/migracion.js?v=2"></script>
-  <script src="js/db.js?v=13"></script>
+  <script src="js/db.js?v=14"></script>
   <script src="js/auth.js?v=12"></script>
   <script src="js/app.js?v=15"></script>
   <script src="js/ai.js?v=6"></script>
@@ -53,7 +53,7 @@
   <script src="js/modules/dashboard.js?v=6"></script>
   <script src="js/modules/ventas.js?v=8"></script>
   <script src="js/modules/terminal.js?v=16"></script>
-  <script src="js/modules/productos.js?v=3"></script>
+  <script src="js/modules/productos.js?v=4"></script>
   <script src="js/modules/compras.js?v=5"></script>
   <script src="js/modules/vencimientos.js?v=1"></script>
   <script src="js/modules/remitos.js?v=2"></script>
@@ -62,7 +62,7 @@
   <script src="js/modules/finanzas-analisis.js?v=1"></script>
   <script src="js/modules/entidades.js?v=3"></script>
   <script src="js/modules/importar.js"></script>
-  <script src="js/modules/config.js?v=8"></script>
+  <script src="js/modules/config.js?v=9"></script>
   <script src="js/modules/usuarios.js?v=2"></script>
   <script src="js/modules/caja.js?v=5"></script>
   <script src="js/modules/envivo.js?v=1"></script>
@@ -87,6 +87,7 @@
         Auth.guard();
         App.render();
         AI.checkLowStock();
+        setTimeout(function () { DB.compactImages(); }, 4000);
       });
     })();
   </script>

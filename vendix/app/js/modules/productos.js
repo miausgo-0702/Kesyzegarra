@@ -117,7 +117,7 @@ App.register('productos', {
           };
           el.querySelector('#imageFile').onchange = e => {
             const f = e.target.files[0]; if (!f) return;
-            const r = new FileReader(); r.onload = () => { el.querySelector('#image').value = r.result; }; r.readAsDataURL(f);
+            U.shrinkImage(f, 320).then(d => { el.querySelector('#image').value = d; });
           };
 
           /* Tipo de venta: por peso (con código de balanza) o con receta (ingredientes) */

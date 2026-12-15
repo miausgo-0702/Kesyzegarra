@@ -108,6 +108,35 @@ const U = (() => {
     if (ext === 'csv' || ext === 'txt') rd.readAsArrayBuffer(file); else rd.readAsArrayBuffer(file);
   });
 
+  /* ---------- Imágenes livianas (2.8.2) ----------
+     Una foto del celular pesa 2 a 5 MB y el navegador guarda unos 5 MB en total: las fotos de
+     productos y el logo se achican (lado mayor `max` px, JPEG) antes de guardarlas.
+     Acepta un File o un data URL; si no se puede, devuelve el original. */
+  const shrinkImage = (src, max = 320, quality = 0.82) => new Promise((resolve) => {
+    const done = (v) => resolve(v);
+    const go = (url, original) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) return done(original);
+          const k = Math.min(1, max / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(img, 0, 0, cw, ch);
+          const out = c.toDataURL('image/jpeg', quality);
+          done(out && out.length < String(original).length ? out : original);
+        } catch (e) { done(original); }
+      };
+      img.onerror = () => done(original);
+      img.src = url;
+    };
+    if (typeof src === 'string') return go(src, src);
+    const r = new FileReader();
+    r.onload = () => go(r.result, r.result);
+    r.onerror = () => done('');
+    r.readAsDataURL(src);
+  });
+
   /* ---------- Modal ---------- */
   let modalStack = [];
   const modal = (opt) => {
@@ -225,5 +254,5 @@ const U = (() => {
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
-  return { uid, esc, n, money, dec, parseDate, date, today, now, localDay, download, toCSV, parseCSV, exportCSV, exportXLSX, readTable, modal, confirm, toast, printHTML, ticket, normalize, hash, clone };
+  return { shrinkImage, uid, esc, n, money, dec, parseDate, date, today, now, localDay, download, toCSV, parseCSV, exportCSV, exportXLSX, readTable, modal, confirm, toast, printHTML, ticket, normalize, hash, clone };
 })();
