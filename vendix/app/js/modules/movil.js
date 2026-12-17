@@ -64,6 +64,9 @@ App.register('movil', {
                 ? `Usás tu <b>link fijo</b> (${U.esc(info.fixedUrl)}): es siempre el mismo.`
                 : `Si la PC se reinicia y el link cambia, el celular que ya entró una vez <b>se reconecta solo</b> al link nuevo (también desde el ícono de la pantalla de inicio). Solo hay que escanear este QR una vez por celular.`}
             </div>` : ''}
+            ${via === 'lan' && url && !useHttps() ? `<div class="term-note" style="margin-top:12px;text-align:left">
+              🔌 <b>Para que el celular siga funcionando sin la PC</b> (corte de luz, PC apagada), abrilo una vez con
+              <b>«Desde cualquier lugar»</b>: por el link del Wi-Fi (http) el navegador no deja guardar el programa en el celular.</div>` : ''}
             ${warn ? `<div class="term-note" style="margin-top:12px;text-align:left;border-color:#f3c2c2;background:var(--red-soft)">${warn}</div>` : ''}
             ${firstTime}
           </div></div>

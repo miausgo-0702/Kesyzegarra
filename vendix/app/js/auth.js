@@ -173,10 +173,17 @@ const Auth = (() => {
           busy = true;
           try {
             await DB.whenReady();
-            if (DB.shared) {
+            if (DB.shared && !DB.online) {
+              // Sin conexión con la PC: se entra con la huella del PIN guardada en este equipo
+              u = allUsers().find(x => U.normalize(x.username || x.name).replace(/[^a-z0-9]/g, '') === U.normalize(username).replace(/[^a-z0-9]/g, '') && x.active !== false);
+              if (!u || !DB.checkVerifier(username, U.hash(pin))) return fail(u ? 'Usuario o PIN incorrecto' : 'Sin conexión con la PC: solo pueden entrar los usuarios que ya ingresaron antes en este equipo');
+              DB.me = u.id;
+            } else if (DB.shared) {
               const { j } = await DB.api('/api/login', { method: 'POST', body: { username, pin: U.hash(pin), remember } });
               if (!j.ok) return fail(j.error);
+              if (j.token) DB.setSessionToken(j.token);
               if (!(await DB.pull(true)) || !(u = current())) return fail('No se pudieron cargar los datos del servidor');
+              DB.setVerifier(username, U.hash(pin));
             } else {
               u = allUsers().find(x => U.normalize(x.username || x.name) === U.normalize(username) && x.active !== false);
               if (!u || U.hash(pin) !== u.pinHash) return fail();
@@ -233,8 +240,10 @@ const Auth = (() => {
     log('Cerró sesión', u ? (u.username || u.name) : '');
     clearSession();
     if (DB.shared) {
-      await DB.pushNow();
-      try { await DB.api('/api/logout', { method: 'POST' }); } catch (e) { }
+      if (DB.online) {
+        await DB.pushNow();
+        try { await DB.api('/api/logout', { method: 'POST' }); } catch (e) { }
+      }
       DB.me = null;
     }
     if (typeof App !== 'undefined') App.go('dashboard');

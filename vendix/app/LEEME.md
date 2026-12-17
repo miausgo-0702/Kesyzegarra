@@ -255,6 +255,27 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.9.0 · Funciona aunque se corte la luz
+
+- **El celular y cada PC funcionan solos, sin la PC principal.** Si se corta la luz, se apaga la PC
+  o se cae internet, VendiX sigue abriendo y funcionando en el celular (o en otra PC) con los datos
+  guardados en ese mismo equipo: vender, cobrar, cargar vencimientos, cambiar precios, etc.
+  - Abajo aparece **«Sin conexión con la PC · N cambios esperando»**.
+  - Se puede **entrar con el PIN sin conexión** (el usuario tiene que haber entrado antes en ese
+    equipo con conexión).
+  - **Cuando vuelve la luz**, el equipo encuentra la PC solo (aunque el link de internet haya
+    cambiado), combina lo que se hizo en el celular con lo que se hizo en la PC y lo envía. Si dos
+    equipos usaron el mismo número de comprobante, uno pasa al siguiente y avisa.
+  - El celular tiene que haber abierto VendiX **una vez con conexión, por «Desde cualquier lugar»**
+    (https) después de esta actualización. Por el link del Wi-Fi (http) el navegador no deja guardar
+    el programa.
+- **La PC, a prueba de cortes**: los datos se escriben primero en un archivo aparte, forzado al
+  disco, y recién después reemplazan al anterior, que queda como copia (`datos\kiosco-compartido.bak.json`).
+  Si al volver la luz el archivo quedó dañado, VendiX arranca con la copia (nunca con los datos en
+  blanco). Además guarda una copia por día de las últimas 2 semanas en `datos\respaldos-auto`.
+- Recomendado: una **UPS** (batería) para la PC y el router, y activar **«Encender VendiX al prender
+  la PC»** en Acceso móvil, así arranca solo cuando vuelve la luz.
+
 ## Novedades 2.8.2
 
 - **Corregido «Error al guardar: almacenamiento lleno»** (sobre todo en el celular). El navegador

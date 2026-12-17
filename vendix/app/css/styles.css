@@ -1255,3 +1255,9 @@ img.term-logo,:root[data-tema] img.term-logo,:root[data-terminal] body.term-mode
 .cp-opts .muted{font-size:12px}
 .cp-table .pl-in{width:104px}
 .cp-table td{vertical-align:middle}
+
+/* ---------- Sin conexión con la PC (2.9.0) ---------- */
+.net-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;align-items:center;gap:1px;max-width:calc(100vw - 32px);padding:8px 16px;border-radius:999px;background:#7c2d12;color:#fff;font-size:12.5px;text-align:center;box-shadow:0 10px 26px -10px rgba(0,0,0,.55);pointer-events:none}
+.net-pill b{font-size:13px}.net-pill span{opacity:.9}
+.net-pill[hidden]{display:none}
+body.term-mode .net-pill{bottom:auto;top:10px}

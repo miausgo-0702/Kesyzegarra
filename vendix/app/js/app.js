@@ -46,13 +46,23 @@ const App = (() => {
   function updateSync() {
     const el = document.getElementById('syncMode');
     const btn = document.getElementById('syncBtn');
-    if (el) el.innerHTML = DB.shared
-      ? '<span style="color:#38bdf8">●</span> Modo red · datos compartidos'
-      : '<span style="color:#22c55e">●</span> Datos guardados localmente';
-    if (btn) btn.style.display = DB.shared ? '' : 'none';
+    const off = DB.shared && !DB.online, n = off ? DB.pending() : 0;
+    if (el) el.innerHTML = off
+      ? `<span style="color:#f59e0b">●</span> Sin conexión con la PC · ${n ? `${n} cambio${n === 1 ? '' : 's'} guardado${n === 1 ? '' : 's'} acá` : 'trabajando en este equipo'}`
+      : DB.shared
+        ? '<span style="color:#38bdf8">●</span> Modo red · datos compartidos'
+        : '<span style="color:#22c55e">●</span> Datos guardados localmente';
+    if (btn) btn.style.display = DB.shared && !off ? '' : 'none';
+    // Aviso visible también en el celular (el menú está oculto)
+    let pill = document.getElementById('netPill');
+    if (!pill) { pill = document.createElement('div'); pill.id = 'netPill'; pill.className = 'net-pill'; pill.setAttribute('role', 'status'); document.body.appendChild(pill); }
+    pill.hidden = !off;
+    if (off) pill.innerHTML = `<b>Sin conexión con la PC</b><span>${n ? `${n} cambio${n === 1 ? '' : 's'} esperando · se envía${n === 1 ? '' : 'n'} solo${n === 1 ? '' : 's'} al volver` : 'VendiX sigue funcionando en este equipo'}</span>`;
     const mob = document.getElementById('btnMobile');
     if (mob) mob.style.display = DB.shared && Auth.can('module:movil') ? '' : 'none';
   }
+
+  window.addEventListener('vendix:net', () => updateSync());
 
   const render = () => {
     if (!Auth.current()) { Auth.guard(); return; }

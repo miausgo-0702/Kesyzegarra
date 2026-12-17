@@ -149,3 +149,25 @@ se reinicia. Para no tener que volver a escanear el QR:
 
 Con un **link fijo propio** (token de un túnel de Cloudflare + dominio, en Acceso móvil) el link no
 cambia y esto no hace falta. Configuración en `datos/online.json` (`enabled`, `token`, `fixedUrl`).
+
+## Funcionamiento sin conexión (2.9.0)
+
+Cada equipo trabaja aunque la PC principal (servidor) no responda:
+
+- `sw.js` guarda el programa completo (lee `index.html` y guarda cada archivo con su `?v=`).
+  Navegación y archivos: primero la red, si no responde lo guardado. `/api/` va siempre a la red.
+  Solo en contextos seguros: https (link de internet / link fijo) y `localhost`; no en el Wi-Fi por http.
+- `db.js` guarda en IndexedDB (`vendix` › `kv` › `equipo`): estado, `base` (último estado acordado con
+  la PC), `rev`, `apiBase`, clave de acceso, token de sesión, usuario y huellas de PIN para ingresar sin
+  conexión (`U.hash(U.hash(pin), 'vx-off-' + usuario)`).
+- Sin respuesta de la PC: `online = false`, se sigue trabajando y se guarda en IndexedDB. Cada 10 s se
+  busca la PC: el mismo origen, el último `apiBase` y el link nuevo del canal cifrado (ntfy).
+- Al volver: `GET /api/state` y `merge(base, local, remoto)` (registro por registro; stock y saldos se
+  suman; números de comprobante repetidos se corren), luego `POST /api/state`.
+- Si la PC volvió con otro link, el equipo sincroniza desde el link viejo con CORS y encabezados
+  `X-Vendix-Key` / `X-Vendix-Session` (nunca cookies de otro sitio) y, ya sin pendientes, pasa al link
+  nuevo con `?k=` y `#vxs=<sesión>` (el fragmento no llega al servidor).
+- `serve.ps1`: guardado atómico (`kiosco-tmp.json` con flush a disco + `File.Replace` dejando
+  `kiosco-compartido.bak.json`), lectura con recuperación (datos → tmp → bak), copia diaria en
+  `datos/respaldos-auto` (14 días) y nunca crea un estado vacío sobre un archivo que no pudo leer
+  (lo guarda como `kiosco-danado-*.json`).

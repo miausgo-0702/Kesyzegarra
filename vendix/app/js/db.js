@@ -7,6 +7,41 @@ const DB = (() => {
   let shared = false, rev = 0, ready = false, pushing = false;
   let pushTimer = null, pendingPush = false, pollTimer = null;
   let me = null, base = null, initP = null, onAuthLost = null;
+  /* Funcionamiento sin conexión (2.9.0): si la PC (servidor) no responde —se cortó la luz, se apagó,
+     no hay internet— este equipo sigue trabajando con sus propios datos (IndexedDB) y, cuando la PC
+     vuelve, combina lo que se hizo acá con lo que se hizo allá y lo envía solo. */
+  let online = false, apiBase = '', netKey = '', netSess = '', verif = {}, offlineSince = 0, offlineWarned = false;
+  // Credenciales que trae el link (?k= clave de acceso, #vxs= sesión al pasar de un link viejo a uno nuevo)
+  try {
+    const q = new URLSearchParams(location.search); if (q.get('k')) netKey = q.get('k');
+    const m = /(?:^#|&)vxs=([A-Za-z0-9]+)/.exec(location.hash || '');
+    if (m) { netSess = m[1]; history.replaceState(null, '', location.pathname + location.search); }
+  } catch (e) { }
+
+  /* ---------- IndexedDB: los datos de este equipo (mucho más lugar que localStorage) ---------- */
+  const IDB = (() => {
+    let dbp = null;
+    const open = () => dbp = dbp || new Promise((res, rej) => {
+      if (!window.indexedDB) return rej(new Error('sin IndexedDB'));
+      const r = indexedDB.open('vendix', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    const get = async (k) => { const db = await open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+    const set = async (k, v) => { const db = await open(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); };
+    return { get, set };
+  })();
+  let persistTimer = null, persistBusy = Promise.resolve();
+  const persistNow = () => {
+    clearTimeout(persistTimer); persistTimer = null;
+    const rec = { mode: shared ? 'red' : 'local', savedAt: Date.now(), state, base, rev, apiBase, key: netKey, sess: netSess, me, verif };
+    persistBusy = persistBusy.then(() => IDB.set('equipo', rec)).catch(e => console.warn('VendiX: no se pudo guardar en este equipo', e));
+    try { localStorage.setItem(KEY + '_t', String(rec.savedAt)); } catch (e) { }
+    return persistBusy;
+  };
+  const persist = () => { if (!persistTimer) persistTimer = setTimeout(persistNow, 300); };
+  window.addEventListener('pagehide', () => { if (persistTimer) persistNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && persistTimer) persistNow(); });
 
   const collections = ['products', 'categories', 'suppliers', 'customers', 'purchases', 'sales', 'remitos', 'movements', 'users', 'logs', 'priceHistory', 'cashSessions', 'expenses'];
 
@@ -164,19 +199,21 @@ const DB = (() => {
      del celular, que guarda unos 5 MB) no tiene lugar, se deja de usar la copia local sin molestar. */
   let cacheOff = false, quotaWarned = 0;
   const writeCache = () => {
+    persist();
     if (cacheOff) return true;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
       if (shared) { try { localStorage.removeItem(KEY + '_red'); } catch (e) { } }
       return true;
     } catch (e) {
-      if (shared) {
+      if (shared || window.indexedDB) {
+        // los datos quedan en IndexedDB (y en la PC, en modo red): la copia chica no hace falta
         cacheOff = true;
         try { localStorage.removeItem(KEY); localStorage.setItem(KEY + '_red', '1'); } catch (x) { }
         console.warn('VendiX: sin espacio para la copia local; los datos se guardan en el servidor');
         return true;
       }
-      if (Date.now() - quotaWarned > 60000) {
+      if (!window.indexedDB && Date.now() - quotaWarned > 60000) {
         quotaWarned = Date.now();
         U.toast('Este navegador se quedó sin espacio para guardar. Achicá o quitá fotos grandes de productos y hacé un respaldo; si podés, abrí VendiX con el ícono del Escritorio (así guarda en la PC).', 'err');
       }
@@ -186,7 +223,8 @@ const DB = (() => {
 
   const save = () => {
     writeCache();
-    if (shared && ready) schedulePush();
+    if (shared && ready && online) schedulePush();
+    else if (shared && ready) notifyNet();
     notifyChange();
   };
 
@@ -206,13 +244,19 @@ const DB = (() => {
   };
 
   /* Llamada a la API; un 401 significa que la sesión de usuario venció en el servidor */
+  const authHeaders = () => {
+    const h = {};
+    if (netKey) h['X-Vendix-Key'] = netKey;
+    if (netSess) h['X-Vendix-Session'] = netSess;
+    return h;
+  };
   const api = async (path, opts = {}) => {
-    const init = { cache: 'no-store', method: opts.method || 'GET' };
+    const init = { cache: 'no-store', method: opts.method || 'GET', headers: authHeaders() };
     if (opts.body !== undefined) {
-      init.headers = { 'Content-Type': 'application/json' };
+      init.headers['Content-Type'] = 'application/json';
       init.body = typeof opts.body === 'string' ? opts.body : JSON.stringify(opts.body);
     }
-    const res = await fetch(path, init);
+    const res = await fetch(apiBase + path, init);
     let j = null;
     try { j = await res.json(); } catch (e) { }
     if (res.status === 401 && path !== '/api/login' && me) {
@@ -285,7 +329,7 @@ const DB = (() => {
   };
 
   const pushNow = async () => {
-    if (!shared || !me) return;
+    if (!shared || !me || !online) return;
     if (pushing) { pendingPush = true; return; }
     pushing = true;
     try {
@@ -303,9 +347,11 @@ const DB = (() => {
           if (cur && cur.pinHash === u.pinHash) delete cur.pinHash;
           delete u.pinHash;
         });
+        persist(); notifyNet();
+        if (moveAfterSync) moveToServer();
       } else if (status !== 401) U.toast('No se pudo guardar: ' + (j.error || 'error del servidor'), 'err');
     } catch (e) {
-      U.toast(cacheOff ? 'Sin conexión con el servidor · el cambio se guarda cuando vuelva (no cierres esta pantalla)' : 'Servidor no disponible · datos guardados en esta PC', 'warn');
+      goOffline();
     } finally {
       pushing = false;
       if (pendingPush) { pendingPush = false; setTimeout(pushNow, 100); }
@@ -325,7 +371,7 @@ const DB = (() => {
     state = dirty ? merge(base, state, remote) : remote;
     base = U.clone(remote);
     rev = remoteRev;
-    writeCache();
+    writeCache(); notifyNet();
     if (dirty) {
       schedulePush();
       if (!silent) U.toast('Se combinaron tus cambios con los de otra PC', 'info');
@@ -347,23 +393,149 @@ const DB = (() => {
     return false;
   };
 
+  /* ---------- Conexión con la PC (servidor) y funcionamiento sin conexión ---------- */
+  const isCross = () => !!apiBase && apiBase !== location.origin;
+  let moveAfterSync = false;
+  const tryBase = async (b, ms = 5000) => {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), ms) : null;
+    try {
+      const r = await fetch(b + '/api/ping', { cache: 'no-store', headers: authHeaders(), signal: ctl ? ctl.signal : undefined });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j && j.shared ? { base: b, ping: j } : null;
+    } catch (e) { return null; } finally { if (t) clearTimeout(t); }
+  };
+  // Link nuevo de la PC (cuando se reinició y el link de internet cambió): canal cifrado de reconexión
+  const relayUrls = async () => {
+    let r = {};
+    try { r = JSON.parse(localStorage.getItem('vx_reconexion') || '{}') || {}; } catch (e) { }
+    const key = netKey || r.key;
+    if (!r.topic || !key || !(window.crypto && crypto.subtle)) return [];
+    try {
+      const res = await fetch('https://ntfy.sh/' + encodeURIComponent(r.topic) + '/json?poll=1&since=all', { cache: 'no-store' });
+      if (!res.ok) return [];
+      const kb = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('vendix:' + key));
+      const ck = await crypto.subtle.importKey('raw', kb, { name: 'AES-CBC' }, false, ['decrypt']);
+      const out = [];
+      for (const line of (await res.text()).split('\n').filter(Boolean)) {
+        try {
+          const m = JSON.parse(line); if (m.event !== 'message' || !m.message) continue;
+          const raw = Uint8Array.from(atob(m.message.trim()), c => c.charCodeAt(0));
+          const d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-CBC', iv: raw.slice(0, 16) }, ck, raw.slice(16))));
+          if (d && /^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(d.u)) out.push({ u: d.u.replace(/\/+$/, ''), t: m.time || 0 });
+        } catch (e) { /* mensaje ajeno */ }
+      }
+      return out.sort((x, y) => y.t - x.t).map(x => x.u).filter((u, i, arr) => arr.indexOf(u) === i);
+    } catch (e) { return []; }
+  };
+  const findServer = async (withRelay) => {
+    const tried = new Set();
+    for (const b of ['', apiBase]) {
+      if (tried.has(b) || (b && b === location.origin)) continue;
+      tried.add(b);
+      const ok = await tryBase(b); if (ok) return ok;
+    }
+    if (withRelay) for (const u of await relayUrls()) {
+      if (u === location.origin || tried.has(u)) continue;
+      tried.add(u);
+      const ok = await tryBase(u); if (ok) return ok;
+    }
+    return null;
+  };
+
+  /* Cuántos registros cambió este equipo y todavía no llegaron a la PC */
+  const pending = () => {
+    if (!shared || !base) return 0;
+    let n = 0;
+    collections.forEach(c => {
+      const bm = new Map((base[c] || []).map(x => [x.id, JSON.stringify(x)]));
+      (state[c] || []).forEach(x => { if (bm.get(x.id) !== JSON.stringify(x)) n++; });
+      const ids = new Set((state[c] || []).map(x => x.id));
+      bm.forEach((_, id) => { if (!ids.has(id)) n++; });
+    });
+    return n;
+  };
+  let netTimer = null;
+  const notifyNet = () => {
+    clearTimeout(netTimer);
+    netTimer = setTimeout(() => { try { window.dispatchEvent(new CustomEvent('vendix:net')); } catch (e) { } }, 300);
+  };
+  const goOffline = () => {
+    if (!online && offlineSince) return;
+    online = false; offlineSince = Date.now();
+    if (!offlineWarned) {
+      offlineWarned = true;
+      U.toast('Sin conexión con la PC: VendiX sigue funcionando en este equipo. Lo que hagas se guarda acá y se envía solo cuando vuelva.', 'warn');
+    }
+    notifyNet();
+  };
+  // Al recuperar la conexión: trae lo de la PC, lo combina con lo hecho acá y lo envía
+  const reconnect = async (srv) => {
+    apiBase = srv.base; online = true; offlineSince = 0; offlineWarned = false; rev = rev || 0;
+    const n = pending();
+    const { status, j } = await api('/api/state');
+    if (j.ok && j.state) {
+      me = j.me || me;
+      applyRemote(j.state, j.rev, true);
+      U.toast('Volvió la conexión con la PC' + (n ? ` · se enviaron ${n} cambios hechos sin conexión` : ''), 'ok');
+      if (!same(state, base)) schedulePush(); else if (isCross()) moveToServer();
+    } else if (status === 401) {
+      // La sesión ya no vale en la PC: se pide el PIN; lo hecho sin conexión queda guardado y se combina después
+      me = null; if (onAuthLost) onAuthLost();
+    }
+    if (isCross()) moveAfterSync = true;
+    persist(); notifyNet();
+    return true;
+  };
+  /* El celular quedó en un link viejo: cuando ya envió todo, pasa al link nuevo de la PC */
+  const moveToServer = () => {
+    if (!isCross() || !online || !same(state, base)) return;
+    const busy = typeof App !== 'undefined' && ['terminal', 'ventas'].includes(App.current) && document.querySelector('.term-cart-row, .cart-item');
+    if (busy) { moveAfterSync = true; return; }
+    persistNow().then(() => {
+      let r = {}; try { r = JSON.parse(localStorage.getItem('vx_reconexion') || '{}') || {}; } catch (e) { }
+      const k = netKey || r.key || '';
+      location.replace(apiBase + '/?k=' + encodeURIComponent(k) + (r.terminal ? '&terminal=1' : '') + (netSess ? '#vxs=' + netSess : ''));
+    });
+  };
+
   const initRemote = async () => {
     if (location.protocol === 'file:') { ready = true; return false; }
-    try {
-      const ping = await fetch('/api/ping', { cache: 'no-store' });
-      const pj = await ping.json();
-      if (!pj.shared) { ready = true; return false; }
-      shared = true; rev = pj.rev || 0; version = pj.version || null;
-      const { j } = await api('/api/state');
-      if (j.ok && j.state) { me = j.me || null; base = null; applyRemote(j.state, j.rev); }
+    let rec = null;
+    try { rec = await IDB.get('equipo'); } catch (e) { }
+    const lsT = (() => { try { return +localStorage.getItem(KEY + '_t') || 0; } catch (e) { return 0; } })();
+    const wasRed = !!(rec && rec.mode === 'red');
+    if (rec) {
+      if (rec.state && (rec.savedAt >= lsT || cacheOff || !localStorage.getItem(KEY))) state = normalizeState(rec.state);
+      if (!netKey && rec.key) netKey = rec.key;
+      if (!netSess && rec.sess) netSess = rec.sess;
+      verif = rec.verif || {};
+      if (wasRed) { base = rec.base ? normalizeState(rec.base) : null; rev = rec.rev || 0; apiBase = rec.apiBase || ''; }
+    }
+    const srv = await findServer(wasRed);
+    if (srv) {
+      shared = true; online = true; apiBase = srv.base; version = srv.ping.version || null;
+      if (!isCross()) apiBase = '';
+      const { status, j } = await api('/api/state');
+      if (j.ok && j.state) { me = j.me || null; applyRemote(j.state, j.rev, true); }
+      else if (status === 401) me = null;
       ready = true;
       startPoll();
       U.toast('Modo red activo · datos compartidos', 'ok');
+      persist(); notifyNet();
+      if (isCross()) moveAfterSync = true;
       return true;
-    } catch (e) {
-      shared = false; ready = true;
-      return false;
     }
+    if (wasRed) {
+      // La PC no responde (sin luz, apagada, sin internet): se sigue trabajando con los datos de este equipo
+      shared = true; online = false; me = rec.me || null; ready = true;
+      startPoll(); goOffline();
+      return true;
+    }
+    shared = false; ready = true;
+    persist();
+    return false;
   };
   const whenReady = () => initP || Promise.resolve(false);
 
@@ -387,13 +559,24 @@ const DB = (() => {
     document.body.appendChild(bar);
   };
 
+  let pollFails = 0, lastTry = 0, trying = false;
   const startPoll = () => {
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(async () => {
-      if (!shared || !me || pushing || pendingPush) return;
+      if (!shared || trying) return;
+      if (!online) {
+        // Sin conexión: se busca la PC cada 10 s (el mismo link, el último que anduvo o el link nuevo)
+        if (Date.now() - lastTry < 10000) return;
+        lastTry = Date.now(); trying = true;
+        try { const srv = await findServer(true); if (srv) await reconnect(srv); } catch (e) { } finally { trying = false; }
+        return;
+      }
+      if (!me || pushing || pendingPush) return;
       try {
-        const ping = await (await fetch('/api/ping', { cache: 'no-store' })).json();
-        checkVersion(ping.version);
+        const ping = await (await fetch(apiBase + '/api/ping', { cache: 'no-store', headers: authHeaders() })).json();
+        pollFails = 0;
+        if (!isCross()) checkVersion(ping.version);
+        if (moveAfterSync && same(state, base)) { moveToServer(); return; }
         if (!(ping.rev > rev)) return;
         const { j } = await api('/api/state');
         if (j.ok && j.rev > rev && !pushing && !pendingPush) {
@@ -408,9 +591,17 @@ const DB = (() => {
             }
           }
         }
-      } catch (e) { /* servidor temporalmente caído */ }
+      } catch (e) { if (++pollFails >= 2) goOffline(); }
     }, 4000);
   };
+
+  /* Ingreso sin conexión: al entrar con conexión se guarda en este equipo una huella del PIN
+     (no el PIN), para poder entrar después aunque la PC no responda */
+  const verifKey = (username) => U.normalize(String(username || '')).replace(/[^a-z0-9]/g, '');
+  const setVerifier = (username, pinPre) => { verif[verifKey(username)] = U.hash(pinPre, 'vx-off-' + verifKey(username)); persist(); };
+  const checkVerifier = (username, pinPre) => { const v = verif[verifKey(username)]; return !!v && v === U.hash(pinPre, 'vx-off-' + verifKey(username)); };
+  const setSessionToken = (t) => { if (t) { netSess = String(t); persist(); } };
+  const setNetKey = (k) => { if (k) { netKey = String(k); persist(); } };
 
   const reset = () => {
     state = seed(); save();
@@ -534,7 +725,8 @@ const DB = (() => {
 
   return {
     KEY, get state() { return state; }, get shared() { return shared; }, get rev() { return rev; }, get ready() { return ready; },
-    get me() { return me; }, set me(v) { me = v; }, set onAuthLost(fn) { onAuthLost = fn; }, get version() { return version; },
+    get me() { return me; }, set me(v) { me = v; persistNow(); }, get online() { return online; }, get offlineSince() { return offlineSince; },
+    pending, persistNow, setVerifier, checkVerifier, setSessionToken, setNetKey, get apiBase() { return apiBase; }, set onAuthLost(fn) { onAuthLost = fn; }, get version() { return version; },
     blank, seed, load, save, reset, replace, all, get, add, update, remove, findProduct,
     categoryName, supplierName, next, stock, addVenc, removeVenc, trimVenc, log, compactImages, initRemote: () => (initP = initP || initRemote()), whenReady, api, merge, pushNow, pull
   };

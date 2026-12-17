@@ -23,15 +23,24 @@
     try {
       const { j } = await DB.api('/api/reconexion');
       if (!j || !j.ok || !j.topic || !j.key) { if (tries > 3) done = true; return; }
+      if (DB.setNetKey) DB.setNetKey(j.key);
+      if (j.sess && DB.setSessionToken) DB.setSessionToken(j.sess);
       const prev = read();
       const hash = ['#envivo', '#camaras'].includes(startHash) ? startHash : (startTerminal ? '' : (prev.origin === location.origin ? prev.hash || '' : ''));
       localStorage.setItem(KEY, JSON.stringify({ topic: j.topic, key: j.key, origin: location.origin, fixed: j.fixedUrl || '',
         terminal: startTerminal || (prev.origin === location.origin && !!prev.terminal), hash, at: Date.now() }));
       done = true;
-      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { });
     } catch (e) { if (tries > 5) done = true; }
   };
 
+  // El programa queda guardado en este equipo (también en la PC, en localhost): abre aunque la PC no responda
+  if ('serviceWorker' in navigator && window.isSecureContext && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).then(reg => {
+      // cada vez que abre con conexión, se vuelve a guardar la versión actual
+      const send = () => { const w = reg.active || reg.waiting || reg.installing; if (w && w.state === 'activated') w.postMessage('precache'); };
+      setTimeout(send, 8000);
+    }).catch(() => { });
+  }
   if (!usable()) return;
   const t = setInterval(() => { if (done) clearInterval(t); else save(); }, 4000);
   window.addEventListener('load', () => setTimeout(save, 1500));

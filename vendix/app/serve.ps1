@@ -224,6 +224,8 @@ function Get-Cookie($ctx, [string]$name) {
 
 function Get-SessionToken($ctx) {
   $t = Get-Cookie $ctx 'vendix_sess'
+  # El celular que trabajo sin conexion se pone al dia desde otro link: manda la sesion por encabezado
+  if (-not $t) { $t = [string]$ctx.Request.Headers['X-Vendix-Session'] }
   if ($t -and $script:sessions.ContainsKey($t) -and $script:sessions[$t].exp -gt (Get-Date).Ticks) { return $t }
   return $null
 }
@@ -244,6 +246,7 @@ function Test-Access($ctx) {
     try { $ctx.Response.AddHeader('Set-Cookie', "kiosco_key=$key; Path=/; SameSite=Lax; HttpOnly") } catch { }
     return $true
   }
+  if ([string]$ctx.Request.Headers['X-Vendix-Key'] -eq $key) { return $true }
   return (Get-Cookie $ctx 'kiosco_key') -eq $key
 }
 
@@ -280,21 +283,47 @@ function Read-Body($ctx) {
   return $reader.ReadToEnd()
 }
 
+# --- Datos a prueba de cortes de luz (2.9.0) ---
+# Se escribe primero un archivo temporal (forzado al disco), despues se reemplaza el archivo de datos
+# dejando la version anterior como copia (.bak). Si al volver la luz el archivo quedo danado o vacio,
+# se usa la copia: nunca se arranca con los datos en blanco.
+$tmpFile = Join-Path $dataDir 'kiosco-tmp.json'
+$bakFile = Join-Path $dataDir 'kiosco-compartido.bak.json'
+$autoDir = Join-Path $dataDir 'respaldos-auto'
+
 function Read-Disk {
-  if (-not (Test-Path $dataFile)) { return $null }
-  try {
-    $disk = Get-Content $dataFile -Raw -Encoding UTF8 | ConvertFrom-Json
-    $script:rev = [int]$disk.rev
-    return $disk
-  } catch { return $null }
+  foreach ($f in @($dataFile, $tmpFile, $bakFile)) {
+    if (-not (Test-Path $f)) { continue }
+    try {
+      $disk = Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json
+      if (-not $disk -or -not $disk.state) { continue }
+      $script:rev = [int]$disk.rev
+      return $disk
+    } catch { }
+  }
+  return $null
 }
 
 function Save-State($stateObj) {
-  $tmp = Join-Path $dataDir 'kiosco-tmp.json'
   $payload = [ordered]@{ rev = $script:rev; updatedAt = (Get-Date).ToString('o'); state = $stateObj }
   $json = $payload | ConvertTo-Json -Depth 60
-  [System.IO.File]::WriteAllText($tmp, $json, [System.Text.Encoding]::UTF8)
-  Move-Item -Path $tmp -Destination $dataFile -Force
+  $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+  $fs = New-Object System.IO.FileStream($tmpFile, [System.IO.FileMode]::Create, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
+  try { $fs.Write($bytes, 0, $bytes.Length); $fs.Flush($true) } finally { $fs.Close() }
+  $done = $false
+  if (Test-Path $dataFile) {
+    try { [System.IO.File]::Replace($tmpFile, $dataFile, $bakFile); $done = $true } catch { }
+  }
+  if (-not $done) { Move-Item -Path $tmpFile -Destination $dataFile -Force }
+  # Una copia por dia (se guardan las ultimas 14) en datos\respaldos-auto
+  try {
+    $day = Join-Path $autoDir ('kiosco-' + (Get-Date).ToString('yyyy-MM-dd') + '.json')
+    if (-not (Test-Path $day)) {
+      New-Item -ItemType Directory -Force -Path $autoDir | Out-Null
+      Copy-Item -Path $dataFile -Destination $day -Force
+      Get-ChildItem $autoDir -Filter 'kiosco-*.json' | Sort-Object Name -Descending | Select-Object -Skip 14 | Remove-Item -Force -ErrorAction SilentlyContinue
+    }
+  } catch { }
 }
 
 # --- Camaras de seguridad ---
@@ -791,6 +820,10 @@ function Install-Update([string]$pkg) {
 $script:rev = 0
 $boot = Read-Disk
 if (-not $boot -or -not $boot.state) {
+  # Si habia un archivo de datos que no se pudo leer (por ejemplo tras un corte de luz), se guarda aparte
+  if (Test-Path $dataFile) {
+    try { Copy-Item -Path $dataFile -Destination (Join-Path $dataDir ('kiosco-danado-' + (Get-Date).ToString('yyyyMMdd-HHmmss') + '.json')) -Force } catch { }
+  }
   $boot = [pscustomobject]@{ rev = $script:rev; state = [pscustomobject]@{ users = @() } }
 }
 if (Repair-Users $boot.state) { Save-State $boot.state }
@@ -822,6 +855,21 @@ while ($listener.IsListening) {
   $ctx = $null
   try {
     $ctx = $listener.GetContext()
+    # Un celular que siguio vendiendo sin conexion en un link anterior se pone al dia con este servidor.
+    # Se autentica con encabezados (clave de acceso y sesion), nunca con cookies de otro sitio.
+    $origin = [string]$ctx.Request.Headers['Origin']
+    if ($origin -and $ctx.Request.Url.AbsolutePath.StartsWith('/api/')) {
+      try { $ctx.Response.AddHeader('Access-Control-Allow-Origin', $origin); $ctx.Response.AddHeader('Vary', 'Origin') } catch { }
+      if ($ctx.Request.HttpMethod -eq 'OPTIONS') {
+        try {
+          $ctx.Response.AddHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+          $ctx.Response.AddHeader('Access-Control-Allow-Headers', 'Content-Type, X-Vendix-Key, X-Vendix-Session')
+          $ctx.Response.AddHeader('Access-Control-Max-Age', '600')
+        } catch { }
+        $ctx.Response.StatusCode = 204
+        continue
+      }
+    }
     if (-not (Test-Access $ctx)) { Send-Denied $ctx; continue }
 
     $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
@@ -913,7 +961,7 @@ while ($listener.IsListening) {
         $cookie = "vendix_sess=$token; Path=/; HttpOnly; SameSite=Lax"
         if ($b.remember) { $cookie += '; Max-Age=2592000' }
         $ctx.Response.AddHeader('Set-Cookie', $cookie)
-        Send-Json $ctx @{ ok = $true; userId = $u.id }
+        Send-Json $ctx @{ ok = $true; userId = $u.id; token = $token }
       }
     }
     elseif ($path -eq '/api/logout' -and $method -eq 'POST') {
@@ -951,7 +999,7 @@ while ($listener.IsListening) {
         $oc = Get-OnlineCfg
         $fx = ''
         if ($oc.token -and $oc.fixedUrl) { $fx = $oc.fixedUrl }
-        Send-Json $ctx @{ ok = $true; topic = $script:relayTopic; key = $script:accessKey; fixedUrl = $fx }
+        Send-Json $ctx @{ ok = $true; topic = $script:relayTopic; key = $script:accessKey; fixedUrl = $fx; sess = (Get-SessionToken $ctx) }
         continue
       }
 
