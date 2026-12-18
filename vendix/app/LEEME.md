@@ -255,6 +255,20 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.9.1 · Funciona sin internet
+
+- **VendiX no necesita internet para trabajar.** La PC funciona sola, y los celulares y otras PCs se
+  conectan por el **Wi-Fi del local** aunque no haya internet. Internet solo se usa para lo opcional:
+  entrar desde afuera del local («Desde cualquier lugar»), el asistente de IA externo (si lo
+  activaste) y el aviso del link nuevo al celular.
+- **Celular sin internet y sin la PC:** en Acceso móvil › Mismo Wi-Fi › **🔒 Segura** hay un código
+  para instalar **el certificado de VendiX** en el celular (una vez). Con eso el link seguro del Wi-Fi
+  es de confianza: no aparece más el aviso «La conexión no es privada» y el celular guarda el
+  programa, así que sigue funcionando aunque se corte internet o se apague la PC, y se pone al día
+  solo cuando la PC vuelve.
+  - Conviene que la PC tenga siempre la misma dirección en la red («reserva de IP» en el router).
+  - Si la dirección de la PC cambia, VendiX rehace su certificado solo (el del celular sirve igual).
+
 ## Novedades 2.9.0 · Funciona aunque se corte la luz
 
 - **El celular y cada PC funcionan solos, sin la PC principal.** Si se corta la luz, se apaga la PC

@@ -486,17 +486,67 @@ function Send-Bytes($ctx, [byte[]]$bytes, [string]$type) {
 # Es un certificado propio: la primera vez el celular avisa y hay que tocar "Continuar".
 $HttpsPort = $Port + 344
 $script:httpsState = [hashtable]::Synchronized(@{ ok = $false; error = '' })
+# Autoridad propia de VendiX (2.9.1): el celular la instala una vez (vendix-ca.crt) y desde ahi el link
+# seguro del Wi-Fi es de confianza: sin aviso, y el celular puede guardar el programa para usarlo sin
+# internet y sin la PC. El certificado del servidor se rehace solo si cambia la direccion de la PC.
+$caPfx = Join-Path $dataDir 'https-ca.pfx'; $caKey = Join-Path $dataDir 'https-ca.key'; $caCrt = Join-Path $dataDir 'vendix-ca.crt'
+
 function Get-HttpsCert {
-  $pfx = Join-Path $dataDir 'https.pfx'; $keyF = Join-Path $dataDir 'https.key'
-  if (-not (Test-Path $pfx) -or -not (Test-Path $keyF)) {
+  $pfx = Join-Path $dataDir 'https.pfx'; $keyF = Join-Path $dataDir 'https.key'; $sanF = Join-Path $dataDir 'https-red.txt'
+  $san = @('DNS=localhost', "DNS=$env:COMPUTERNAME", "DNS=$($env:COMPUTERNAME).local", 'IPAddress=127.0.0.1') + @($ips | ForEach-Object { "IPAddress=$_" })
+  $sanTxt = ($san -join '&')
+  try {
+    if (-not (Test-Path $caPfx) -or -not (Test-Path $caKey) -or -not (Test-Path $caCrt)) {
+      $cp = New-RandomHex 16
+      $ca = New-SelfSignedCertificate -CertStoreLocation 'Cert:\CurrentUser\My' -Subject "CN=VendiX red local ($env:COMPUTERNAME)" -FriendlyName 'VendiX - autoridad de la red local' `
+        -Type Custom -KeySpec Signature -KeyUsageProperty Sign -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -KeyUsage CertSign, CRLSign, DigitalSignature -KeyExportPolicy Exportable `
+        -TextExtension @('2.5.29.19={critical}{text}ca=1&pathlength=0') -NotAfter (Get-Date).AddYears(20)
+      Export-PfxCertificate -Cert $ca -FilePath $caPfx -Password (ConvertTo-SecureString $cp -AsPlainText -Force) | Out-Null
+      Export-Certificate -Cert $ca -FilePath $caCrt -Type CERT | Out-Null
+      Remove-Item ("Cert:\CurrentUser\My\" + $ca.Thumbprint) -Force -ErrorAction SilentlyContinue
+      $cp | Set-Content $caKey -Encoding ASCII
+      Remove-Item $pfx, $keyF, $sanF -Force -ErrorAction SilentlyContinue   # el anterior se rehace firmado por la autoridad
+    }
+  }
+  catch { }
+  $redo = -not (Test-Path $pfx) -or -not (Test-Path $keyF) -or -not (Test-Path $sanF)
+  if (-not $redo) {
+    try {
+      if ((Get-Content $sanF -Raw).Trim() -ne $sanTxt) { $redo = $true }
+      $old = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($pfx, (Get-Content $keyF -Raw).Trim())
+      if ($old.NotAfter -lt (Get-Date).AddDays(30)) { $redo = $true }
+    }
+    catch { $redo = $true }
+  }
+  if ($redo) {
     $pass = New-RandomHex 16
-    $san = @('DNS=localhost', "DNS=$env:COMPUTERNAME", 'IPAddress=127.0.0.1') + @($ips | ForEach-Object { "IPAddress=$_" })
-    $c = New-SelfSignedCertificate -CertStoreLocation 'Cert:\CurrentUser\My' -Subject 'CN=VendiX (red local)' -FriendlyName 'VendiX - red local' `
-      -TextExtension @('2.5.29.17={text}' + ($san -join '&')) -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 `
-      -KeyUsage DigitalSignature, KeyEncipherment -KeyExportPolicy Exportable -NotAfter (Get-Date).AddYears(10)
+    $signer = $null
+    if ((Test-Path $caPfx) -and (Test-Path $caKey)) {
+      try {
+        $cp = (Get-Content $caKey -Raw).Trim()
+        $signer = Import-PfxCertificate -FilePath $caPfx -CertStoreLocation 'Cert:\CurrentUser\My' -Password (ConvertTo-SecureString $cp -AsPlainText -Force) -Exportable
+      }
+      catch { $signer = $null }
+    }
+    # Hasta 800 dias: los celulares no aceptan certificados mas largos de una autoridad instalada a mano
+    $opt = @{
+      CertStoreLocation = 'Cert:\CurrentUser\My'; Subject = 'CN=VendiX (red local)'; FriendlyName = 'VendiX - red local'
+      TextExtension = @(('2.5.29.17={text}' + $sanTxt), '2.5.29.37={text}1.3.6.1.5.5.7.3.1')
+      KeyAlgorithm = 'RSA'; KeyLength = 2048; HashAlgorithm = 'SHA256'; KeyUsage = @('DigitalSignature', 'KeyEncipherment')
+      KeyExportPolicy = 'Exportable'; NotAfter = (Get-Date).AddDays(800)
+    }
+    if ($signer) { $opt.Signer = $signer }
+    try { $c = New-SelfSignedCertificate @opt }
+    catch {
+      # Si no se pudo firmar con la autoridad, el de siempre (el celular avisa la primera vez)
+      if (-not $signer) { throw }
+      $opt.Remove('Signer'); $c = New-SelfSignedCertificate @opt
+    }
     Export-PfxCertificate -Cert $c -FilePath $pfx -Password (ConvertTo-SecureString $pass -AsPlainText -Force) | Out-Null
     Remove-Item ("Cert:\CurrentUser\My\" + $c.Thumbprint) -Force -ErrorAction SilentlyContinue
+    if ($signer) { Remove-Item ("Cert:\CurrentUser\My\" + $signer.Thumbprint) -Force -ErrorAction SilentlyContinue }
     $pass | Set-Content $keyF -Encoding ASCII
+    $sanTxt | Set-Content $sanF -Encoding ASCII
   }
   $pass = (Get-Content $keyF -Raw).Trim()
   return New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($pfx, $pass, [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::UserKeySet)
@@ -875,7 +925,12 @@ while ($listener.IsListening) {
     $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath)
     $method = $ctx.Request.HttpMethod
 
-    if ($path -eq '/api/ping') {
+    if ($path -eq '/vendix-ca.crt') {
+      # Certificado de la autoridad de VendiX, para instalar en el celular (link seguro del Wi-Fi)
+      if (Test-Path $caCrt) { Send-Bytes $ctx ([System.IO.File]::ReadAllBytes($caCrt)) 'application/x-x509-ca-cert' }
+      else { $ctx.Response.StatusCode = 404 }
+    }
+    elseif ($path -eq '/api/ping') {
       Send-Json $ctx @{ ok = $true; shared = $true; auth = $true; rev = $script:rev; version = $script:version; serverTime = (Get-Date).ToString('o') }
     }
     elseif (($path -eq '/api/update' -or $path -eq '/api/import-users') -and $method -eq 'POST') {
@@ -1013,6 +1068,7 @@ while ($listener.IsListening) {
         $fw = [bool](Get-NetFirewallRule -DisplayName "VendiX $HttpsPort" -ErrorAction SilentlyContinue)
         Send-Json $ctx @{ ok = $true; key = $script:accessKey; lan = @($lanIps | ForEach-Object { "http://${_}:$Port" }); online = $online; network = ($bound -like '*+*')
           lanHttps = @(if ($script:httpsState.ok) { $lanIps | ForEach-Object { "https://${_}:$HttpsPort" } }); httpsFirewall = $fw; httpsError = $script:httpsState.error
+          caReady = (Test-Path $caCrt)
           onlineEnabled = (Get-OnlineCfg).enabled; onlineState = $tState; autostart = (Test-Path $startupLnk); admin = $isAdmin
           fixedUrl = (Get-OnlineCfg).fixedUrl; hasToken = [bool](Get-OnlineCfg).token; relay = [bool]$script:relayTopic }
         continue

@@ -171,3 +171,11 @@ Cada equipo trabaja aunque la PC principal (servidor) no responda:
   `kiosco-compartido.bak.json`), lectura con recuperación (datos → tmp → bak), copia diaria en
   `datos/respaldos-auto` (14 días) y nunca crea un estado vacío sobre un archivo que no pudo leer
   (lo guarda como `kiosco-danado-*.json`).
+
+## Wi-Fi seguro sin internet (2.9.1)
+
+`serve.ps1` crea una autoridad propia (`datos/https-ca.pfx`, pública en `/vendix-ca.crt`) y firma con
+ella el certificado del puerto https (SAN: localhost, nombre de la PC, `.local` y las IP de la red;
+800 días; se rehace si cambian las IP o faltan 30 días). Con la autoridad instalada en el celular,
+`https://IP:8443` es un contexto seguro de confianza: funcionan `sw.js` e IndexedDB y el celular trabaja
+sin internet y sin la PC. Si no se puede firmar con la autoridad, se usa un certificado propio como antes.

@@ -37,13 +37,26 @@ App.register('movil', {
       if (via === 'lan' && !info.network) warn = 'VendiX está funcionando <b>solo en esta PC</b>. Volvé a ejecutar el instalador <b>VendiX-Setup</b> y aceptá el permiso de administrador para que el celular y otras PCs puedan conectarse por Wi-Fi.';
       else if (via === 'lan' && !info.lan.length) warn = 'Esta PC no está conectada a ninguna red. Conectala al Wi-Fi o al router del local.';
       else if (useHttps() && !info.httpsFirewall) warn = 'Falta un permiso de Windows para el acceso seguro. Cerrá VendiX (Inicio → VendiX → Apagar VendiX), abrilo con el ícono del Escritorio y aceptá el permiso que pide (una sola vez).';
-      const firstTime = useHttps() ? `<div class="term-note" style="margin-top:12px;text-align:left">
+      // Certificado de VendiX: se instala una vez y el link seguro del Wi-Fi queda de confianza
+      const caUrl = info.caReady && info.lan[lanIdx] ? info.lan[lanIdx].replace(/\/+$/, '') + '/vendix-ca.crt?k=' + encodeURIComponent(info.key) : '';
+      const caBox = useHttps() && caUrl ? `<div class="term-note mv-ca" style="margin-top:12px;text-align:left">
+          <b>📴 Para usar VendiX en el celular sin internet (y aunque la PC se apague)</b>, una vez por celular:
+          <div class="mv-ca-grid"><div class="mv-ca-qr">${QR.svg(caUrl)}</div>
+          <ol>
+            <li>Escaneá este código con el celular conectado al <b>Wi-Fi del local</b>: baja el <b>certificado de VendiX</b>.</li>
+            <li><b>iPhone:</b> Configuración › <b>Perfil descargado</b> › Instalar. Después: General › Información › <b>Ajustes de confianza de certificados</b> › activá «VendiX red local».</li>
+            <li><b>Android:</b> Ajustes › Seguridad › Cifrado y credenciales › <b>Instalar un certificado › Certificado de CA</b> › elegí «vendix-ca».</li>
+            <li>Escaneá el QR de arriba (conexión <b>Segura</b>) y entrá con tu usuario y PIN. Ya no aparece el aviso y el celular guarda el programa.</li>
+          </ol></div>
+          <span class="muted" style="font-size:12px">Conviene que la PC tenga siempre la misma dirección en la red (en el router: «reserva de IP» / «DHCP estático»).</span>
+        </div>` : '';
+      const firstTime = caBox + (useHttps() ? `<div class="term-note" style="margin-top:12px;text-align:left">
           <b>📷 Acceso seguro: el celular escanea códigos en vivo.</b><br>
           La <b>primera vez</b> el celular avisa «La conexión no es privada». Es normal: es la red de tu local con un certificado propio de VendiX.
           <ul style="margin:6px 0 0;padding-left:18px;line-height:1.7">
             <li><b>Android (Chrome):</b> tocá <b>Configuración avanzada</b> → <b>Acceder a ${U.esc((info.lanHttps[lanIdx] || '').replace('https://', '').replace(/:\d+$/, ''))} (no seguro)</b>.</li>
             <li><b>iPhone (Safari):</b> tocá <b>Mostrar detalles</b> → <b>visitar este sitio web</b> → <b>Visitar sitio web</b>.</li>
-          </ul></div>` : '';
+          </ul>${caUrl ? '<span class="muted" style="font-size:12px">Con el certificado de VendiX instalado (arriba) este aviso no aparece.</span>' : ''}</div>` : '');
 
       root.innerHTML = head + `<div class="grid g2">
         <div class="card"><div class="card-head"><h2>Escaneá con la cámara del celular</h2></div>
@@ -65,8 +78,8 @@ App.register('movil', {
                 : `Si la PC se reinicia y el link cambia, el celular que ya entró una vez <b>se reconecta solo</b> al link nuevo (también desde el ícono de la pantalla de inicio). Solo hay que escanear este QR una vez por celular.`}
             </div>` : ''}
             ${via === 'lan' && url && !useHttps() ? `<div class="term-note" style="margin-top:12px;text-align:left">
-              🔌 <b>Para que el celular siga funcionando sin la PC</b> (corte de luz, PC apagada), abrilo una vez con
-              <b>«Desde cualquier lugar»</b>: por el link del Wi-Fi (http) el navegador no deja guardar el programa en el celular.</div>` : ''}
+              🔌 <b>Para que el celular siga funcionando sin internet y sin la PC</b>: elegí la conexión <b>🔒 Segura</b>
+              e instalá el certificado de VendiX (una vez), o abrilo con «Desde cualquier lugar». Por este link simple (http) el navegador no deja guardar el programa en el celular.</div>` : ''}
             ${warn ? `<div class="term-note" style="margin-top:12px;text-align:left;border-color:#f3c2c2;background:var(--red-soft)">${warn}</div>` : ''}
             ${firstTime}
           </div></div>
@@ -173,7 +186,7 @@ App.register('movil', {
         const { j } = await DB.api('/api/access');
         if (!j.ok) { root.querySelector('.card').textContent = j.error || 'No se pudo obtener la dirección del servidor'; return; }
         info = { key: j.key, lan: j.lan || [], online: j.online || null, network: !!j.network, lanHttps: j.lanHttps || [], httpsFirewall: !!j.httpsFirewall,
-          onlineEnabled: !!j.onlineEnabled, onlineState: j.onlineState || 'apagado', autostart: !!j.autostart, admin: !!j.admin,
+          caReady: !!j.caReady, onlineEnabled: !!j.onlineEnabled, onlineState: j.onlineState || 'apagado', autostart: !!j.autostart, admin: !!j.admin,
           fixedUrl: j.fixedUrl || '', hasToken: !!j.hasToken };
         // Sin cambios en el link: no se vuelve a dibujar (no se pierde lo que se está escribiendo)
         const sig = JSON.stringify([info.online, info.onlineState, info.lan, info.fixedUrl, info.hasToken]);

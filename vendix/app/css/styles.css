@@ -1261,3 +1261,8 @@ img.term-logo,:root[data-tema] img.term-logo,:root[data-terminal] body.term-mode
 .net-pill b{font-size:13px}.net-pill span{opacity:.9}
 .net-pill[hidden]{display:none}
 body.term-mode .net-pill{bottom:auto;top:10px}
+/* Acceso móvil: certificado de VendiX para usar el Wi-Fi seguro sin internet (2.9.1) */
+.mv-ca-grid{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start;margin:10px 0 6px}
+.mv-ca-qr{background:#fff;border-radius:10px;padding:6px}.mv-ca-qr svg{width:100%;height:auto;display:block}
+.mv-ca ol{margin:0;padding-left:18px;line-height:1.6;font-size:12.5px}
+@media (max-width:520px){.mv-ca-grid{grid-template-columns:1fr}.mv-ca-qr{max-width:160px}}
