@@ -73,6 +73,17 @@ for i in range(1, n):
 ring = cv2.dilate(keep, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
 al = cv2.GaussianBlur(ring.astype(np.float32), (3, 3), 0)
 save('nube', rgb[y0:y1, x0:x1], al, (x0, y0, x1, y1))
+nube_full = np.zeros((H, W), np.uint8)
+nube_full[y0:y1, x0:x1] = cv2.dilate((al > 0.02).astype(np.uint8), np.ones((13, 13), np.uint8))
+from PIL import Image as _I
+for _n in [l for l in layers if l['name'] in ('salsa', 'pure')]:
+    _x0, _y0 = round(_n['x'] * W), round(_n['y'] * H)
+    _im = np.array(_I.open(f"{out}/{_n['name']}.png"))
+    _h, _w = _im.shape[:2]
+    _im[..., 3][nube_full[_y0:_y0 + _h, _x0:_x0 + _w] > 0] = 0
+    _I.fromarray(_im).save(f"{out}/{_n['name']}.png")
+# el plato no debe llevar pegada la nube: rellenar esa zona con el borde del plato
+rgb_plato = cv2.cvtColor(cv2.inpaint(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), nube_full * 255, 6, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB)
 
 # --- plato (círculo)
 r = CR + 2
@@ -82,7 +93,7 @@ yy, xx = np.mgrid[y0:y1, x0:x1]
 dist = np.hypot(xx - CX, yy - CY)
 al = np.clip(CR - dist + 0.5, 0, 1)
 x0c, y0c, x1c, y1c = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
-save('plato', rgb[y0c:y1c, x0c:x1c], al[y0c - y0:y1c - y0, x0c - x0:x1c - x0], (x0c, y0c, x1c, y1c))
+save('plato', rgb_plato[y0c:y1c, x0c:x1c], al[y0c - y0:y1c - y0, x0c - x0:x1c - x0], (x0c, y0c, x1c, y1c))
 full_mask[y0c:y1c, x0c:x1c] |= cv2.dilate((al[y0c - y0:y1c - y0, x0c - x0:x1c - x0] > 0).astype(np.uint8), np.ones((15, 15), np.uint8))
 
 # --- fondo: limpiar y separar panel
