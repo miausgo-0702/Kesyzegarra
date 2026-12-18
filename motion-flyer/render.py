@@ -166,6 +166,8 @@ def particles(frame,t,amt):
         g=np.exp(-(((X[ya:yb,xa:xb]-x)**2+(Y[ya:yb,xa:xb]-y)**2)/(2*s*s)))
         frame[ya:yb,xa:xb]+=g[...,None]*PCOL[P['c'][i]]*0.8*tw*amt
 
+PEOPLE=(np.asarray(Image.open('../faces/peoplemask.png')).astype(np.float32)/255)[...,None]
+PROT=1-0.9*PEOPLE
 def screen(a,b): return 1-(1-a)*(1-b)
 VIG=np.clip(1-0.45*(((X-540)/760)**2+((Y-960)/1250)**2),0,1)[...,None]
 
@@ -190,7 +192,7 @@ def frame_at(t):
     bg=zoom(bg,1.15-0.15*eo(prog(t,0,2.4)))
     # breathing light pulses on the image
     pulse=0.5+0.5*math.sin(t*2*np.pi*0.5)
-    f=screen(bg,beams(t)*0.85)
+    f=screen(bg,beams(t)*0.85*PROT)
     for i in range(len(SPOTS)):
         on=prog(t,SPOT_ON[i],SPOT_ON[i]+0.12)
         fl=0.7+0.3*math.sin(t*5+i)
@@ -201,7 +203,7 @@ def frame_at(t):
     lg=prog(t,0.9,1.3)*(0.45+0.2*pulse+0.15*math.sin(t*13)*(t<1.4))
     f=screen(f,GLOW_LOGO*lg)
     f=screen(f,GLOW_SHOW*prog(t,1.8,2.2)*(0.35+0.25*pulse))
-    particles(f,t,prog(t,0.5,1.5))
+    pre=f.copy(); particles(f,t,prog(t,0.5,1.5)); f=f*PROT+pre*(1-PROT)
     f=np.clip(f,0,1)*VIG+np.clip(f,0,1)*(1-VIG)*0.6
     im=Image.fromarray((np.clip(f,0,1)*255).astype(np.uint8)).convert('RGBA')
     for k in ANIM: place(im,k,t)
