@@ -179,3 +179,12 @@ ella el certificado del puerto https (SAN: localhost, nombre de la PC, `.local` 
 800 días; se rehace si cambian las IP o faltan 30 días). Con la autoridad instalada en el celular,
 `https://IP:8443` es un contexto seguro de confianza: funcionan `sw.js` e IndexedDB y el celular trabaja
 sin internet y sin la PC. Si no se puede firmar con la autoridad, se usa un certificado propio como antes.
+
+## Almacenamiento en el equipo (2.9.2)
+
+`DB.load()` solo lee la copia vieja de `localStorage` (si existe); `DB.restore()` (se espera antes de
+armar la pantalla) lee IndexedDB `vendix › kv › equipo`, o crea los datos de ejemplo en un equipo nuevo,
+y graba en IndexedDB; ya grabado, borra `kiosco_pro_v1` de `localStorage`. Desde ahí cada guardado va
+solo a IndexedDB (`persist`, cada 300 ms como máximo, y al ocultar o cerrar la página). Nada se graba
+antes de `restore()`. `navigator.storage.persist()` pide que el navegador no lo borre. Solo sin
+IndexedDB se usa `localStorage`.

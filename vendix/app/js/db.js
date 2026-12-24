@@ -31,15 +31,27 @@ const DB = (() => {
     const set = async (k, v) => { const db = await open(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); };
     return { get, set };
   })();
-  let persistTimer = null, persistBusy = Promise.resolve();
+  /* Los datos se guardan en el disco del equipo (IndexedDB usa el espacio libre del disco, no los
+     ~5 MB de localStorage). Nada se escribe hasta haber leído lo guardado (restore), así nunca se
+     pisa lo que había. */
+  let persistTimer = null, persistBusy = Promise.resolve(), restored = false, idbOk = !!window.indexedDB, idbRec = null, lsCleared = false, diskWarned = 0;
   const persistNow = () => {
     clearTimeout(persistTimer); persistTimer = null;
+    if (!restored || !idbOk) return persistBusy;
     const rec = { mode: shared ? 'red' : 'local', savedAt: Date.now(), state, base, rev, apiBase, key: netKey, sess: netSess, me, verif };
-    persistBusy = persistBusy.then(() => IDB.set('equipo', rec)).catch(e => console.warn('VendiX: no se pudo guardar en este equipo', e));
-    try { localStorage.setItem(KEY + '_t', String(rec.savedAt)); } catch (e) { }
+    persistBusy = persistBusy.then(() => IDB.set('equipo', rec)).then(() => {
+      // Ya está en el disco: la copia vieja de localStorage (la que se llenaba) se borra
+      if (!lsCleared) { lsCleared = true; try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '_red'); } catch (e) { } }
+    }).catch(e => {
+      console.warn('VendiX: no se pudo guardar en este equipo', e);
+      if (Date.now() - diskWarned > 120000) {
+        diskWarned = Date.now();
+        U.toast('No se pudo guardar en este equipo: el disco está lleno. Liberá espacio (fotos, videos, descargas) y VendiX vuelve a guardar solo.', 'err');
+      }
+    });
     return persistBusy;
   };
-  const persist = () => { if (!persistTimer) persistTimer = setTimeout(persistNow, 300); };
+  const persist = () => { if (restored && !persistTimer) persistTimer = setTimeout(persistNow, 300); };
   window.addEventListener('pagehide', () => { if (persistTimer) persistNow(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && persistTimer) persistNow(); });
 
@@ -166,12 +178,13 @@ const DB = (() => {
     return d;
   };
 
+  let hadLocal = false;
   const load = () => {
     try {
       const raw = localStorage.getItem(KEY);
-      // Equipo en modo red que se quedó sin espacio: no tiene copia local, los datos vienen del servidor
-      if (!raw && localStorage.getItem(KEY + '_red')) state = blank();
-      else if (!raw) { state = seed(); save(); }
+      hadLocal = !!raw;
+      // Sin copia vieja: se arranca vacío; restore() trae lo guardado en el disco (o los datos de ejemplo)
+      if (!raw) state = blank();
       else {
         state = JSON.parse(raw);
         const b = blank();
@@ -184,7 +197,21 @@ const DB = (() => {
         state.meta.scale = Object.assign({}, b.meta.scale, state.meta.scale || {});
         collections.forEach(c => { if (!Array.isArray(state[c])) state[c] = []; });
       }
-    } catch (e) { console.error(e); state = seed(); }
+    } catch (e) { console.error(e); state = blank(); }
+    return state;
+  };
+
+  /* Lee lo guardado en el disco del equipo. Se llama una vez al abrir, antes de mostrar nada. */
+  const restore = async () => {
+    if (restored) return state;
+    try { idbRec = idbOk ? await IDB.get('equipo') : null; } catch (e) { idbOk = false; idbRec = null; }
+    if (idbRec && idbRec.state) state = normalizeState(idbRec.state);
+    else if (!hadLocal) state = seed();          // equipo nuevo: datos de ejemplo
+    restored = true;
+    if (idbOk) await persistNow();               // pasa al disco lo que estaba en localStorage
+    else { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+    // Pedirle al navegador que no borre estos datos para hacer lugar
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
     return state;
   };
 
@@ -195,27 +222,16 @@ const DB = (() => {
     changeTimer = setTimeout(() => { try { window.dispatchEvent(new CustomEvent('vendix:data')); } catch (e) { } }, 250);
   };
 
-  /* Copia en este navegador. En modo red el servidor guarda todo: si el navegador (sobre todo el
-     del celular, que guarda unos 5 MB) no tiene lugar, se deja de usar la copia local sin molestar. */
-  let cacheOff = false, quotaWarned = 0;
+  /* Guarda en el disco del equipo (IndexedDB). Solo en navegadores sin IndexedDB se usa localStorage. */
+  let quotaWarned = 0;
   const writeCache = () => {
-    persist();
-    if (cacheOff) return true;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      if (shared) { try { localStorage.removeItem(KEY + '_red'); } catch (e) { } }
-      return true;
-    } catch (e) {
-      if (shared || window.indexedDB) {
-        // los datos quedan en IndexedDB (y en la PC, en modo red): la copia chica no hace falta
-        cacheOff = true;
-        try { localStorage.removeItem(KEY); localStorage.setItem(KEY + '_red', '1'); } catch (x) { }
-        console.warn('VendiX: sin espacio para la copia local; los datos se guardan en el servidor');
-        return true;
-      }
-      if (!window.indexedDB && Date.now() - quotaWarned > 60000) {
+    if (idbOk) { persist(); return true; }
+    if (!restored) return true;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch (e) {
+      if (Date.now() - quotaWarned > 60000) {
         quotaWarned = Date.now();
-        U.toast('Este navegador se quedó sin espacio para guardar. Achicá o quitá fotos grandes de productos y hacé un respaldo; si podés, abrí VendiX con el ícono del Escritorio (así guarda en la PC).', 'err');
+        U.toast('Este navegador es muy viejo y no tiene lugar para guardar. Abrí VendiX con Chrome o Edge actualizados (o con el ícono del Escritorio, que guarda en la PC).', 'err');
       }
       return false;
     }
@@ -501,13 +517,11 @@ const DB = (() => {
   };
 
   const initRemote = async () => {
+    await restore();
     if (location.protocol === 'file:') { ready = true; return false; }
-    let rec = null;
-    try { rec = await IDB.get('equipo'); } catch (e) { }
-    const lsT = (() => { try { return +localStorage.getItem(KEY + '_t') || 0; } catch (e) { return 0; } })();
+    const rec = idbRec;
     const wasRed = !!(rec && rec.mode === 'red');
     if (rec) {
-      if (rec.state && (rec.savedAt >= lsT || cacheOff || !localStorage.getItem(KEY))) state = normalizeState(rec.state);
       if (!netKey && rec.key) netKey = rec.key;
       if (!netSess && rec.sess) netSess = rec.sess;
       verif = rec.verif || {};
@@ -727,7 +741,7 @@ const DB = (() => {
     KEY, get state() { return state; }, get shared() { return shared; }, get rev() { return rev; }, get ready() { return ready; },
     get me() { return me; }, set me(v) { me = v; persistNow(); }, get online() { return online; }, get offlineSince() { return offlineSince; },
     pending, persistNow, setVerifier, checkVerifier, setSessionToken, setNetKey, get apiBase() { return apiBase; }, set onAuthLost(fn) { onAuthLost = fn; }, get version() { return version; },
-    blank, seed, load, save, reset, replace, all, get, add, update, remove, findProduct,
+    blank, seed, load, restore, save, reset, replace, all, get, add, update, remove, findProduct,
     categoryName, supplierName, next, stock, addVenc, removeVenc, trimVenc, log, compactImages, initRemote: () => (initP = initP || initRemote()), whenReady, api, merge, pushNow, pull
   };
 })();

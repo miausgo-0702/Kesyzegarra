@@ -39,7 +39,7 @@
   <script src="js/ventas-core.js?v=3"></script>
   <script src="js/carrito.js?v=3"></script>
   <script src="js/migracion.js?v=2"></script>
-  <script src="js/db.js?v=15"></script>
+  <script src="js/db.js?v=16"></script>
   <script src="js/auth.js?v=13"></script>
   <script src="js/app.js?v=16"></script>
   <script src="js/ai.js?v=6"></script>
@@ -72,6 +72,10 @@
   <script>
     (function () {
       DB.load();
+      // Los datos están en el disco del equipo: primero se leen, después se arma la pantalla
+      DB.restore().then(start, start);
+    })();
+    function start() {
       var q = new URLSearchParams(location.search);
       if (q.has('terminal') || q.get('modo') === 'terminal' || q.get('vista') === 'terminal' || q.get('pantalla') === 'venta') {
         location.hash = '#terminal';
@@ -89,7 +93,7 @@
         AI.checkLowStock();
         setTimeout(function () { DB.compactImages(); }, 4000);
       });
-    })();
+    }
   </script>
 </body>
 </html>

@@ -255,6 +255,20 @@ Las versiones nuevas llegan como un archivo **`VendiX-Actualizacion-X.vxu`** (pe
 La firma usa `_build\clave-privada.xml`: **guardá una copia en un lugar seguro y no la compartas**.
 Si se pierde, las instalaciones existentes no aceptarán actualizaciones nuevas hasta reinstalarlas con un Setup nuevo.
 
+## Novedades 2.9.2 · Se terminó el «almacenamiento lleno»
+
+- **Los datos se guardan en el disco del equipo**, no en el espacio chico del navegador.
+  Antes cada PC o celular guardaba una copia en «localStorage», que tiene un límite de unos 5 MB;
+  con muchas ventas o fotos se llenaba y aparecía «almacenamiento lleno». Ahora se guarda en
+  IndexedDB, que usa el espacio libre del disco de la PC o del celular (cientos de MB o más).
+  - Al abrir esta versión, los datos que estaban en el navegador **pasan solos al disco** y se borra
+    la copia vieja (la que se llenaba). No se pierde nada.
+  - VendiX le pide al navegador que **no borre** esos datos para hacer lugar.
+  - El programa primero lee lo guardado y recién después muestra la pantalla: nunca arranca vacío.
+  - En la PC con el ícono del Escritorio (modo servidor) los datos además siguen en
+    `datos\kiosco-compartido.json`, con su copia y los respaldos diarios.
+  - Solo si el disco del equipo está realmente lleno aparece un aviso para liberar espacio.
+
 ## Novedades 2.9.1 · Funciona sin internet
 
 - **VendiX no necesita internet para trabajar.** La PC funciona sola, y los celulares y otras PCs se
