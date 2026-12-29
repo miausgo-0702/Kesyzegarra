@@ -1,0 +1,22 @@
+{
+  "postmatch.outcome.victory": "胜利",
+  "postmatch.outcome.defeat": "失败",
+  "postmatch.outcome.complete": "对局结束",
+  "postmatch.summary.green": "绿队摧毁了敌方基地 · {minutes} 分钟",
+  "postmatch.summary.blue": "蓝队摧毁了敌方基地 · {minutes} 分钟",
+  "postmatch.summary.nobody": "没有队伍摧毁敌方基地 · {minutes} 分钟",
+  "postmatch.summary.green_short": "绿队摧毁了敌方基地",
+  "postmatch.summary.blue_short": "蓝队摧毁了敌方基地",
+  "postmatch.summary.abandoned": "对局已放弃",
+  "postmatch.summary.interrupted": "对局已中断",
+  "postmatch.saved": "进度已保存",
+  "postmatch.local_result": "本地练习结果",
+  "postmatch.saving": "正在保存对局结果…",
+  "postmatch.button.play_again": "再来一局",
+  "postmatch.button.back_to_menu": "返回主菜单",
+  "postmatch.gold_earned": "获得金币",
+  "postmatch.total": "合计",
+  "postmatch.summary.remade": "提前重新比赛，不发放常规奖励",
+  "postmatch.summary.surrender": "队伍投降，比赛结束 · {minutes}分钟",
+  "postmatch.outcome.remade": "重新比赛"
+}

@@ -1,0 +1,24 @@
+[package]
+name = "grieta-visuals"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Stylised rendering for the battlefield: painted scenery, champion shading, cloth, decals and trails"
+
+[dependencies]
+# Keep the Bevy name visible to its derive-macro crate resolver on every target.
+bevy = { version = "=0.20.1", default-features = false, features = ["jpeg", "webp"] }
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+bevy = { workspace = true, features = ["jpeg", "webp"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "default_app", "3d_bevy_render", "scene", "std", "multi_threaded",
+    "android-native-activity", "jpeg", "webp",
+] }
+
+[lints]
+workspace = true

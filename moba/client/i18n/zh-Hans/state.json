@@ -1,0 +1,8 @@
+{
+  "state.lobby": "等待玩家加入…",
+  "state.forming": "等待玩家加入 - {ready}/{needed}\n10 名玩家到齐后自动分队开始。",
+  "state.starting": "已找到对局！\n{seconds} 秒后开始…",
+  "state.next_round.preparing": "正在准备下一局…",
+  "state.next_round.countdown": "{seconds} 秒后开始下一局",
+  "state.exit_hint": "Esc：设置或退出游戏。"
+}

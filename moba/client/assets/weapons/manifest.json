@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "forge-sword",
+      "name": "Crusader Longsword",
+      "model": "weapons/forge-sword.glb",
+      "sha256": "f5925ae3365e2ba0480589cf7c78260983ae6fdfe5d9e8f22c8899646709952d",
+      "approved_classes": [
+        "warrior"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "forge-hammer",
+      "name": "Forge Hammer",
+      "model": "weapons/forge-hammer.glb",
+      "sha256": "cb7d098f277b3016e6472f85c1f9178368a0eaa52a811c481a9ffc445622f659",
+      "approved_classes": [
+        "cinderforge",
+        "warrior"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "dawn-scepter",
+      "name": "Dawn Scepter",
+      "model": "weapons/dawn-scepter.glb",
+      "sha256": "2d7ef62704dfd39d3b17ed3b7d7e01064978ed3d13ef06e3d930b028dcb000cb",
+      "approved_classes": [
+        "cleric",
+        "dawnweaver",
+        "mage"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "dagger",
+      "name": "Adventurer Dagger",
+      "model": "weapons/dagger.glb",
+      "sha256": "7fc975a6b166f871cff0214a52d65eb63c41c90955e42308a869bcf71db32cc1",
+      "approved_classes": [
+        "adventurer"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "wild-repeater",
+      "name": "Riftshot Repeater",
+      "model": "weapons/wild-repeater.glb",
+      "sha256": "2508a3cac976af173457be42d80480a16ab58a75776235331a186ef7cccebe8a",
+      "approved_classes": [
+        "riftshot"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "wildspark-repeater",
+      "name": "Wildspark Repeater",
+      "model": "weapons/wildspark-repeater.glb",
+      "sha256": "09edd94f6296e15ce0b19e80c06970e987c06827707aad9bec13e42ecc9df29e",
+      "approved_classes": [
+        "wildspark"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "wild-launcher",
+      "name": "Wildspark Rocket Launcher",
+      "model": "weapons/wild-launcher.glb",
+      "sha256": "f89e32ad001c94fb0178f9740ddfe9c177f28847818153703c2ae9c007ecacf0",
+      "approved_classes": [
+        "wildspark"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "verdant-bow",
+      "name": "Crimson Thornbow",
+      "model": "weapons/verdant-bow.glb",
+      "sha256": "17d5307fb4182fd756b7b5b6b306aa7865d8085bb3cc61053bb49364c3fb07e1",
+      "approved_classes": [
+        "ranger"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    {
+      "id": "crimson-sabre",
+      "name": "Crimson Sabre",
+      "model": "weapons/crimson-sabre.glb",
+      "sha256": "649a065d51c7c3f60df743bf7e22eb9442ab987551ed6c26fc9fa9ec26eb0bd1",
+      "approved_classes": [
+        "warden"
+      ],
+      "grip": {
+        "bone": "rightHand",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "rotation_degrees": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    }
+  ]
+}

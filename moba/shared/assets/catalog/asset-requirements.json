@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "requirements": [
+    {
+      "id": "warrior.handheld.sword",
+      "name": "Warrior sword",
+      "role": "held_weapon",
+      "status": "supported",
+      "uses": [
+        {
+          "basicAttackId": "warrior",
+          "phase": "attack"
+        }
+      ],
+      "brief": "Warrior sword reference for a one-handed melee silhouette. Prepare a static Studio weapon rendition with an aligned grip. In-game use requires compatibility with the Warrior handheld slot.",
+      "profile": {
+        "id": "handheld-glb-v1",
+        "version": 1
+      },
+      "baseline": {
+        "kind": "model",
+        "sourcePath": "client/assets/weapons/forge-sword.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "adventurer.handheld.dagger",
+      "name": "Adventurer dagger",
+      "role": "held_weapon",
+      "status": "supported",
+      "uses": [
+        {
+          "basicAttackId": "adventurer",
+          "phase": "attack"
+        }
+      ],
+      "brief": "Adventurer dagger reference for the class's right-hand thrust. Prepare a static Studio weapon rendition with an aligned grip. In-game use requires compatibility with the Adventurer handheld slot.",
+      "profile": {
+        "id": "handheld-glb-v1",
+        "version": 1
+      },
+      "baseline": {
+        "kind": "model",
+        "sourcePath": "client/assets/weapons/dagger.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "ranger.handheld.bow",
+      "name": "Ranger bow",
+      "role": "held_weapon",
+      "status": "supported",
+      "uses": [
+        {
+          "basicAttackId": "ranger",
+          "phase": "attack"
+        }
+      ],
+      "brief": "Ranger bow reference for the class's ranged attack. Shard Causeway adds a game-owned left-hand draw to the bundled Verdant Bow on supported rigs. Prepare a static Studio weapon rendition with an aligned grip. In-game use requires compatibility with the Ranger handheld slot.",
+      "profile": {
+        "id": "handheld-glb-v1",
+        "version": 1
+      },
+      "baseline": {
+        "kind": "model",
+        "sourcePath": "client/assets/weapons/verdant-bow.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "dawnweaver.handheld.scepter",
+      "name": "Dawnweaver scepter",
+      "role": "held_weapon",
+      "status": "supported",
+      "uses": [
+        {
+          "basicAttackId": "dawnweaver",
+          "phase": "attack"
+        }
+      ],
+      "brief": "Dawnweaver scepter reference for the class's casting silhouette. Prepare a static Studio weapon rendition with an aligned grip. In-game use requires compatibility with the Dawnweaver handheld slot.",
+      "profile": {
+        "id": "handheld-glb-v1",
+        "version": 1
+      },
+      "baseline": {
+        "kind": "model",
+        "sourcePath": "client/assets/weapons/dawn-scepter.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "wildspark.handheld.repeater",
+      "name": "Wildspark repeater",
+      "role": "held_weapon",
+      "status": "supported",
+      "uses": [
+        {
+          "basicAttackId": "wildspark",
+          "phase": "attack",
+          "state": "repeater"
+        },
+        {
+          "skillId": "wild_switch",
+          "phase": "equipped",
+          "state": "repeater"
+        }
+      ],
+      "brief": "Wildspark class-default repeater with engine-controlled rotor animation. The repeater and the launcher are contributed together as one Wildspark set GLB under the Studio requirement wildspark.handheld.set: WildsparkSetRepeater and WildsparkSetLauncher nodes, launcher at scale 0 in the file. The game shows the variant for the current weapon mode and moves only its mechanism from the rest pose: WildsparkRotor in repeater mode. Authoring guide: docs/wildspark-skin-sets.md in github.com/o-moba/omoba-bevy. Custom moving-part animation requires a future profile. A reviewed set replaces both modes. A compatible single-gun skin applies to its own mode. A set that is not installed yet shows the class-default pair.",
+      "profile": {
+        "id": "handheld-glb-v1",
+        "version": 1
+      },
+      "baseline": {
+        "kind": "model",
+        "sourcePath": "client/assets/weapons/wildspark-repeater.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "wildspark.handheld.launcher",
+      "name": "Wildspark launcher",
+      "role": "held_weapon",
+      "status": "supported",
+      "uses": [
+        {
+          "basicAttackId": "wildspark",
+          "phase": "attack",
+          "state": "rockets"
+        },
+        {
+          "skillId": "wild_switch",
+          "phase": "equipped",
+          "state": "rockets"
+        }
+      ],
+      "brief": "The second gun in the class-default Q switch, shown in rockets mode and while W or R draws it. The launcher and the repeater are contributed together as one Wildspark set GLB under the Studio requirement wildspark.handheld.set; this gun is its WildsparkSetLauncher variant, and its WildsparkSlide recoils from the rest pose. Authoring guide: docs/wildspark-skin-sets.md in github.com/o-moba/omoba-bevy. A standalone launcher skin requires a separate Wildspark approval and applies only in launcher mode. This is not a third Q weapon.",
+      "profile": {
+        "id": "handheld-glb-v1",
+        "version": 1
+      },
+      "baseline": {
+        "kind": "model",
+        "sourcePath": "client/assets/weapons/wild-launcher.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "wildspark.projectile.basic-rocket",
+      "name": "Rocket-mode basic attack body",
+      "role": "projectile",
+      "status": "engine_owned",
+      "uses": [
+        {
+          "basicAttackId": "wildspark",
+          "phase": "attack",
+          "state": "rockets"
+        }
+      ],
+      "brief": "Rocket-mode basic attacks render the bundled rocket model. Custom projectile upload is not supported. Damage, trajectory and collision remain authoritative.",
+      "profile": null,
+      "baseline": {
+        "kind": "reference",
+        "sourcePath": "client/assets/weapons/wild-rocket.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors",
+        "details": {
+          "profile": "wild_rocket"
+        }
+      }
+    },
+    {
+      "id": "wildspark.projectile.ultimate",
+      "name": "Last Spark flying rocket",
+      "role": "projectile",
+      "status": "planned",
+      "uses": [
+        {
+          "skillId": "wild_rocket",
+          "phase": "flight"
+        }
+      ],
+      "brief": "Bundled CC-BY-4.0 model is used by this presentation. A dedicated validated contribution profile and game binding are future work; v1 publishes downloadable handheld models only.",
+      "profile": null,
+      "baseline": {
+        "kind": "reference",
+        "sourcePath": "client/assets/cosmetics/standard/rocket.glb",
+        "details": {
+          "model": "rocket",
+          "downloadUnavailableReason": "No validated projectile or prop contribution profile in v1."
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "wildspark.prop.trap",
+      "name": "Snapline trap",
+      "role": "world_prop",
+      "status": "planned",
+      "uses": [
+        {
+          "skillId": "wild_traps",
+          "phase": "placed"
+        }
+      ],
+      "brief": "Bundled CC-BY-4.0 model is used by this presentation. A dedicated validated contribution profile and game binding are future work; v1 publishes downloadable handheld models only.",
+      "profile": null,
+      "baseline": {
+        "kind": "reference",
+        "sourcePath": "client/assets/cosmetics/standard/trap.glb",
+        "details": {
+          "model": "trap",
+          "downloadUnavailableReason": "No validated projectile or prop contribution profile in v1."
+        },
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    },
+    {
+      "id": "chainkeeper.projectile.hook",
+      "name": "Iron Hook flying hook",
+      "role": "projectile",
+      "status": "planned",
+      "uses": [
+        {
+          "skillId": "iron_hook",
+          "phase": "flight"
+        }
+      ],
+      "brief": "Bundled model is used by this presentation. A dedicated validated contribution profile and game binding are future work. Public model download is withheld because its asset-specific redistribution license is unresolved.",
+      "profile": null,
+      "baseline": {
+        "kind": "reference",
+        "sourcePath": "client/assets/cosmetics/standard/hook.glb",
+        "details": {
+          "model": "hook",
+          "downloadUnavailableReason": "Asset-specific redistribution license has not been resolved."
+        }
+      }
+    },
+    {
+      "id": "chainkeeper.prop.lantern",
+      "name": "Guiding Lantern",
+      "role": "world_prop",
+      "status": "planned",
+      "uses": [
+        {
+          "skillId": "guiding_lantern",
+          "phase": "placed"
+        }
+      ],
+      "brief": "Bundled model is used by this presentation. A dedicated validated contribution profile and game binding are future work. Public model download is withheld because its asset-specific redistribution license is unresolved.",
+      "profile": null,
+      "baseline": {
+        "kind": "reference",
+        "sourcePath": "client/assets/cosmetics/standard/lantern.glb",
+        "details": {
+          "model": "lantern",
+          "downloadUnavailableReason": "Asset-specific redistribution license has not been resolved."
+        }
+      }
+    },
+    {
+      "id": "orbitwright.prop.orb",
+      "name": "Orbitwright persistent orb",
+      "role": "world_prop",
+      "status": "planned",
+      "uses": [
+        {
+          "skillId": "orbital_command",
+          "phase": "active"
+        },
+        {
+          "skillId": "orbital_guard",
+          "phase": "active"
+        }
+      ],
+      "brief": "Bundled model is used by this presentation. A dedicated validated contribution profile and game binding are future work. Public model download is withheld because its asset-specific redistribution license is unresolved.",
+      "profile": null,
+      "baseline": {
+        "kind": "reference",
+        "sourcePath": "client/assets/cosmetics/standard/orb.glb",
+        "details": {
+          "model": "orb",
+          "downloadUnavailableReason": "Asset-specific redistribution license has not been resolved."
+        }
+      }
+    },
+    {
+      "id": "wildspark.effect.shockline",
+      "name": "Shockline flight and hit",
+      "role": "engine_effect",
+      "status": "engine_owned",
+      "uses": [
+        {
+          "skillId": "wild_zap",
+          "phase": "flight"
+        },
+        {
+          "skillId": "wild_zap",
+          "phase": "impact"
+        }
+      ],
+      "brief": "Engine-owned procedural presentation. Use the skill art and semantic motion as references; no replaceable GLB upload slot exists.",
+      "profile": null,
+      "baseline": {
+        "kind": "procedural",
+        "sourcePath": "client/assets/config/skills.skillfx"
+      }
+    },
+    {
+      "id": "wildspark.effect.explosion",
+      "name": "Last Spark impact effects",
+      "role": "engine_effect",
+      "status": "engine_owned",
+      "uses": [
+        {
+          "skillId": "wild_rocket",
+          "phase": "impact"
+        }
+      ],
+      "brief": "Engine-owned flash, rings, debris and embers following confirmed impact. Future cosmetic parameters must preserve authoritative damage radius and visual budgets.",
+      "profile": null,
+      "baseline": {
+        "kind": "procedural",
+        "sourcePath": "client/assets/config/skills.skillfx"
+      }
+    },
+    {
+      "id": "riftshot.handheld.repeater",
+      "name": "Riftshot repeater",
+      "role": "held_weapon",
+      "status": "supported",
+      "uses": [
+        {
+          "basicAttackId": "riftshot",
+          "phase": "attack"
+        }
+      ],
+      "brief": "Riftshot's approved default is the original repeater. Submit the exact model for Riftshot's slot and review it in Riftshot's firing pose. Use by another character requires its own approved slot binding.",
+      "profile": {
+        "id": "handheld-glb-v1",
+        "version": 1
+      },
+      "baseline": {
+        "kind": "model",
+        "sourcePath": "client/assets/weapons/wild-repeater.glb",
+        "license": "CC-BY-4.0",
+        "attribution": "Open Moba contributors"
+      }
+    }
+  ],
+  "sourceEvidence": [
+    {
+      "sourcePath": "shared/src/handheld.rs",
+      "sha256": "2fe1ac1fab6bb5989beecdf0963bd726c477e16b7cc54ecce9329a37c8b4f913"
+    },
+    {
+      "sourcePath": "client/src/skill_presentation/effects.rs",
+      "sha256": "907737f525a7428d749cd7c88eb8803b0b8fd0325f9e2953318dd45af5494ee7"
+    },
+    {
+      "sourcePath": "client/src/skill_icons.rs",
+      "sha256": "13fe192b4d6e81142863617f689a288ee81716204787690ba15a26a624e97a60"
+    },
+    {
+      "sourcePath": "shared/src/loadout.rs",
+      "sha256": "20771607cc0c8435da39d9c20957e32c35897f3c41c5fb1690f8ed217ed85a45"
+    },
+    {
+      "sourcePath": "client/src/held_weapons.rs",
+      "sha256": "d8efec3c7a19a7043172f1fdcd328a7a15d79f18ddec8437c69296fa250a1811"
+    }
+  ],
+  "iconAtlases": [
+    {
+      "path": "ui/skills/skills-atlas.png",
+      "skillIds": [
+        "shield_bash",
+        "battle_rally",
+        "heroic_strike",
+        "rampage",
+        "arc_bolt",
+        "mana_surge",
+        "frost_lance",
+        "pyroblast",
+        "quick_shot",
+        "field_dressing",
+        "piercing_arrow",
+        "longshot",
+        "smite",
+        "renew",
+        "divine_favor",
+        "guardians_blessing",
+        "feral_swipe",
+        "barkskin",
+        "hunters_mark",
+        "primal_maul"
+      ]
+    },
+    {
+      "path": "ui/skills/standard-skills.png",
+      "skillIds": [
+        "dawn_bind",
+        "dawn_barrier",
+        "dawn_field",
+        "dawn_ray",
+        "wild_switch",
+        "wild_zap",
+        "wild_traps",
+        "wild_rocket"
+      ]
+    },
+    {
+      "path": "ui/skills/roster-skills.png",
+      "skillIds": [
+        "fault_line",
+        "furnace_breath",
+        "anvil_charge",
+        "mountain_echo",
+        "edge_lunge",
+        "mirror_guard",
+        "twin_tempo",
+        "fourfold_duel",
+        "echo_strike",
+        "anchor_step",
+        "thunder_pulse",
+        "thunder_kick",
+        "thorn_volley",
+        "patient_curse",
+        "shadow_lash",
+        "nightfall",
+        "wandering_ember",
+        "kindled_wisps",
+        "heart_tether",
+        "flame_dance",
+        "orbital_command",
+        "orbital_field",
+        "orbital_guard",
+        "orbital_collapse",
+        "rift_needle",
+        "rift_seal",
+        "rift_step",
+        "horizon_wave",
+        "iron_hook",
+        "guiding_lantern",
+        "chain_sweep",
+        "iron_boundary",
+        "winter_shard",
+        "sheltering_leap",
+        "northwall",
+        "winter_divide"
+      ]
+    },
+    {
+      "path": "ui/skills/dagger-skills.png",
+      "skillIds": [
+        "dagger_deadly_blow",
+        "dagger_bluff",
+        "dagger_backstab",
+        "dagger_lethal_blow"
+      ]
+    }
+  ]
+}

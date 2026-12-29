@@ -1,0 +1,1107 @@
+{
+  "schema_version": 1,
+  "about": "Every UI screen Omoba has, how a player reaches it and how scripts/capture_ui_audit.py captures it. Add a screen here when you add one to the game; `capture_ui_audit.py --check` and scripts/test_ui_screen_map.py flag screens and harness frames that are not mapped.",
+  "profiles": {
+    "desktop": [
+      1280,
+      720
+    ],
+    "phone": [
+      844,
+      390
+    ],
+    "tablet": [
+      1180,
+      820
+    ]
+  },
+  "runs": {
+    "shell": {
+      "area": "01-menus",
+      "harness": "client/src/qa/frontend_qa.rs",
+      "server": "dev",
+      "env": {
+        "OMOBA_FRONTEND_QA_OUTPUT": "{out}",
+        "OMOBA_QA_CLEAN_FRAME": "1"
+      },
+      "note": "Front-end shell screens driven directly; searching/loading/post-match have no real match behind them.",
+      "sources": [
+        "client/src/qa/frontend_qa.rs",
+        "client/src/qa/ranked_fixture.rs"
+      ],
+      "ignore": {
+        "11-server.png": "Legacy frame is skipped in all player builds; raw server configuration was removed with account-region routing."
+      }
+    },
+    "flow": {
+      "area": "02-matchmaking",
+      "harness": "client/src/qa/frontend_flow_qa.rs",
+      "server": "practice",
+      "env": {
+        "OMOBA_FRONTEND_QA_OUTPUT": "{out}",
+        "OMOBA_FRONTEND_QA_FLOW": "1"
+      },
+      "note": "Real button flow into a practice match: draft, countdown, loading, first in-match frame.",
+      "sources": [
+        "client/src/qa/frontend_flow_qa.rs"
+      ],
+      "ignore": {
+        "03-class-default.png": "Only with OMOBA_FRONTEND_QA_CLASS_DEFAULTS=1: initial class default in the hero picker.",
+        "08-class-default-after-switch.png": "Only with OMOBA_FRONTEND_QA_CLASS_DEFAULTS=1: class default after returning and switching classes."
+      }
+    },
+    "match": {
+      "area": "03-in-match-hud",
+      "harness": "client/src/qa/beta_ui_qa.rs",
+      "server": "dev",
+      "env": {
+        "OMOBA_VISUAL_QA_DIR": "{out}",
+        "OMOBA_VISUAL_QA_SCENARIO": "beta-ui",
+        "OMOBA_BETA_UI_EDGE": "1",
+        "OMOBA_BETA_UI_CLASS": "mage",
+        "OMOBA_QA_TEAM": "green",
+        "OMOBA_VISUAL_QA_TIMEOUT": "220"
+      },
+      "phone_env": {
+        "OMOBA_BETA_UI_EDGE": "0"
+      },
+      "note": "HUD, help, shop and a real purchase; result, target frames and scoreboard use labelled fixtures. Phones run without the edge pass: in 0.25.0 it stops on its radial-geometry check.",
+      "sources": [
+        "client/src/qa/beta_ui_qa.rs",
+        "client/src/qa/edge_hud_qa.rs"
+      ],
+      "ignore": {
+        "14-utilities-acknowledged-{h}p.png": "phone-only edge frame; the phone edge pass is off (see gap phone-target-scoreboard)"
+      }
+    },
+    "social": {
+      "area": "04-social-in-match",
+      "harness": "client/src/qa/social_qa.rs",
+      "server": "practice",
+      "env": {
+        "OMOBA_SOCIAL_QA_OUTPUT": "{out}"
+      },
+      "phone_env": {
+        "OMOBA_SOCIAL_QA_SKILL_HELP": "1"
+      },
+      "note": "Chat, reaction wheel, confirmed reaction; phone adds the skill description on hold.",
+      "sources": [
+        "client/src/qa/social_qa.rs"
+      ]
+    },
+    "career": {
+      "area": "05-career",
+      "harness": "client/src/qa/career_visual_qa.rs",
+      "server": null,
+      "env": {
+        "OMOBA_CAREER_QA_OUTPUT": "{out}"
+      },
+      "note": "Profile, friends, history, match detail, account and devices with labelled fixture data.",
+      "sources": [
+        "client/src/qa/career_visual_qa.rs",
+        "client/src/qa/ranked_fixture.rs"
+      ]
+    },
+    "supporter": {
+      "area": "06-supporter",
+      "harness": "client/src/qa/supporter.rs",
+      "server": null,
+      "env": {
+        "OMOBA_SUPPORTER_QA_DIR": "{out}"
+      },
+      "note": "Hero cosmetic preview only; all palettes use the requested viewport (default 1280x720). No account entitlement or paid world session.",
+      "sources": [
+        "client/src/qa/supporter.rs"
+      ]
+    },
+    "offline": {
+      "area": "07-offline-practice",
+      "harness": "client/src/qa/offline_qa.rs",
+      "server": null,
+      "env": {
+        "OMOBA_OFFLINE_SMOKE_DIR": "{out}",
+        "GAME_SERVER_ADDR": "127.0.0.1:49999"
+      },
+      "note": "Offline practice from Home: hero picker, match, target, game menu, practice controls, return home and re-entry as Wildspark. Logical size without a scale override, so HiDPI displays give 2x frames; its pass flag also checks the saved server endpoint.",
+      "sources": [
+        "client/src/qa/offline_qa.rs"
+      ],
+      "ignore": {
+        "01-aram-home.png": "Opt-in OMOBA_ARAM_SMOKE_DIR capture of the Home ARAM entry.",
+        "02-aram-roles.png": "Opt-in OMOBA_ARAM_SMOKE_DIR capture of the Shard Causeway hero roster.",
+        "03-aram-match.png": "Opt-in OMOBA_ARAM_SMOKE_DIR capture of the one-lane match.",
+        "04-aram-action.png": "Only OMOBA_ARAM_SMOKE_ROLE: the selected starter's ability animation in the match.",
+        "05-aram-arrow.png": "Only OMOBA_ARAM_SMOKE_ROLE=ranger: Piercing Arrow in flight.",
+        "06-aram-receipt.png": "Only OMOBA_ARAM_SMOKE_ROLE: the effect of the selected starter's ability after damage or healing is confirmed.",
+        "06b-aram-shield.png": "Only OMOBA_ARAM_SMOKE_ROLE=cleric: Guardian’s Blessing on the healed ally.",
+        "07-aram-rematch.png": "Only OMOBA_ARAM_SMOKE_ROLE: the next round after Play Again with the same hero kit.",
+        "practice-picker.png": "Only OMOBA_OFFLINE_PICKER_QA_ONLY=1: the roster after role filtering, with Ranger's default skin preview.",
+        "01-shop-owned-component.png": "Only OMOBA_OFFLINE_SHOP_QA_ONLY=1: confirmed purchase and component-credit catalog.",
+        "02-shop-scrolled-upgrades.png": "Only OMOBA_OFFLINE_SHOP_QA_ONLY=1: raw-touch shop scroll to advanced items.",
+        "01-debug-tools-bottom.png": "Focused scroll-bottom verification with OMOBA_OFFLINE_DEBUG_QA_ONLY=1; default offline run retains its normal practice-tools frame.",
+        "01-debug-tools-top.png": "Only OMOBA_OFFLINE_DEBUG_TOP_QA_ONLY=1: debug toggles at the top of the practice tools.",
+        "mist-auto.png": "Only OMOBA_OFFLINE_OVERLAY_QA_ONLY=1: battlefield edge mist negative control (Auto image mode).",
+        "mist-stretch.png": "Only OMOBA_OFFLINE_OVERLAY_QA_ONLY=1: battlefield edge mist as shipped (Stretch).",
+        "mist-hidden.png": "Only OMOBA_OFFLINE_OVERLAY_QA_ONLY=1: battlefield edge mist hidden outside a running match.",
+        "rematch-moving.png": "Only OMOBA_OFFLINE_REMATCH_QA_ONLY=1: second offline round after Play Again, actors moving.",
+        "rematch-result.png": "Only OMOBA_OFFLINE_REMATCH_QA_ONLY=1: result screen before Play Again; duplicates the result screens.",
+        "rematch-surroundings-home.png": "Only OMOBA_OFFLINE_REMATCH_QA_ONLY=1: world render of the forest painting at the home corner, not UI.",
+        "rematch-surroundings-away-max-zoom.png": "Only OMOBA_OFFLINE_REMATCH_QA_ONLY=1: world render of the forest painting at the away corner at maximum zoom, not UI."
+      }
+    },
+    "party-stage": {
+      "area": "09-party-stage",
+      "harness": "client/src/qa/frontend_qa/party.rs",
+      "server": null,
+      "env": {
+        "OMOBA_PARTY_QA": "1",
+        "OMOBA_FRONTEND_QA_OUTPUT": "{out}"
+      },
+      "note": "Production party and prematch rendering with clearly labelled synthetic PartyView and GameStateSnapshot data; no live party or draft progression is implied. Desktop 1280\u00d7720, phone 844\u00d7390 and tablet 1180\u00d7820 are desktop-build viewport simulations. Rotation and social scrolling use scripted raw touch input, not physical device input.",
+      "sources": [
+        "client/src/qa/frontend_qa/party.rs"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Home",
+      "run": "shell",
+      "frame": "01-home.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Launch the game",
+      "source": "client/src/frontend/home.rs",
+      "app_screen": "Home"
+    },
+    {
+      "id": "profile-card",
+      "title": "Profile card",
+      "run": "shell",
+      "frame": "02-profile-card.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Home \u2192 Customize card",
+      "source": "client/src/frontend/card.rs",
+      "app_screen": "Card"
+    },
+    {
+      "id": "collection",
+      "title": "Avatar collection",
+      "run": "shell",
+      "frame": "03-collection.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Home \u2192 Avatars",
+      "source": "client/src/frontend/collection.rs",
+      "app_screen": "Collection"
+    },
+    {
+      "id": "hero-select",
+      "title": "Hero select",
+      "run": "shell",
+      "frame": "04-hero-select.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Home \u2192 PLAY",
+      "source": "client/src/team.rs",
+      "app_screen": "HeroSelect"
+    },
+    {
+      "id": "searching",
+      "title": "Searching",
+      "run": "shell",
+      "frame": "05-searching.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Hero select \u2192 Find match",
+      "source": "client/src/frontend/searching.rs",
+      "app_screen": "Searching",
+      "fixture": "layout only, no queue behind it"
+    },
+    {
+      "id": "loading-shell",
+      "title": "Loading (connecting)",
+      "run": "shell",
+      "frame": "06-loading.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Match found",
+      "source": "client/src/frontend/loading.rs",
+      "app_screen": "Loading",
+      "fixture": "layout only"
+    },
+    {
+      "id": "post-match",
+      "title": "Post-match",
+      "run": "shell",
+      "frame": "07-post-match.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "End of a match",
+      "source": "client/src/frontend/postmatch.rs",
+      "app_screen": "PostMatch",
+      "fixture": "layout only, no result data"
+    },
+    {
+      "id": "game-menu",
+      "title": "Game menu",
+      "run": "shell",
+      "frame": "08-menu.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Escape / MENU",
+      "source": "client/src/pause_menu.rs"
+    },
+    {
+      "id": "settings-sound",
+      "title": "Settings \u00b7 sound",
+      "run": "shell",
+      "frame": "09-settings-sound.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Game menu \u2192 Settings",
+      "source": "client/src/pause_menu.rs"
+    },
+    {
+      "id": "settings-graphics",
+      "title": "Settings \u00b7 graphics (bottom)",
+      "run": "shell",
+      "frame": "10-settings-graphics.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Game menu \u2192 Settings, scrolled down",
+      "source": "client/src/pause_menu.rs"
+    },
+    {
+      "id": "home-help",
+      "title": "Home help",
+      "run": "shell",
+      "frame": "12-home-help.png",
+      "profiles": [
+        "phone"
+      ],
+      "route": "Home \u2192 ? (phone)",
+      "source": "client/src/help_overlay.rs"
+    },
+    {
+      "id": "home-help-closed",
+      "title": "Home after help",
+      "run": "shell",
+      "frame": "13-home-help-closed.png",
+      "profiles": [
+        "phone"
+      ],
+      "route": "Home \u2192 ? \u2192 close (phone)",
+      "source": "client/src/frontend/home.rs"
+    },
+    {
+      "id": "party-lobby",
+      "title": "Party lobby (solo)",
+      "run": "shell",
+      "frame": "14-party-lobby.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Home \u2192 Party & friends",
+      "source": "client/src/frontend/lobby.rs",
+      "app_screen": "Lobby"
+    },
+    {
+      "id": "draft",
+      "title": "Team draft",
+      "run": "flow",
+      "frame": "04-team-draft.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "PLAY \u2192 Find match (practice)",
+      "source": "client/src/frontend/draft.rs",
+      "app_screen": "Draft"
+    },
+    {
+      "id": "prematch-countdown",
+      "title": "Pre-match countdown",
+      "run": "flow",
+      "frame": "05-team-countdown.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Draft \u2192 all locked",
+      "source": "client/src/frontend/loading.rs",
+      "app_screen": "Loading"
+    },
+    {
+      "id": "loading-teams",
+      "title": "Loading (5v5 roster)",
+      "run": "flow",
+      "frame": "06-team-loading.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Countdown \u2192 map load",
+      "source": "client/src/frontend/loading.rs",
+      "app_screen": "Loading"
+    },
+    {
+      "id": "in-match-first",
+      "title": "First in-match frame",
+      "run": "flow",
+      "frame": "07-in-match.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Loading \u2192 match",
+      "source": "client/src/match_hud.rs",
+      "app_screen": "InMatch"
+    },
+    {
+      "id": "hud-entry",
+      "title": "In-match hero select (legacy)",
+      "run": "match",
+      "frame": "01-entry-{h}p.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Join a running match",
+      "source": "client/src/team.rs"
+    },
+    {
+      "id": "hud-help",
+      "title": "In-match help",
+      "run": "match",
+      "frame": "02-help-{h}p.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "First join / F1",
+      "source": "client/src/help_overlay.rs"
+    },
+    {
+      "id": "hud",
+      "title": "HUD",
+      "run": "match",
+      "frame": "03-gameplay-{h}p.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "In match",
+      "source": "client/src/match_hud.rs"
+    },
+    {
+      "id": "shop",
+      "title": "Shop",
+      "run": "match",
+      "frame": "04-shop-{h}p.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "In match at base \u2192 gold / P",
+      "source": "client/src/shop.rs"
+    },
+    {
+      "id": "shop-purchase",
+      "title": "Shop after purchase",
+      "run": "match",
+      "frame": "05-purchase-{h}p.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Shop \u2192 buy Ember Blade",
+      "source": "client/src/shop.rs"
+    },
+    {
+      "id": "hud-shop-closed",
+      "title": "HUD after shopping",
+      "run": "match",
+      "frame": "06-shop-closed-{h}p.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Shop \u2192 close",
+      "source": "client/src/match_hud.rs"
+    },
+    {
+      "id": "result",
+      "title": "Result (Victory / Defeat)",
+      "run": "match",
+      "frame": "07-result-fixture-{h}p.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Base destroyed",
+      "source": "client/src/frontend/postmatch.rs",
+      "fixture": "synthetic Victory over a live match (real live score), labelled on frame; the result screen of post-match (DECISIONS R2.2)"
+    },
+    {
+      "id": "target-hero",
+      "title": "Target frame \u00b7 hero",
+      "run": "match",
+      "frame": "08-target-hero-fixture-{h}p.png",
+      "profiles": [
+        "desktop"
+      ],
+      "route": "Select an enemy hero",
+      "source": "client/src/edge_hud.rs",
+      "fixture": "synthetic target, labelled"
+    },
+    {
+      "id": "target-minion",
+      "title": "Target frame \u00b7 minion",
+      "run": "match",
+      "frame": "09-target-minion-fixture-{h}p.png",
+      "profiles": [
+        "desktop"
+      ],
+      "route": "Select a minion",
+      "source": "client/src/edge_hud.rs",
+      "fixture": "synthetic target, labelled"
+    },
+    {
+      "id": "target-structure",
+      "title": "Target frame \u00b7 structure",
+      "run": "match",
+      "frame": "10-target-structure-fixture-{h}p.png",
+      "profiles": [
+        "desktop"
+      ],
+      "route": "Select a tower",
+      "source": "client/src/edge_hud.rs",
+      "fixture": "synthetic target, labelled"
+    },
+    {
+      "id": "target-neutral",
+      "title": "Target frame \u00b7 neutral",
+      "run": "match",
+      "frame": "11-target-neutral-fixture-{h}p.png",
+      "profiles": [
+        "desktop"
+      ],
+      "route": "Select a jungle creature",
+      "source": "client/src/edge_hud.rs",
+      "fixture": "synthetic target, labelled"
+    },
+    {
+      "id": "scoreboard",
+      "title": "Scoreboard",
+      "run": "match",
+      "frame": "12-scoreboard-fixture-{h}p.png",
+      "profiles": [
+        "desktop"
+      ],
+      "route": "Tab / score strip",
+      "source": "client/src/edge_hud.rs",
+      "fixture": "synthetic roster, labelled"
+    },
+    {
+      "id": "scoreboard-closed",
+      "title": "HUD after scoreboard",
+      "run": "match",
+      "frame": "13-scoreboard-closed-{h}p.png",
+      "profiles": [
+        "desktop"
+      ],
+      "route": "Scoreboard \u2192 close",
+      "source": "client/src/edge_hud.rs"
+    },
+    {
+      "id": "chat",
+      "title": "Match chat",
+      "run": "social",
+      "frame": "01-chat.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "In match \u2192 chat button",
+      "source": "client/src/social.rs"
+    },
+    {
+      "id": "reaction-wheel",
+      "title": "Reaction wheel",
+      "run": "social",
+      "frame": "02-reaction-wheel.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "In match \u2192 reaction button / T",
+      "source": "client/src/social.rs"
+    },
+    {
+      "id": "reaction-bubble",
+      "title": "Reaction over hero",
+      "run": "social",
+      "frame": "03-confirmed-reaction.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Reaction wheel \u2192 pick",
+      "source": "client/src/social.rs"
+    },
+    {
+      "id": "skill-description",
+      "title": "Skill description (hold)",
+      "run": "social",
+      "frame": "04-skill-description.png",
+      "profiles": [
+        "phone"
+      ],
+      "route": "Hold an ability button (phone)",
+      "source": "client/src/mobile_controls.rs"
+    },
+    {
+      "id": "career-profile",
+      "title": "Career \u00b7 profile",
+      "run": "career",
+      "frame": "01-profile.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Profile button",
+      "source": "client/src/career.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-friends-code",
+      "title": "Career \u00b7 friend code",
+      "run": "career",
+      "frame": "02-friends-code.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Friends tab",
+      "source": "client/src/career.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-friends-list",
+      "title": "Career \u00b7 friends list",
+      "run": "career",
+      "frame": "03-friends-list.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Friends tab, scrolled",
+      "source": "client/src/career.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-history",
+      "title": "Career \u00b7 match history",
+      "run": "career",
+      "frame": "04-history.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "History tab",
+      "source": "client/src/career.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-result",
+      "title": "Career \u00b7 match detail",
+      "run": "career",
+      "frame": "05-result.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "History \u2192 Details / Last match",
+      "source": "client/src/career.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-friend-profile",
+      "title": "Career \u00b7 friend profile",
+      "run": "career",
+      "frame": "06-friend-profile.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Friends \u2192 a friend",
+      "source": "client/src/career.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-website",
+      "title": "Career \u00b7 website account",
+      "run": "career",
+      "frame": "07-website-account.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Profile \u2192 Player website",
+      "source": "client/src/career_web.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-devices",
+      "title": "Career \u00b7 devices",
+      "run": "career",
+      "frame": "08-devices.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Profile \u2192 Link or recover account",
+      "source": "client/src/career_devices.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-result-bottom",
+      "title": "Career \u00b7 match detail (bottom)",
+      "run": "career",
+      "frame": "09-result-bottom.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Match detail, scrolled",
+      "source": "client/src/career.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "career-protect",
+      "title": "Career \u00b7 protect progress",
+      "run": "career",
+      "frame": "10-protect.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Profile \u2192 Protect progress, or the Home card after the first match",
+      "source": "client/src/career_protection.rs",
+      "fixture": "fixture data, labelled"
+    },
+    {
+      "id": "supporter-solar",
+      "title": "Hero \u00b7 Solar aura preview",
+      "run": "supporter",
+      "frame": "hero-solar-preview.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Profile \u2192 Support OMOBA",
+      "source": "client/src/supporter.rs"
+    },
+    {
+      "id": "supporter-lunar",
+      "title": "Hero \u00b7 Lunar aura preview",
+      "run": "supporter",
+      "frame": "hero-lunar-preview.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Supporter \u2192 Lunar",
+      "source": "client/src/supporter.rs"
+    },
+    {
+      "id": "supporter-verdant",
+      "title": "Hero \u00b7 Verdant aura preview",
+      "run": "supporter",
+      "frame": "hero-verdant-preview.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Supporter \u2192 Verdant",
+      "source": "client/src/supporter.rs"
+    },
+    {
+      "id": "offline-home",
+      "title": "Offline \u00b7 home",
+      "run": "offline",
+      "frame": "01-home.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Launch without a server",
+      "source": "client/src/frontend/home.rs"
+    },
+    {
+      "id": "offline-hero-picker",
+      "title": "Offline \u00b7 hero picker",
+      "run": "offline",
+      "frame": "02-hero-picker.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Home \u2192 Offline practice",
+      "source": "client/src/team.rs"
+    },
+    {
+      "id": "offline-practice",
+      "title": "Offline \u00b7 practice match",
+      "run": "offline",
+      "frame": "03-practice.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Offline practice \u2192 start",
+      "source": "client/src/match_hud.rs"
+    },
+    {
+      "id": "offline-target",
+      "title": "Offline \u00b7 target lock and recall",
+      "run": "offline",
+      "frame": "04-target-recall.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Attack the practice dummy",
+      "source": "client/src/edge_hud.rs"
+    },
+    {
+      "id": "offline-game-menu",
+      "title": "Offline \u00b7 game menu",
+      "run": "offline",
+      "frame": "05-game-menu.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Escape in practice",
+      "source": "client/src/pause_menu.rs"
+    },
+    {
+      "id": "offline-practice-controls",
+      "title": "Offline \u00b7 practice controls",
+      "run": "offline",
+      "frame": "06-practice-controls.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Game menu \u2192 Practice controls",
+      "source": "client/src/pause_menu.rs"
+    },
+    {
+      "id": "offline-return-home",
+      "title": "Offline \u00b7 back home",
+      "run": "offline",
+      "frame": "08-return-home.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Game menu \u2192 Exit to home",
+      "source": "client/src/frontend/home.rs"
+    },
+    {
+      "id": "offline-reentered-wildspark",
+      "title": "Offline \u00b7 re-enter as Wildspark",
+      "run": "offline",
+      "frame": "09-reentered-wildspark.png",
+      "profiles": [
+        "desktop",
+        "phone"
+      ],
+      "route": "Home \u2192 Offline practice \u2192 Wildspark \u2192 start",
+      "source": "client/src/match_hud.rs"
+    },
+    {
+      "id": "party-stage-solo",
+      "title": "Party stage \u00b7 solo",
+      "run": "party-stage",
+      "frame": "01-party-solo.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Home \u2192 Party & friends",
+      "source": "client/src/frontend/lobby.rs",
+      "app_screen": "Lobby",
+      "fixture": "synthetic PartyView, labelled; production solo stage and empty seats"
+    },
+    {
+      "id": "party-stage-three",
+      "title": "Party stage \u00b7 three members",
+      "run": "party-stage",
+      "frame": "02-party-three.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Party \u2192 accept an invitation",
+      "source": "client/src/frontend/lobby.rs",
+      "app_screen": "Lobby",
+      "fixture": "synthetic PartyView, labelled; three members with the local nonleader in the centre"
+    },
+    {
+      "id": "party-stage-five",
+      "title": "Party stage \u00b7 five members",
+      "run": "party-stage",
+      "frame": "03-party-five.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Party \u2192 invite friends until full",
+      "source": "client/src/frontend/lobby.rs",
+      "app_screen": "Lobby",
+      "fixture": "synthetic PartyView, labelled; five members and long multilingual names"
+    },
+    {
+      "id": "party-stage-rotated",
+      "title": "Party stage \u00b7 heroes rotated",
+      "run": "party-stage",
+      "frame": "04-party-rotated.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Party \u2192 drag the heroes",
+      "source": "client/src/frontend/lobby.rs",
+      "app_screen": "Lobby",
+      "fixture": "synthetic PartyView, labelled; scripted raw touch rotation, not physical device input"
+    },
+    {
+      "id": "party-stage-social-scroll",
+      "title": "Party stage \u00b7 social panel scrolled",
+      "run": "party-stage",
+      "frame": "05-party-social-scroll.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Party \u2192 scroll the social panel",
+      "source": "client/src/frontend/lobby.rs",
+      "app_screen": "Lobby",
+      "fixture": "synthetic PartyView, labelled; scripted raw touch scrolling, not physical device input"
+    },
+    {
+      "id": "party-stage-draft",
+      "title": "Party stage \u00b7 team draft",
+      "run": "party-stage",
+      "frame": "06-party-draft.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Party leader \u2192 play \u2192 team draft",
+      "source": "client/src/frontend/draft.rs",
+      "app_screen": "Draft",
+      "fixture": "synthetic GameStateSnapshot, labelled; production five-member draft rendering, no server timer exercised"
+    },
+    {
+      "id": "party-stage-countdown",
+      "title": "Party stage \u00b7 shared countdown",
+      "run": "party-stage",
+      "frame": "07-party-countdown.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Draft \u2192 all locked or selection deadline expires",
+      "source": "client/src/frontend/loading.rs",
+      "app_screen": "Loading",
+      "fixture": "synthetic GameStateSnapshot, labelled; production five-member countdown rendering, no live progression"
+    },
+    {
+      "id": "party-stage-loading",
+      "title": "Party stage \u00b7 asset loading",
+      "run": "party-stage",
+      "frame": "08-party-loading.png",
+      "profiles": [
+        "desktop",
+        "phone",
+        "tablet"
+      ],
+      "route": "Countdown \u2192 wait for asset readiness",
+      "source": "client/src/frontend/loading.rs",
+      "app_screen": "Loading",
+      "fixture": "synthetic GameStateSnapshot, labelled; production five-member loading rendering, no live asset-ready barrier exercised"
+    },
+    {
+      "id": "offline-local-chat",
+      "title": "Offline \u00b7 local chat and reaction",
+      "run": "offline",
+      "frame": "03-local-chat.png",
+      "profiles": [
+        "phone"
+      ],
+      "route": "Send a local debug message and reaction",
+      "source": "client/src/social.rs"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "settings-language",
+      "title": "Settings \u00b7 Language (English / \u7b80\u4f53\u4e2d\u6587)",
+      "route": "Game menu \u2192 Settings \u2192 Language",
+      "source": "client/src/pause_menu.rs",
+      "needs": "PR #62 (i18n, 0.26.0) merged; then map it under the shell run and capture with OMOBA_LANGUAGE for each locale"
+    },
+    {
+      "id": "party-lobby-members",
+      "title": "Party lobby with live peers and invitations",
+      "route": "Party \u2192 invite a friend",
+      "source": "client/src/frontend/lobby.rs",
+      "needs": "a scripted friend peer for OMOBA_FRONTEND_QA_ACCEPT_PARTY; party-stage captures synthetic party layouts, not live invitation delivery"
+    },
+    {
+      "id": "searching-real",
+      "title": "Searching with a real queue",
+      "route": "PLAY \u2192 Find match (release mode)",
+      "source": "client/src/frontend/searching.rs",
+      "needs": "a release-mode server and queue peers"
+    },
+    {
+      "id": "post-match-real",
+      "title": "Post-match with a real result",
+      "route": "Finish a match",
+      "source": "client/src/frontend/postmatch.rs",
+      "needs": "a harness that plays a short match to the end"
+    },
+    {
+      "id": "debug-tools",
+      "title": "Game menu debug tools page, debug console, debug HUD",
+      "route": "Game menu \u2192 Practice tools; OMOBA_DEBUG_UI=1",
+      "source": "client/src/debug/tools_page.rs",
+      "needs": "a harness run with OMOBA_DEBUG_UI=1 that opens the page"
+    },
+    {
+      "id": "gamepad",
+      "title": "Gamepad focus ring and controller legend",
+      "route": "Connect a controller",
+      "source": "client/src/gamepad/legend.rs",
+      "needs": "synthetic gamepad input in a harness"
+    },
+    {
+      "id": "respawn-defeat",
+      "title": "Respawn countdown, defeat and rematch",
+      "route": "Die / lose a match",
+      "source": "client/src/player/respawn_ui.rs",
+      "needs": "a scripted death and a real defeat"
+    },
+    {
+      "id": "connection-states",
+      "title": "Reconnecting and offline connection status",
+      "route": "Lose the server",
+      "source": "client/src/frontend/mod.rs",
+      "needs": "a harness that stops the server mid-session"
+    },
+    {
+      "id": "hero-select-rejection",
+      "title": "Hero select join rejection and wallet/account flows",
+      "route": "Join a full server; Connect wallet/account",
+      "source": "client/src/team.rs",
+      "needs": "a rejecting server and wallet/account fixtures"
+    },
+    {
+      "id": "avatar-studio",
+      "title": "Avatar collection with a live Studio registry",
+      "route": "Avatars with Studio avatars",
+      "source": "client/src/qa/frontend_qa/avatar.rs",
+      "needs": "OMOBA_AVATAR_QA with an SDK fixture service"
+    },
+    {
+      "id": "combat-test",
+      "title": "Combat Test sandbox panel",
+      "route": "Developer: OMOBA_COMBAT_SANDBOX=1",
+      "source": "client/src/sandbox/ui.rs",
+      "needs": "sandbox launch arguments; harness OMOBA_SANDBOX_QA_OUTPUT exists"
+    },
+    {
+      "id": "hud-lane-fight",
+      "title": "HUD during a lane fight",
+      "route": "Walk to mid in a practice match",
+      "source": "client/src/match_hud.rs",
+      "needs": "scripts/capture_showcase.py lane scenes (flaky when the hero is blocked)"
+    },
+    {
+      "id": "phone-target-scoreboard",
+      "title": "Phone target frames, scoreboard and utilities",
+      "route": "Phone: select a target, open the score strip",
+      "source": "client/src/edge_hud.rs",
+      "needs": "the phone edge pass (stops on its radial-geometry check in 0.25.0)"
+    }
+  ],
+  "other_harnesses": {
+    "client/src/qa/supporter_world.rs": "server-backed Hero aura movement and revocation proof; loopback seeded entitlement required, not UI screens",
+    "client/src/qa/wildspark_demo.rs": "Opt-in live Wildspark demo director (OMOBA_WILDSPARK_DEMO=1), nested under standard_kits_qa: six combat chapters with real mana, moving targets and per-frame receipts. English 960x1280 native capture; social edit is not a phone certification.",
+    "client/src/qa/frontend_qa/avatar.rs": "avatar collection with a Studio registry (gap avatar-studio)",
+    "client/src/sandbox/ui/qa.rs": "Combat Test panel (gap combat-test)",
+    "client/src/qa/audio_qa.rs": "audio settings duplicate of settings-sound; needs OMOBA_AUTOJOIN",
+    "client/src/qa/visual_qa.rs": "world render checks (Verdant, jungle, forest VFX), not UI",
+    "client/src/qa/map_qa.rs": "map prop swaps, not UI",
+    "client/src/qa/sponsorship_qa.rs": "Opt-in local sculpture art scene (OMOBA_SPONSOR_QA_DIR): normal Registry authorization/download at the fixed opposite-dragon slot; five cat/card/scroll captures, low-level pointer open/close and Escape, full 1,000-scalar description scroll, measured paw rotation while reading and input-policy leak checks. English 1280x720 native viewport; no played match or mobile certification.",
+    "client/src/qa/team_vision_qa.rs": "brush visibility, not UI",
+    "client/src/qa/targeting_qa.rs": "targeting proof (in-world markers), not UI screens",
+    "client/src/qa/combat_qa.rs": "projectile/impact proof, not UI",
+    "client/src/qa/vfx_occupancy.rs": "Opt-in JSONL telemetry for live and delayed particle slots and replicated skill-effect counts (OMOBA_VFX_OCCUPANCY_QA_FILE).",
+    "client/src/qa/forest_pickup_qa.rs": "forest pickups, not UI",
+    "client/src/qa/navigation_qa.rs": "minimap routing proof, not UI screens",
+    "client/src/qa/demo_qa.rs": "demo video director, not screenshots",
+    "client/src/qa/record_qa.rs": "demo video recorder, not screenshots",
+    "client/src/qa/animation_qa.rs": "animation helper, no frames",
+    "client/src/qa/ui_gallery.rs": "UI kit gallery (developer screen, OMOBA_UI_GALLERY=1 / OMOBA_UI_GALLERY_OUTPUT): every kit component and state, not a player screen",
+    "client/src/qa/result_qa.rs": "result screen states (finalizing, saved, defeat on a rematch server, abandoned) as labelled fixtures and the loading shell failure, OMOBA_RESULT_QA_OUTPUT; no server (gap post-match-real stays open)",
+    "client/src/qa/help_qa.rs": "controls guide controller focus and Settings \u2192 Controls return (OMOBA_HELP_QA_SHOTS); frames duplicate hud-help/home-help/settings, not new screens",
+    "client/src/qa/standard_kits_qa.rs": "Focused standard-kit selection, effects and held-aim proof from a live local sandbox (OMOBA_STANDARD_QA_DIR, OMOBA_STANDARD_QA_CLASS); OMOBA_STANDARD_QA_PHASES=1 takes an idle baseline and three state-gated stills per skill (windup, release, impact or settled) for any of the 17 classes, OMOBA_STANDARD_QA_OFFSCREEN=1 hides the window and renders the main camera to an image; for a look at motion clips a phase run takes OMOBA_STANDARD_QA_AVATAR (the hero's rig) and OMOBA_STANDARD_QA_RELEASE_AT (release still at the clip's contact time or a fixed time); for a look at projectile bodies OMOBA_STANDARD_QA_FLIGHT=1 casts unit-target abilities from lane distance and adds the basic attack: a still of its projectile in flight (not for a melee core) and one of its hit, and for a repeater the same two of its rocket round after its weapon switch. OMOBA_STANDARD_QA_AIM=1 adds a still of the aim preview of every modular skill with its key held before the cast, and one more while the slot offers a recast. OMOBA_STANDARD_QA_RECIPE gives the hero four named skills on the core of its class. A skill whose area or hit the closest view does not hold is captured from farther away with an idle still of that view; every still carries the evidence the launcher judges it by (clip, bodies, budgets, impact recipe, registry fingerprint). One English desktop viewport, scripted input, no device matrix.",
+    "client/src/qa/roster_qa.rs": "Focused remaining roster selection and live skill states (OMOBA_ROSTER_QA_DIR); OMOBA_ROSTER_QA_INSPECTION adds short/long/released skill holds. English 1280x720, scripted input; no device matrix.",
+    "client/src/qa/sdk_pack_qa.rs": "Focused local SDK collection proof (OMOBA_SDK_PACK_QA_OUTPUT): 20 live avatar previews plus representative server-admitted running avatars and hand mounts. English 1280x720, scripted selection; not public Studio publication or a device matrix.",
+    "client/src/qa/creator_loop_qa.rs": "File-driven creator-loop acceptance (OMOBA_CREATOR_LOOP_QA=<dir>): a coordinator appends JSON commands (press a TestId, key, practice attack/cast, camera, screenshot, state-gated still) and reads qa-state.json/results.jsonl; gated stills check the shown Wildspark set variant, the muzzle flash tip and rotor/slide motion of a held SDK weapon. English 1280x720, one desktop viewport, no device matrix.",
+    "client/src/qa/combat_polish_qa.rs": "Focused synthetic iPad combat presentation fixtures (OMOBA_COMBAT_POLISH_QA_DIR): vitals, upgrades, held attack, kill feed, concealment and rocket. English 1180x820 by default; OMOBA_IPHONE_UX_QA=1 selects focused 852x393 iPhone gameplay, empty attack, concealment, dash aim, recall and FPS/HUD settings with checked UI readback. Not physical-device or multiplayer proof.",
+    "client/src/qa/dagger_qa.rs": "Focused Adventurer class preview and normal offline Q/W/E/R casts, plus clearly labelled synthetic rare-hit receipt presentation (OMOBA_DAGGER_QA_DIR). English852x393 only; optional synthetic focus, no raw-touch/device/RNG claims.",
+    "client/src/qa/equipped_skills_qa.rs": "Focused synthetic accepted hybrid HUD and held-skill card (OMOBA_EQUIPPED_SKILLS_QA_DIR). English 852x393 only; actual input and UI readback, separate real-server harness proof. Not physical-device or multiplayer proof.",
+    "client/src/qa/boot_qa.rs": "boot splash and the Home it reveals (OMOBA_BOOT_SPLASH_SHOTS); a transient overlay, not an AppScreen",
+    "client/src/qa/account_region_qa.rs": "Focused native RU account-region confirmation and cold-switch proof (OMOBA_ACCOUNT_REGION_QA), one ru 852x393 desktop phone preview; isolated dev settings and offline game transport. Not a physical-device certification.",
+    "client/src/qa/fair_play_qa.rs": "One selected opt-in synthetic fair-play state (OMOBA_FAIR_PLAY_QA_OUTPUT, OMOBA_FAIR_PLAY_QA_SCENE): Taken class, actual party-epoch toast reaction, remake menu/prompt, surrender prompt and result presentation. Real UI-kit class-tab activation and state-gated bounded native readback, one viewport/locale; no admission, gameplay, account or physical-device proof.",
+    "client/src/qa/offscreen.rs": "Opt-in desktop rendering support (OMOBA_QA_OFFSCREEN=1) for the selected fair-play or Creator Loop harness. Disables OS windows, supplies virtual primary-window metrics and redirects the production main camera/UI into a texture while preserving preview render targets. Existing screenshot paths capture that image. Not a new screen/run, physical-device or OS-window/focus/keep-awake acceptance; one requested locale/viewport only."
+  }
+}

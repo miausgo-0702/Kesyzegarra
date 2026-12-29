@@ -1,0 +1,30 @@
+[package]
+name = "omoba-account-api"
+version.workspace = true
+edition.workspace = true
+license = "AGPL-3.0-only"
+
+[dependencies]
+axum = "=0.8.9"
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls-tls", "ring", "rustls-platform-verifier"] }
+maxminddb = "0.33"
+ring = "=0.17.14"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+sqlx = { version = "0.8.6", default-features = false, features = ["postgres", "runtime-tokio-rustls", "json"] }
+tokio = { version = "1.49.0", features = ["rt-multi-thread", "time", "sync", "macros", "net", "signal"] }
+ekza-bevy-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ed25519-dalek = "2.2.0"
+getrandom = "0.3.4"
+shared = { path = "../shared" }
+omoba-career-store = { path = "../career-store" }
+
+[dev-dependencies]
+base64 = "0.22"
+rsa = "0.10"
+tower = { version = "0.5", features = ["util"] }
+
+[lints]
+workspace = true

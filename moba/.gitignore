@@ -1,0 +1,187 @@
+/target
+# Installable local packages are retained separately from disposable build caches.
+/builds/
+__pycache__/
+*.pyc
+assets/
+# Re-include the client assets dir so the committed avatar roster stays versioned,
+# while everything else under client/assets/ (e.g. downloaded/) remains ignored.
+!client/assets/
+client/assets/*
+!client/assets/avatars/
+!client/assets/faces/
+!client/assets/bosses/
+!client/assets/minions/
+!client/assets/config/
+!client/assets/cosmetics/
+!client/assets/weapons/
+client/assets/weapons/imported/
+client/assets/weapons/ekza-manifest.json
+!client/assets/sprites/
+!client/assets/presentation2d/
+!client/assets/world2d/
+!client/assets/verdant/
+!client/assets/graphics/
+!client/assets/ui/
+!client/assets/reactions/
+!client/assets/audio/
+# Keep editor settings local. Shared project guidance lives under .agents/.
+.claude/
+.cursor/*
+.cursor/rules/
+.cursor/rules/**
+.cursor/agents/
+.cursor/agents/**
+.codex
+.agent
+.tasks
+AGENTS.md
+!/AGENTS.md
+CLAUDE.md
+# docs/tasks: ignore by default; whitelist canonical markdown so deliverables stay versioned.
+# docs/evidence stays ignored: track only concise docs/verifiers/small summaries;
+# restore external payloads with docs/evidence/restore.py (see its README.md).
+docs/*
+!docs/ARCHITECTURE.md
+!docs/features.md
+!docs/lobby-announcements.md
+!docs/hero-code-map.md
+!docs/animated-faces.md
+!docs/controller.md
+!docs/party.md
+!docs/RELEASING.md
+!docs/product-integration.md
+!docs/connection-profiles.md
+!docs/markets.md
+!docs/community-sculptures.md
+!docs/release-compatibility.md
+!docs/bot-practice-and-social.md
+!docs/browser-practice.md
+!docs/game-audio.md
+!docs/economy.md
+!docs/adventurer.md
+!docs/equipped-skills.md
+!docs/player-handles.md
+!docs/playtest-script.md
+!docs/ui-screens.md
+!docs/skill-vocabulary.md
+!docs/sticker-assets.md
+!docs/ekza-avatar-demo.md
+!docs/ekza-production-avatars.md
+!docs/bug-report-template.md
+!docs/mvp-scope-and-limitations.md
+!docs/account-recovery.md
+!docs/registration.md
+!docs/progress/
+!docs/progress/**
+!docs/support/
+!docs/support/**
+
+tasks/*
+!tasks/MVP-CHECKLIST.md
+# Runtime-synced arena avatars (arena-sync output) — not committed content.
+client/assets/avatars/osa-*.glb
+client/assets/avatars/osa-*.png
+client/assets/avatars/osa-*.jpg
+
+# The verified Robert rendition and importer sidecar are reproducible runtime output.
+client/assets/avatars/ekza-dbd08c9e5440ce0e45556e44468cdbe037e61c8d9a712d1d4ad4167db75d4868.glb
+client/assets/avatars/passport-manifest.json
+
+# Local dev override for ekza-bevy-sdk (patch to on-disk checkout)
+.cargo/
+
+# Generated shared collision data is a runtime contract, not a downloaded asset.
+!shared/assets/
+!shared/assets/verdant-collision.json
+
+# Mobile beta delivery checklist and native build outputs.
+!tasks/TASK-MOBILE-BETA-2026-09-11.md
+/mobile/build/
+/mobile/android/build/
+/mobile/ios/build/
+
+# Local cinematic scenes, rendered frames and encoded video materials.
+/art/verdant-confluence/cinematic/*
+!/art/verdant-confluence/cinematic/shots.json
+!docs/verdant-cinematic.md
+.DS_Store
+
+# Contributor-facing combat cosmetics schema and examples.
+!docs/combat-cosmetics.md
+!docs/handheld-weapons.md
+!docs/profiles/
+docs/profiles/*
+!docs/profiles/handheld-glb-v1.json
+
+# Versioned map tuning and packaged reusable prop models.
+!shared/assets/maps/
+!shared/assets/maps/**
+!client/assets/map-props/
+!docs/map-customization.md
+!docs/balance-tuning.md
+!docs/team-vision.md
+!docs/ui-kit.md
+!docs/i18n.md
+!docs/REFACTORING.md
+!docs/ARCHITECTURE_REPORT.md
+!docs/plans/
+!docs/plans/**
+!docs/architecture/
+!docs/architecture/**
+
+# Local career receipts and device identity are runtime data, never source.
+.omoba/
+career_identity.json
+career_nickname.json
+
+# Supporter integration documentation and local verifier dependencies.
+!docs/supporter.md
+/billing/apple-verifier/node_modules/
+
+# Local Ekza avatar demo state (scripts/ekza_demo.py)
+.ekza-demo/
+
+# Platform build tooling lives in this one repository (mobile/ios, mobile/android,
+# scripts/package_native.py). Outputs go to /target and /builds, ignored above.
+# The entries below keep signing material, IDE state and platform caches out
+# even when a tool writes them outside those two directories.
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+*.keystore
+*.jks
+local.properties
+.env
+.env.*
+!.env.example
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM/
+.gradle/
+*.apk
+*.aab
+*.dmg
+*.msi
+.venv/
+node_modules/
+.idea/
+.vscode/
+*.log
+
+# Engine-owned shared humanoid motion (not baked into avatar models).
+!client/assets/animations/
+!client/assets/animations/**
+
+# Personal Xcode signing and local build overrides.
+/mobile/ios/Omoba.local.xcconfig
+
+# Private local Ekza rehearsal configuration and logs
+.ekza-lan/
+
+# Release packages (scripts/release.py)
+/dist/

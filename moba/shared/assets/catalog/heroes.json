@@ -1,0 +1,882 @@
+{
+  "schema_version": 1,
+  "classes": [
+    {
+      "id": "warrior",
+      "display_name": "Warrior",
+      "tagline": "Close-range bruiser: heavy hits, self-sustain",
+      "role": "solo",
+      "base_hp": 220.0,
+      "growth": {
+        "basic_damage_cap": 1.8,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 4.0,
+        "damage": 12.0,
+        "cooldown_secs": 0.9
+      },
+      "projectile_style": "crescent",
+      "abilities": [
+        {
+          "id": "shield_bash",
+          "name": "Guard Bash",
+          "description": "Bashes the selected enemy from a guarded stance at close range.",
+          "targeting": "unit_target",
+          "mana_cost": 10.0,
+          "cooldown_secs": 2.0,
+          "cast_range": 4.0,
+          "projectile_damage": 24.0
+        },
+        {
+          "id": "battle_rally",
+          "name": "Battle Rally",
+          "description": "Steels yourself, restoring health.",
+          "targeting": "self_target",
+          "mana_cost": 18.0,
+          "cooldown_secs": 6.0,
+          "cast_range": 0.0,
+          "self_heal": 20.0
+        },
+        {
+          "id": "heroic_strike",
+          "name": "Heroic Strike",
+          "description": "A crushing blow with very short reach.",
+          "targeting": "unit_target",
+          "mana_cost": 22.0,
+          "cooldown_secs": 2.8,
+          "cast_range": 4.0,
+          "projectile_damage": 38.0
+        },
+        {
+          "id": "rampage",
+          "name": "Rampage",
+          "description": "Devastating close-range finisher.",
+          "targeting": "unit_target",
+          "mana_cost": 40.0,
+          "cooldown_secs": 14.0,
+          "cast_range": 4.0,
+          "projectile_damage": 60.0
+        }
+      ],
+      "recommended_items": [
+        "vitality_gem",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "aether_crown",
+        "arcane_focus",
+        "ember_blade",
+        "guardian_crest",
+        "trail_boots",
+        "swift_grip",
+        "focus_charm",
+        "crit_shard",
+        "siphon_stone",
+        "duelist_edge"
+      ]
+    },
+    {
+      "id": "mage",
+      "display_name": "Mage",
+      "tagline": "Long-range nuker: big damage, mana engine",
+      "role": "mid",
+      "base_hp": 180.0,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.5
+      },
+      "basic_attack": {
+        "range": 14.0,
+        "damage": 8.0,
+        "cooldown_secs": 1.1
+      },
+      "projectile_style": "arcane",
+      "abilities": [
+        {
+          "id": "arc_bolt",
+          "name": "Arc Bolt",
+          "description": "Homing bolt toward a selected enemy.",
+          "targeting": "unit_target",
+          "mana_cost": 22.0,
+          "cooldown_secs": 2.2,
+          "cast_range": 30.0,
+          "projectile_damage": 18.0
+        },
+        {
+          "id": "mana_surge",
+          "name": "Mana Surge",
+          "description": "Restores mana instantly; no target required.",
+          "targeting": "self_target",
+          "mana_cost": 0.0,
+          "cooldown_secs": 8.0,
+          "cast_range": 0.0,
+          "self_mana_restore": 35.0
+        },
+        {
+          "id": "frost_lance",
+          "name": "Frost Lance",
+          "description": "Ice shard with strong impact damage.",
+          "targeting": "unit_target",
+          "mana_cost": 28.0,
+          "cooldown_secs": 3.0,
+          "cast_range": 26.0,
+          "projectile_damage": 34.0
+        },
+        {
+          "id": "pyroblast",
+          "name": "Pyroblast",
+          "description": "Massive fireball with the longest reach in the mage kit.",
+          "targeting": "unit_target",
+          "mana_cost": 50.0,
+          "cooldown_secs": 16.0,
+          "cast_range": 32.0,
+          "projectile_damage": 72.0
+        }
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "aether_crown",
+        "arcane_focus",
+        "windrunner_boots",
+        "bulwark",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "duelist_edge",
+        "vampiric_fang",
+        "tempest_blade",
+        "bloodreaver"
+      ]
+    },
+    {
+      "id": "ranger",
+      "display_name": "Ranger",
+      "tagline": "Fast skirmisher: rapid shots, longest reach",
+      "role": "carry",
+      "base_hp": 185.0,
+      "growth": {
+        "basic_damage_cap": 1.85,
+        "attack_rate_cap": 1.8
+      },
+      "basic_attack": {
+        "range": 16.0,
+        "damage": 10.0,
+        "cooldown_secs": 0.85
+      },
+      "projectile_style": "arrow",
+      "abilities": [
+        {
+          "id": "quick_shot",
+          "name": "Quick Shot",
+          "description": "Very fast arrow with modest damage.",
+          "targeting": "unit_target",
+          "mana_cost": 14.0,
+          "cooldown_secs": 1.8,
+          "cast_range": 24.0,
+          "projectile_damage": 14.0
+        },
+        {
+          "id": "field_dressing",
+          "name": "Field Dressing",
+          "description": "Patches wounds on the move.",
+          "targeting": "self_target",
+          "mana_cost": 16.0,
+          "cooldown_secs": 5.0,
+          "cast_range": 0.0,
+          "self_heal": 14.0
+        },
+        {
+          "id": "piercing_arrow",
+          "name": "Piercing Arrow",
+          "description": "Heavy arrow with extended reach.",
+          "targeting": "unit_target",
+          "mana_cost": 24.0,
+          "cooldown_secs": 2.0,
+          "cast_range": 34.0,
+          "projectile_damage": 30.0
+        },
+        {
+          "id": "longshot",
+          "name": "Longshot",
+          "description": "Sniper shot with the longest reach in the ranger kit.",
+          "targeting": "unit_target",
+          "mana_cost": 36.0,
+          "cooldown_secs": 12.0,
+          "cast_range": 40.0,
+          "projectile_damage": 48.0
+        }
+      ],
+      "recommended_items": [
+        "swift_grip",
+        "tempest_blade",
+        "duelist_edge",
+        "windrunner_boots",
+        "bloodreaver",
+        "vampiric_fang",
+        "ember_blade",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "focus_charm",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "bulwark",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "cleric",
+      "display_name": "Cleric",
+      "tagline": "Heals wounded allies and shields the group",
+      "role": "support",
+      "base_hp": 200.0,
+      "growth": {
+        "basic_damage_cap": 1.5,
+        "attack_rate_cap": 1.55
+      },
+      "basic_attack": {
+        "range": 12.0,
+        "damage": 8.0,
+        "cooldown_secs": 1.0
+      },
+      "projectile_style": "holy",
+      "abilities": [
+        {
+          "id": "smite",
+          "name": "Smite",
+          "description": "Radiant bolt against a selected enemy.",
+          "targeting": "unit_target",
+          "mana_cost": 12.0,
+          "cooldown_secs": 2.0,
+          "cast_range": 22.0,
+          "projectile_damage": 16.0
+        },
+        {
+          "id": "renew",
+          "name": "Renew",
+          "description": "Heals the ally with the lowest health percentage within 8 units.",
+          "targeting": "self_target",
+          "mana_cost": 20.0,
+          "cooldown_secs": 6.0,
+          "cast_range": 0.0,
+          "ally_effect": { "kind": "heal_lowest", "radius": 8.0, "amount": 30.0 }
+        },
+        {
+          "id": "divine_favor",
+          "name": "Divine Favor",
+          "description": "Channels faith into mana.",
+          "targeting": "self_target",
+          "mana_cost": 0.0,
+          "cooldown_secs": 9.0,
+          "cast_range": 0.0,
+          "self_mana_restore": 24.0
+        },
+        {
+          "id": "guardians_blessing",
+          "name": "Guardian's Blessing",
+          "description": "Shields you and up to four allies within 8 units for 3 seconds.",
+          "targeting": "self_target",
+          "mana_cost": 40.0,
+          "cooldown_secs": 38.0,
+          "cast_range": 0.0,
+          "ally_effect": { "kind": "shield_nearby", "radius": 8.0, "amount": 40.0, "duration_secs": 3.0 }
+        }
+      ],
+      "recommended_items": [
+        "vitality_gem",
+        "aether_crown",
+        "arcane_focus",
+        "windrunner_boots",
+        "bulwark",
+        "focus_charm",
+        "trail_boots",
+        "guardian_crest",
+        "swift_grip",
+        "ember_blade",
+        "crit_shard",
+        "siphon_stone",
+        "duelist_edge",
+        "vampiric_fang",
+        "tempest_blade",
+        "bloodreaver"
+      ]
+    },
+    {
+      "id": "warden",
+      "display_name": "Warden",
+      "tagline": "Jungler: fast camp clears, bonus forest gold",
+      "role": "jungle",
+      "base_hp": 210.0,
+      "growth": {
+        "basic_damage_cap": 1.75,
+        "attack_rate_cap": 1.65
+      },
+      "basic_attack": {
+        "range": 5.0,
+        "damage": 11.0,
+        "cooldown_secs": 0.85
+      },
+      "projectile_style": "claw",
+      "abilities": [
+        {
+          "id": "feral_swipe",
+          "name": "Feral Swipe",
+          "description": "Rakes the selected enemy at close range.",
+          "targeting": "unit_target",
+          "mana_cost": 12.0,
+          "cooldown_secs": 2.2,
+          "cast_range": 12.0,
+          "projectile_damage": 22.0
+        },
+        {
+          "id": "barkskin",
+          "name": "Barkskin",
+          "description": "Restores the caster's health.",
+          "targeting": "self_target",
+          "mana_cost": 16.0,
+          "cooldown_secs": 6.0,
+          "cast_range": 0.0,
+          "self_heal": 18.0
+        },
+        {
+          "id": "hunters_mark",
+          "name": "Hunter's Mark",
+          "description": "Throws a spear that damages the selected enemy at medium range.",
+          "targeting": "unit_target",
+          "mana_cost": 22.0,
+          "cooldown_secs": 4.0,
+          "cast_range": 20.0,
+          "projectile_damage": 28.0
+        },
+        {
+          "id": "primal_maul",
+          "name": "Primal Maul",
+          "description": "Savage finisher for monsters and heroes caught out of lane.",
+          "targeting": "unit_target",
+          "mana_cost": 40.0,
+          "cooldown_secs": 14.0,
+          "cast_range": 14.0,
+          "projectile_damage": 56.0
+        }
+      ],
+      "recommended_items": [
+        "swift_grip",
+        "tempest_blade",
+        "duelist_edge",
+        "windrunner_boots",
+        "bloodreaver",
+        "vampiric_fang",
+        "vitality_gem",
+        "ember_blade",
+        "trail_boots",
+        "guardian_crest",
+        "focus_charm",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "bulwark",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "dawnweaver",
+      "display_name": "Dawnweaver",
+      "tagline": "Light mage: bind, shield, field and beam",
+      "role": "mid",
+      "base_hp": 180,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 10,
+        "damage": 12,
+        "cooldown_secs": 1.2
+      },
+      "projectile_style": "holy",
+      "skills": [
+        "dawn_bind",
+        "dawn_barrier",
+        "dawn_field",
+        "dawn_ray"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "aether_crown",
+        "arcane_focus",
+        "windrunner_boots",
+        "bulwark",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "duelist_edge",
+        "vampiric_fang",
+        "tempest_blade",
+        "bloodreaver"
+      ]
+    },
+    {
+      "id": "wildspark",
+      "display_name": "Wildspark",
+      "tagline": "Explosive marksman: weapon modes, traps and takedown momentum",
+      "role": "carry",
+      "base_hp": 190,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 11.5,
+        "damage": 18,
+        "cooldown_secs": 0.7
+      },
+      "projectile_style": "arrow",
+      "skills": [
+        "wild_switch",
+        "wild_zap",
+        "wild_traps",
+        "wild_rocket"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "cinderforge",
+      "display_name": "Cinderforge",
+      "tagline": "Forge defenses, raise terrain and lead the charge",
+      "role": "solo",
+      "base_hp": 260,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 4,
+        "damage": 17,
+        "cooldown_secs": 1.2
+      },
+      "projectile_style": "crescent",
+      "skills": [
+        "fault_line",
+        "furnace_breath",
+        "anvil_charge",
+        "mountain_echo"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "edgeweaver",
+      "display_name": "Edgeweaver",
+      "tagline": "Strike directional vitals and parry decisive blows",
+      "role": "solo",
+      "base_hp": 205,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 3.5,
+        "damage": 19,
+        "cooldown_secs": 1.05
+      },
+      "projectile_style": "crescent",
+      "skills": [
+        "edge_lunge",
+        "mirror_guard",
+        "twin_tempo",
+        "fourfold_duel"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "stormfist",
+      "display_name": "Stormfist",
+      "tagline": "Energy fighter with linked dashes and a chain kick",
+      "role": "jungle",
+      "base_hp": 215,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 3.5,
+        "damage": 18,
+        "cooldown_secs": 1
+      },
+      "projectile_style": "crescent",
+      "skills": [
+        "echo_strike",
+        "anchor_step",
+        "thunder_pulse",
+        "thunder_kick"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "veilstalker",
+      "display_name": "Veilstalker",
+      "tagline": "Hidden hunter with prepared curses and a retreating finisher",
+      "role": "jungle",
+      "base_hp": 185,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 3,
+        "damage": 18,
+        "cooldown_secs": 1
+      },
+      "projectile_style": "claw",
+      "skills": [
+        "thorn_volley",
+        "patient_curse",
+        "shadow_lash",
+        "nightfall"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "emberveil",
+      "display_name": "Emberveil",
+      "tagline": "Returning orb, charm and a sequence of fiery dashes",
+      "role": "mid",
+      "base_hp": 185,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 10,
+        "damage": 13,
+        "cooldown_secs": 1.15
+      },
+      "projectile_style": "arcane",
+      "skills": [
+        "wandering_ember",
+        "kindled_wisps",
+        "heart_tether",
+        "flame_dance"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "orbitwright",
+      "display_name": "Orbitwright",
+      "tagline": "Control the battlefield through one persistent orb",
+      "role": "mid",
+      "base_hp": 180,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 10,
+        "damage": 12,
+        "cooldown_secs": 1.15
+      },
+      "projectile_style": "holy",
+      "skills": [
+        "orbital_command",
+        "orbital_field",
+        "orbital_guard",
+        "orbital_collapse"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "riftshot",
+      "display_name": "Riftshot",
+      "tagline": "Accurate shots, detonation marks and a blink",
+      "role": "carry",
+      "base_hp": 185,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 11,
+        "damage": 17,
+        "cooldown_secs": 1.1
+      },
+      "projectile_style": "arrow",
+      "skills": [
+        "rift_needle",
+        "rift_seal",
+        "rift_step",
+        "horizon_wave"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "chainkeeper",
+      "display_name": "Chainkeeper",
+      "tagline": "Hook enemies, rescue allies and collect souls",
+      "role": "support",
+      "base_hp": 220,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 8,
+        "damage": 15,
+        "cooldown_secs": 1.15
+      },
+      "projectile_style": "holy",
+      "skills": [
+        "iron_hook",
+        "guiding_lantern",
+        "chain_sweep",
+        "iron_boundary"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "frostguard",
+      "display_name": "Frostguard",
+      "tagline": "Protect allies and intercept incoming projectiles",
+      "role": "support",
+      "base_hp": 250,
+      "growth": {
+        "basic_damage_cap": 1.6,
+        "attack_rate_cap": 1.6
+      },
+      "basic_attack": {
+        "range": 4,
+        "damage": 16,
+        "cooldown_secs": 1.15
+      },
+      "projectile_style": "crescent",
+      "skills": [
+        "winter_shard",
+        "sheltering_leap",
+        "northwall",
+        "winter_divide"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "bloodreaver",
+        "vampiric_fang",
+        "bulwark",
+        "windrunner_boots",
+        "tempest_blade",
+        "duelist_edge",
+        "focus_charm",
+        "trail_boots",
+        "vitality_gem",
+        "guardian_crest",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    },
+    {
+      "id": "adventurer",
+      "display_name": "Adventurer",
+      "tagline": "Dagger assassin: stun a target and strike from behind",
+      "role": "jungle",
+      "base_hp": 190,
+      "growth": {
+        "basic_damage_cap": 1.8,
+        "attack_rate_cap": 1.8
+      },
+      "basic_attack": {
+        "range": 2.6,
+        "damage": 24,
+        "cooldown_secs": 0.7
+      },
+      "projectile_style": "crescent",
+      "skills": [
+        "dagger_deadly_blow",
+        "dagger_bluff",
+        "dagger_backstab",
+        "dagger_lethal_blow"
+      ],
+      "recommended_items": [
+        "ember_blade",
+        "duelist_edge",
+        "windrunner_boots",
+        "bloodreaver",
+        "vampiric_fang",
+        "tempest_blade",
+        "bulwark",
+        "trail_boots",
+        "swift_grip",
+        "crit_shard",
+        "siphon_stone",
+        "vitality_gem",
+        "guardian_crest",
+        "focus_charm",
+        "arcane_focus",
+        "aether_crown"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "card.level_class": "Уровень {level} · {hero}",
+  "card.stats": "Рейтинг {rating} · Матчей: {matches} · {wins} побед / {losses} поражений",
+  "card.not_loaded": "Профиль карьеры еще не загружен",
+  "card.newcomer_placement": "Новичкам подбираются другие начинающие игроки",
+  "card.title": "Карточка профиля",
+  "card.button.avatars": "Аватары",
+  "card.photo.choose": "Выбрать фото профиля",
+  "card.photo.use_avatar": "Вернуть портрет героя",
+  "card.main_hero": "Любимый герой",
+  "card.accent": "Акцент",
+  "card.title_heading": "Звание",
+  "card.title_locked": "{title} · {wins} побед",
+  "card.showcase_hint": "Любимый герой появится на главном экране. Портрет для карточки можно выбрать в «Аватарах»."
+}

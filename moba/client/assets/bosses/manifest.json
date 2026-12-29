@@ -1,0 +1,20 @@
+{
+  "avatars": [
+    {
+      "slug": "king-mutatio",
+      "display_name": "King Mutatio",
+      "collection": "ToxSam",
+      "license": "CC0",
+      "source_url": "https://dweb.link/ipfs/QmVXPeQzJhhfjPJyeHdt4PfZddLSLPwNEHuPTu1RauLSsW/king_mutatio.vrm",
+      "author": "toxsam",
+      "thumbnail": "king-mutatio.png"
+    }
+  ],
+  "procedural": [
+    {
+      "id": "wendigo-boss",
+      "source": "client/src/creatures3d.rs",
+      "provenance": "original project-authored geometry"
+    }
+  ]
+}

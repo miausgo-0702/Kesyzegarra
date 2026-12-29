@@ -1,0 +1,8 @@
+{
+  "state.lobby": "Waiting for players...",
+  "state.forming": "Waiting for players - {ready}/{needed}\nTeams start automatically when all 10 players have joined.",
+  "state.starting": "Match found!\nStarting in {seconds}...",
+  "state.next_round.preparing": "Preparing the next round...",
+  "state.next_round.countdown": "Next round in {seconds}s",
+  "state.exit_hint": "Escape: settings or exit game."
+}

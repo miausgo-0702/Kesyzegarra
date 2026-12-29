@@ -1,0 +1,150 @@
+{
+  "classes": [
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "warrior",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "mage",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "ranger",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "cleric",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "warden",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "dawnweaver",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "wildspark",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "cinderforge",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "edgeweaver",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "stormfist",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "veilstalker",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "emberveil",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "orbitwright",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "riftshot",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "chainkeeper",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "frostguard",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    },
+    {
+      "baseRevision": null,
+      "baseSha256": null,
+      "classId": "adventurer",
+      "designContractRevision": null,
+      "heroDesignId": null,
+      "status": "unconfigured"
+    }
+  ],
+  "gameContractRevision": "sha256-05ba6fcffbdca7fbd96db7d03df378fb8a119ab40f8700d20792a59cf67b5efe",
+  "gameId": "omoba",
+  "modeScope": "classic",
+  "revision": "sha256-ece4370dde767ff7f03c33ae25a7d1b29be60d7e9ba1bcb9feeffcbead325337",
+  "schema": "omoba.hero-designs.v1",
+  "source": {
+    "commit": "ba2fb0e5de99d95fa9e59ba9a3cd88d95cd6a997",
+    "exporter": "scripts/export_game_contract.py",
+    "inputsSha256": "7244999dd97d7a17ce3f45fc7e120661777af66cca90c8cc489cca0bb98c6dc8"
+  }
+}
