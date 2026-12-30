@@ -28,8 +28,13 @@ use crate::world::build_structures;
 
 // Convert authored fixture positions alongside the shipped arena. Sight
 // radii, combat ranges and all resource assertions stay in gameplay units.
-fn map_coordinate(value: f32) -> f32 {
-    value * shared::map::WORLD_SCALE
+/// These tests were drawn around a brush at (-22, -8): keep their distances to
+/// the brush that takes its place on the painted map.
+fn brush_x(value: f32) -> f32 {
+    brush_layout()[3].center[0] + (value + 22.0) * shared::map::WORLD_SCALE
+}
+fn brush_z(value: f32) -> f32 {
+    brush_layout()[3].center[1] + (value + 8.0) * shared::map::WORLD_SCALE
 }
 
 fn fixture() -> (ServerRuntime, SocketAddr, SocketAddr, Instant) {
@@ -41,8 +46,8 @@ fn fixture() -> (ServerRuntime, SocketAddr, SocketAddr, Instant) {
     let a = "127.0.0.1:58901".parse().unwrap();
     let b = "127.0.0.1:58902".parse().unwrap();
     for (addr, team, x) in [
-        (a, Team::Green, map_coordinate(-18.0)),
-        (b, Team::Blue, map_coordinate(-22.0)),
+        (a, Team::Green, brush_x(-18.0)),
+        (b, Team::Blue, brush_x(-22.0)),
     ] {
         rt.handle_packet(
             addr,
@@ -61,7 +66,7 @@ fn fixture() -> (ServerRuntime, SocketAddr, SocketAddr, Instant) {
         );
         let p = rt.world.players.get_mut(&addr).unwrap();
         p.hero.x = x;
-        p.hero.z = map_coordinate(-8.0);
+        p.hero.z = brush_z(-8.0);
     }
     rt.world.structures.clear();
     rt.world.minions.clear();
@@ -288,7 +293,7 @@ fn unseen_basic_and_cast_reject_without_resources_or_reveal_but_same_brush_accep
     assert_eq!(rt.world.players[&a].timers.last_basic_attack_at, None);
     assert_eq!(rt.world.players[&a].timers.last_cast_at, [None; 4]);
     assert!(!revealed(&rt.world.players[&a], now));
-    rt.world.players.get_mut(&a).unwrap().hero.x = map_coordinate(-20.0);
+    rt.world.players.get_mut(&a).unwrap().hero.x = brush_x(-20.0);
     cast(&mut rt, a, t, now);
     assert_eq!(rt.world.projectiles.len(), 1);
     assert!(revealed(&rt.world.players[&a], now));
@@ -425,7 +430,7 @@ fn receipt_from_a_hidden_hero_reaches_the_victim_with_the_source_withheld() {
     assert_eq!(own.source.id, tb.id);
 
     // Once the victim sees the attacker, the same retained receipt names it too.
-    rt.world.players.get_mut(&a).unwrap().hero.x = map_coordinate(-20.0);
+    rt.world.players.get_mut(&a).unwrap().hero.x = brush_x(-20.0);
     let ServerPacket::Snapshot { combat_events, .. } = snapshot(&mut rt, a, now) else {
         panic!()
     };
@@ -442,9 +447,9 @@ fn recipient_payloads_hide_actors_projectiles_events_and_pickup_receipts() {
     let ta = target(&rt, a);
     let tb = target(&rt, b);
     // Launch while visible, then hide target before replication.
-    rt.world.players.get_mut(&b).unwrap().hero.x = map_coordinate(-18.5);
+    rt.world.players.get_mut(&b).unwrap().hero.x = brush_x(-18.5);
     cast(&mut rt, a, tb, now);
-    rt.world.players.get_mut(&b).unwrap().hero.x = map_coordinate(-22.0);
+    rt.world.players.get_mut(&b).unwrap().hero.x = brush_x(-22.0);
     rt.combat_log.extend(
         now,
         [CombatEvent {
@@ -456,8 +461,8 @@ fn recipient_payloads_hide_actors_projectiles_events_and_pickup_receipts() {
                 kind: CombatEntityKind::Player,
                 id: tb.id,
             },
-            x: map_coordinate(-22.0),
-            z: map_coordinate(-8.0),
+            x: brush_x(-22.0),
+            z: brush_z(-8.0),
             ..Default::default()
         }],
     );
@@ -487,7 +492,7 @@ fn recipient_payloads_hide_actors_projectiles_events_and_pickup_receipts() {
     if let ServerPacket::Snapshot { forest_pickups, .. } = &mut packet {
         forest_pickups.push(shared::forest_pickups::ForestPickupState {
             id: 99,
-            position: [map_coordinate(-18.0), map_coordinate(-8.0)],
+            position: [brush_x(-18.0), brush_z(-8.0)],
             available: false,
             collection_sequence: 9,
             last_collector_id: Some(tb.id),
@@ -522,10 +527,10 @@ fn recipient_payloads_hide_actors_projectiles_events_and_pickup_receipts() {
 fn launched_homing_hits_after_concealment_without_replication_leak() {
     let (mut rt, a, b, now) = fixture();
     let t = target(&rt, b);
-    rt.world.players.get_mut(&b).unwrap().hero.x = map_coordinate(-18.5);
+    rt.world.players.get_mut(&b).unwrap().hero.x = brush_x(-18.5);
     cast(&mut rt, a, t, now);
     assert_eq!(rt.world.projectiles.len(), 1);
-    rt.world.players.get_mut(&b).unwrap().hero.x = map_coordinate(-22.0);
+    rt.world.players.get_mut(&b).unwrap().hero.x = brush_x(-22.0);
     let ServerPacket::Snapshot { projectiles, .. } = snapshot(&mut rt, a, now) else {
         panic!()
     };
@@ -571,7 +576,7 @@ fn zero_damage_trap_activation_respects_authoritative_snapshot_visibility() {
         }],
     );
     // Sharing the brush makes both the victim and receipt position visible.
-    rt.world.players.get_mut(&a).unwrap().hero.x = map_coordinate(-20.0);
+    rt.world.players.get_mut(&a).unwrap().hero.x = brush_x(-20.0);
     let ServerPacket::Snapshot { combat_events, .. } = snapshot(&mut rt, a, now) else {
         panic!()
     };
@@ -581,12 +586,12 @@ fn zero_damage_trap_activation_respects_authoritative_snapshot_visibility() {
     let receipt = combat_events[0].clone();
     // Leaving the brush hides the same retained event; the explicit trigger
     // flag must not become a position/audio side channel through concealment.
-    rt.world.players.get_mut(&a).unwrap().hero.x = map_coordinate(-18.0);
+    rt.world.players.get_mut(&a).unwrap().hero.x = brush_x(-18.0);
     let ServerPacket::Snapshot { combat_events, .. } = snapshot(&mut rt, a, now) else {
         panic!()
     };
     assert!(combat_events.is_empty());
-    rt.world.players.get_mut(&a).unwrap().hero.x = map_coordinate(-20.0);
+    rt.world.players.get_mut(&a).unwrap().hero.x = brush_x(-20.0);
     let ServerPacket::Snapshot { combat_events, .. } = snapshot(&mut rt, a, now) else {
         panic!()
     };
@@ -598,21 +603,12 @@ fn bots_minions_and_towers_do_not_acquire_or_keep_concealed_heroes() {
     let (mut rt, a, b, now) = fixture();
     assert!(
         rt.combat_host()
-            .bot_target(
-                Team::Green,
-                [map_coordinate(-18.0), map_coordinate(-8.0)],
-                Lane::Mid,
-                now
-            )
+            .bot_target(Team::Green, [brush_x(-18.0), brush_z(-8.0)], Lane::Mid, now)
             .is_none()
     );
     rt.world.minions.insert(
         501,
-        minion(
-            501,
-            Team::Green,
-            [map_coordinate(-18.0), map_coordinate(-8.0)],
-        ),
+        minion(501, Team::Green, [brush_x(-18.0), brush_z(-8.0)]),
     );
     rt.world.minions.get_mut(&501).unwrap().aggro_target = Some(MinionAggroTarget::Player(
         rt.world.players[&b].hero.identity.id,
@@ -625,8 +621,8 @@ fn bots_minions_and_towers_do_not_acquire_or_keep_concealed_heroes() {
         .structures
         .retain(|_, s| s.state.team == Team::Green);
     for s in rt.world.structures.values_mut() {
-        s.state.x = map_coordinate(-18.0);
-        s.state.z = map_coordinate(-8.0);
+        s.state.x = brush_x(-18.0);
+        s.state.z = brush_z(-8.0);
     }
     simulate_tower_attacks(&mut rt.world, now);
     assert!(rt.world.projectiles.is_empty());
@@ -636,15 +632,10 @@ fn bots_minions_and_towers_do_not_acquire_or_keep_concealed_heroes() {
             .values()
             .all(|s| s.last_attack_at.is_none())
     );
-    rt.world.players.get_mut(&a).unwrap().hero.x = map_coordinate(-20.0);
+    rt.world.players.get_mut(&a).unwrap().hero.x = brush_x(-20.0);
     assert!(
         rt.combat_host()
-            .bot_target(
-                Team::Green,
-                [map_coordinate(-20.0), map_coordinate(-8.0)],
-                Lane::Mid,
-                now
-            )
+            .bot_target(Team::Green, [brush_x(-20.0), brush_z(-8.0)], Lane::Mid, now)
             .is_some()
     );
     simulate_tower_attacks(&mut rt.world, now);
@@ -654,18 +645,18 @@ fn bots_minions_and_towers_do_not_acquire_or_keep_concealed_heroes() {
 #[test]
 fn native_qa_route_is_walkable_and_final_destination_is_outside_green_sight() {
     let (mut rt, a, _, _) = fixture();
-    rt.world.players.get_mut(&a).unwrap().hero.x = map_coordinate(-14.0);
+    rt.world.players.get_mut(&a).unwrap().hero.x = brush_x(-14.0);
     rt.world.structures = build_structures(&rt.world.map_layout);
     // Keep a world-unit distance beyond hero sight. The old endpoint falls
     // against a scaled trunk; ordinary move orders use the navigation route.
-    let destination = [23.0, 0.0];
+    let destination = [23.0, 23.0];
     assert!(!point_visible(
         &sources(Team::Green, &rt.world),
         destination,
         false
     ));
     let navigation = shared::navigation::world_navigation();
-    let mut previous = [map_coordinate(-18.0), map_coordinate(-8.0)];
+    let mut previous = [brush_x(-18.0), brush_z(-8.0)];
     let route = navigation.plan_route(previous, destination, &[]).unwrap();
     assert_eq!(route.last(), Some(&destination));
     for next in route {
@@ -787,26 +778,22 @@ fn allied_dead_viewer_keeps_team_sight_and_round_reset_clears_reveal() {
 #[test]
 fn lethal_nonhero_receipts_survive_removal_only_for_visible_impacts() {
     let (mut rt, a, b, now) = fixture();
-    let mut dead_minion = minion(
-        501,
-        Team::Blue,
-        [map_coordinate(-18.0), map_coordinate(-8.0)],
-    );
+    let mut dead_minion = minion(501, Team::Blue, [brush_x(-18.0), brush_z(-8.0)]);
     dead_minion.state.hp = 0.0;
     rt.world.minions.insert(501, dead_minion);
     let mut camps = build_neutral_camps(&mut 502);
     let mut dead_neutral = camps.remove(&502).unwrap();
     dead_neutral.state.hp = 0.0;
     dead_neutral.dead_until = Some(now + Duration::from_secs(30));
-    dead_neutral.state.x = map_coordinate(-18.0);
-    dead_neutral.state.z = map_coordinate(-8.0);
+    dead_neutral.state.x = brush_x(-18.0);
+    dead_neutral.state.z = brush_z(-8.0);
     rt.world.neutrals.insert(502, dead_neutral);
     let mut authored = build_structures(&rt.world.map_layout);
     let mut dead_tower = authored.remove(&1).unwrap();
     dead_tower.state.id = 503;
     dead_tower.state.hp = 0.0;
-    dead_tower.state.x = map_coordinate(-18.0);
-    dead_tower.state.z = map_coordinate(-8.0);
+    dead_tower.state.x = brush_x(-18.0);
+    dead_tower.state.z = brush_z(-8.0);
     rt.world.structures.insert(503, dead_tower);
     let source = CombatEntity {
         kind: CombatEntityKind::Player,
@@ -822,8 +809,8 @@ fn lethal_nonhero_receipts_survive_removal_only_for_visible_impacts() {
             [CombatEvent {
                 source,
                 target: CombatEntity { kind, id },
-                x: map_coordinate(-18.0),
-                z: map_coordinate(-8.0),
+                x: brush_x(-18.0),
+                z: brush_z(-8.0),
                 amount: 7.0,
                 killed: true,
                 ..Default::default()
@@ -865,8 +852,8 @@ fn lethal_nonhero_receipts_survive_removal_only_for_visible_impacts() {
                 kind: CombatEntityKind::Minion,
                 id: 505,
             },
-            x: map_coordinate(-18.0),
-            z: map_coordinate(-8.0),
+            x: brush_x(-18.0),
+            z: brush_z(-8.0),
             amount: 7.0,
             killed: true,
             ..Default::default()
@@ -924,7 +911,7 @@ fn enrich(rt: &mut ServerRuntime, addr: SocketAddr) {
 fn visible_enemy_is_replicated_with_its_private_economy_blanked() {
     let (mut rt, a, b, now) = fixture();
     // Out of the brush, inside green sight.
-    rt.world.players.get_mut(&b).unwrap().hero.x = map_coordinate(-18.5);
+    rt.world.players.get_mut(&b).unwrap().hero.x = brush_x(-18.5);
     enrich(&mut rt, b);
     let packet = snapshot(&mut rt, a, now);
     let ServerPacket::Snapshot { players, .. } = &packet else {
@@ -984,8 +971,8 @@ fn recipient_gets_its_own_owner_view_and_teammates_are_redacted() {
     let mate = rt.world.players.get_mut(&c).unwrap();
     mate.joined = true;
     mate.hero.identity.team = Team::Green;
-    mate.hero.x = map_coordinate(-16.0);
-    mate.hero.z = map_coordinate(-8.0);
+    mate.hero.x = brush_x(-16.0);
+    mate.hero.z = brush_z(-8.0);
     enrich(&mut rt, a);
     enrich(&mut rt, c);
     let packet = snapshot(&mut rt, a, now);

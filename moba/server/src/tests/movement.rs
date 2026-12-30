@@ -219,7 +219,7 @@ fn budget_runtime(
     let player = rt.world.players.get_mut(&addr).unwrap();
     assert!(player.joined);
     player.hero.x = -12.0;
-    player.hero.z = 0.0;
+    player.hero.z = -3.0;
     player.timers.last_movement_at = now;
     (rt, transport, clock, addr)
 }
@@ -239,7 +239,7 @@ fn send_transform(
         dash_sequence: 0,
         x,
         y: PLAYER_GROUND_Y,
-        z: 0.0,
+        z: -3.0,
         yaw: 0.0,
     };
     transport.push_inbound(addr, serde_json::to_vec(&packet).unwrap());

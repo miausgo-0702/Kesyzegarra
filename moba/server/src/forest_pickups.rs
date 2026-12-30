@@ -235,7 +235,7 @@ mod tests {
                 .iter()
                 .map(|pickup| pickup.id)
                 .collect::<Vec<_>>(),
-            vec![1, 3, 5, 9],
+            vec![1, 4, 5, 7, 10],
             "hero and additional inner towers reveal allied forest pickups"
         );
         assert!(

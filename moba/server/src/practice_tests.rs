@@ -741,7 +741,7 @@ fn bot_controller_routes_around_real_forest_and_rejects_remote_control() {
     let (from, to) = nav
         .obstacles()
         .iter()
-        .filter(|o| o.kind == "tree_trunk")
+        .filter(|o| o.kind == "bush" || o.kind == "rock")
         .find_map(|o| {
             let center = o
                 .vertices

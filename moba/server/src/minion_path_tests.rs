@@ -23,25 +23,13 @@ use crate::world::{
 /// beyond that entry is not a destination a marching wave needs to visit.
 fn forward_corridor(layout: &MapLayoutState, lane: Lane, team: Team) -> Vec<Vec3f> {
     let point = |x, z| Vec3f::new(x, MINION_SPAWN_HEIGHT, z);
-    let home = point(layout.home.x, layout.home.z);
-    let away = point(layout.away.x, layout.away.z);
-    let mut points = match lane {
-        Lane::Mid => vec![home, away],
-        Lane::Top => vec![
-            home,
-            point(layout.left_x, layout.home.z),
-            point(layout.left_x, layout.top_z),
-            point(layout.away.x, layout.top_z),
-            away,
-        ],
-        Lane::Bot => vec![
-            home,
-            point(layout.home.x, layout.bottom_z),
-            point(layout.right_x, layout.bottom_z),
-            point(layout.right_x, layout.away.z),
-            away,
-        ],
-    };
+    let mut points: Vec<_> = shared::map::minion_lane_points(lane)
+        .into_iter()
+        .map(|[x, z]| point(x, z))
+        .collect();
+    let ends = (points[0], points[points.len() - 1]);
+    assert!(planar_distance(ends.0, point(layout.home.x, layout.home.z)) < 0.001);
+    assert!(planar_distance(ends.1, point(layout.away.x, layout.away.z)) < 0.001);
     if team == Team::Blue {
         points.reverse();
     }
@@ -213,18 +201,18 @@ fn spawn_formation_wave_cadence_and_authored_structure_anchors_are_preserved() {
         assert_eq!(world.minions.len(), expected_count);
     }
 
-    // Reviewed compact-map anchors, with outer towers advanced to t=0.32/0.68.
+    // Outer towers and bases where the arena painting draws them.
     // The minion-only route must not alter the authored structure positions.
     let structures = build_structures(&layout);
     for (id, x, z) in [
-        (1, -77.23961, 30.33109),
-        (2, -3.13109, 77.23961),
-        (3, -22.91026, -22.91026),
-        (4, 22.91026, 22.91026),
-        (5, 3.13109, -77.23961),
-        (6, 77.23961, -30.33109),
-        (7, -63.63961, -63.63961),
-        (8, 63.63961, 63.63961),
+        (1, -80.53691, 38.47875),
+        (2, -38.36618, 80.64846),
+        (3, -16.66667, -16.89038),
+        (4, 16.66667, 16.89038),
+        (5, 38.36689, -80.64877),
+        (6, 80.53691, -38.47875),
+        (7, -71.2, -71.2),
+        (8, 71.2, 71.2),
     ] {
         let structure = &structures[&id].state;
         assert!((structure.x - x).abs() < 0.001 && (structure.z - z).abs() < 0.001);

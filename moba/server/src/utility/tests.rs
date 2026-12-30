@@ -248,7 +248,7 @@ fn dash_crosses_static_obstacles_and_honors_world_bounds() {
     let from = nav
         .obstacles()
         .iter()
-        .filter(|o| o.kind == "tree_trunk")
+        .filter(|o| o.kind == "bush" || o.kind == "rock")
         .find_map(|o| {
             let c = o
                 .vertices

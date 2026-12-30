@@ -156,7 +156,12 @@ pub(crate) fn plugin(app: &mut App) {
             .after(crate::creatures3d::update_minion_attack_pulses)
             .run_if(crate::sprite::in_models3d()),
     )
-    .add_systems(PostUpdate, sparkle.in_set(EmitSprites));
+    .add_systems(
+        PostUpdate,
+        sparkle
+            .in_set(EmitSprites)
+            .run_if(crate::sprite::in_models3d()),
+    );
 }
 
 /// A sheet of water that leaves the shoulder and drops to the ground.

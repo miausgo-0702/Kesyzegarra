@@ -54,7 +54,7 @@ fn mid_only() -> HashMap<u64, Structure> {
 fn default_and_example_preserve_ids_stats_and_reachable_placement() {
     let layout = build_map_layout();
     let defaults = build_structures(&layout);
-    assert_eq!(defaults.len(), 20);
+    assert_eq!(defaults.len(), 18);
     for id in 1..=8 {
         let s = &defaults[&id];
         assert_eq!(s.state.hp, if id <= 6 { 240.0 } else { 650.0 });
@@ -83,7 +83,13 @@ fn default_and_example_preserve_ids_stats_and_reachable_placement() {
         (0, 1)
     );
     assert_eq!(configured[&3].state.lane, Some(shared::map::Lane::Mid));
-    let expected = shared::map::sample_lane(shared::map::Lane::Mid, 0.36);
+    let definition = example_definition();
+    let authored = definition.structures.iter().find(|s| s.id == 3).unwrap();
+    let Placement::Tower { lane, t, offset } = authored.placement else {
+        panic!("structure 3 is a tower");
+    };
+    let road = shared::map::sample_lane(lane, t);
+    let expected = [road[0] + offset[0], road[1] + offset[1]];
     assert_eq!([configured[&3].state.x, configured[&3].state.z], expected);
     for config in [ResolvedMap::default(), config] {
         let discs: Vec<_> = config
@@ -143,6 +149,10 @@ fn classic_and_disabled_tiers_unlock_in_order_and_round_reset_restores_only_acti
                     .filter(|s| s.team == team && s.lane == Some(lane))
                     .collect();
                 towers.sort_by_key(|s| s.tier);
+                // The middle lane has two ranks: with both disabled it opens nothing.
+                if towers.is_empty() && config.structures.iter().any(|s| s.lane.is_some()) {
+                    continue;
+                }
                 assert_eq!(
                     structure_is_protected(&rt.world.structures, base),
                     !towers.is_empty()
@@ -244,6 +254,10 @@ fn minions_follow_classic_and_reduced_siege_order_for_both_teams() {
                     .filter(|s| s.team == defender && s.lane == Some(lane))
                     .collect();
                 towers.sort_by_key(|s| s.tier);
+                // The middle lane has two ranks: with both disabled it opens nothing.
+                if towers.is_empty() && config.structures.iter().any(|s| s.lane.is_some()) {
+                    continue;
+                }
                 let targets: Vec<_> = towers.iter().map(|s| s.id).chain([base]).collect();
                 let now = Instant::now();
                 for target in targets {

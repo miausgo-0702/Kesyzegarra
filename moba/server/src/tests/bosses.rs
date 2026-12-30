@@ -96,9 +96,9 @@ fn boss_pits_are_point_symmetric_and_clear_of_camps() {
     assert_eq!(wendigo_type, NeutralCampType::WendigoBoss);
     assert_eq!(mutatio_type, NeutralCampType::WindDragon);
 
-    // Bottom boss sits in negative-z (bottom-lane) territory, top boss in
-    // positive-z; the pits are 180-degree rotationally symmetric.
-    assert!(wendigo_anchor.z < 0.0 && mutatio_anchor.z > 0.0);
+    // The colossus lies in the lower pool of the drawing (negative x), the
+    // dragon in the upper one; the pits are 180-degree rotationally symmetric.
+    assert!(wendigo_anchor.x < 0.0 && mutatio_anchor.x > 0.0);
     assert!((wendigo_anchor.x + mutatio_anchor.x).abs() < EPSILON);
     assert!((wendigo_anchor.z + mutatio_anchor.z).abs() < EPSILON);
 

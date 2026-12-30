@@ -1152,14 +1152,15 @@ mod tests {
         p.world.structures.clear();
         let hero = &mut p.world.players.get_mut(&LOCAL_ADDR).unwrap().hero;
         hero.x = 10.0;
-        hero.z = 0.0;
+        // An open stretch of ground along +X.
+        hero.z = -13.0;
         run(&mut p, 0.1);
         p.command(ClientPacket::Transform {
             input_kind: Default::default(),
             input_active: false,
             x: 10.5,
             y: 0.5,
-            z: 0.0,
+            z: -13.0,
             yaw: 0.0,
             dash_sequence: 0,
         });
@@ -1177,7 +1178,7 @@ mod tests {
             input_active: false,
             x: 10.0,
             y: 0.5,
-            z: 0.0,
+            z: -13.0,
             yaw: 0.0,
             dash_sequence: 0,
         });
@@ -1206,7 +1207,7 @@ mod tests {
             p.world.minions.clear();
             p.world.last_wave_spawn_at = p.now;
             let speed = crate::hero_stats::move_speed(&p.world.players[&LOCAL_ADDR]);
-            let origin = [-12.0, 0.0];
+            let origin = [-12.0, -3.0];
             assert!(
                 shared::navigation::world_navigation()
                     .segment_clear(origin, [origin[0] + speed, origin[1]])

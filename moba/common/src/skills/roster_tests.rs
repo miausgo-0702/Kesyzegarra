@@ -761,18 +761,23 @@ fn prepared_curse_charms_early_hit_only_slows() {
         );
     }
 }
+/// The arena is free of walls along +X here, from 7 to 24.
+const OPEN_Z: f32 = -13.0;
 #[test]
 fn pillar_arms_later_blocks_sweeps_and_charge_consumes_it() {
     let (mut w, now, _) = fixture(HeroClass::Cinderforge);
-    cast(&mut w, addr(1), 0, [15.0, 0.0], 1, now);
+    for player in w.players.values_mut() {
+        player.hero.z = OPEN_Z;
+    }
+    cast(&mut w, addr(1), 0, [15.0, OPEN_Z], 1, now);
     assert!(advanced::terrain(&w, now).is_empty());
     let at = now + duration(0.8);
     assert_eq!(advanced::terrain(&w, at).len(), 1);
     let clipped =
-        shared::navigation::clip_discs([10.0, 0.0], [18.0, 0.0], &advanced::terrain(&w, at));
+        shared::navigation::clip_discs([10.0, OPEN_Z], [18.0, OPEN_Z], &advanced::terrain(&w, at));
     assert!(clipped[0] < 15.0);
     w.players.get_mut(&addr(1)).unwrap().hero.x = 10.0;
-    cast(&mut w, addr(1), 2, [20.0, 0.0], 2, at);
+    cast(&mut w, addr(1), 2, [20.0, OPEN_Z], 2, at);
     assert!(advanced::terrain(&w, at).is_empty());
 }
 #[test]
@@ -1418,12 +1423,15 @@ fn every_standard_slot_produces_its_actual_effect_or_status() {
             // Nearby targets exercise targeted, radial and directional skills.
             world.players.get_mut(&addr(1)).unwrap().hero.x = 10.0;
             world.players.get_mut(&addr(2)).unwrap().hero.x = 13.0;
+            for player in world.players.values_mut() {
+                player.hero.z = OPEN_Z;
+            }
             add_player(
                 &mut world,
                 3,
                 HeroClass::Warrior,
                 Team::Green,
-                [12.0, 0.0],
+                [12.0, OPEN_Z],
                 now,
             );
             let before = world.players[&addr(1)].hero.skills.clone();
@@ -1445,7 +1453,7 @@ fn every_standard_slot_produces_its_actual_effect_or_status() {
             } else {
                 13.0
             };
-            cast(&mut world, addr(1), slot, [aim_x, 0.0], 1, now);
+            cast(&mut world, addr(1), slot, [aim_x, OPEN_Z], 1, now);
             let after = &world.players[&addr(1)].hero;
             let mut a = after.skills.clone();
             let mut b = before;

@@ -141,6 +141,9 @@ fn online_and_offline_projectiles_match_for_minions_structures_and_neutrals() {
     fn with_target(now: Instant, kind: TargetKind) -> (PracticeSession, TargetId) {
         let mut p = fixture(HeroClass::Ranger, now);
         p.world.players.retain(|a, _| *a == LOCAL_ADDR);
+        // The arena has no walls along +X here.
+        const OPEN_Z: f32 = -13.0;
+        p.world.players.get_mut(&LOCAL_ADDR).unwrap().hero.z = OPEN_Z;
         let id = match kind {
             TargetKind::Minion => {
                 common::world::spawn_minion_wave_for_team_lane(
@@ -154,7 +157,7 @@ fn online_and_offline_projectiles_match_for_minions_structures_and_neutrals() {
                 p.world.minions.retain(|key, _| *key == id);
                 let m = p.world.minions.get_mut(&id).unwrap();
                 m.state.x = 13.0;
-                m.state.z = 0.0;
+                m.state.z = OPEN_Z;
                 m.state.hp = 1.0;
                 id
             }
@@ -175,7 +178,7 @@ fn online_and_offline_projectiles_match_for_minions_structures_and_neutrals() {
                 p.world.structures.retain(|key, _| *key == id);
                 let s = p.world.structures.get_mut(&id).unwrap();
                 s.state.x = 13.0;
-                s.state.z = 0.0;
+                s.state.z = OPEN_Z;
                 s.state.hp = 1.0;
                 id
             }
@@ -185,9 +188,9 @@ fn online_and_offline_projectiles_match_for_minions_structures_and_neutrals() {
                 p.world.neutrals.retain(|key, _| *key == id);
                 let n = p.world.neutrals.get_mut(&id).unwrap();
                 n.state.x = 13.0;
-                n.state.z = 0.0;
+                n.state.z = OPEN_Z;
                 n.anchor.x = 13.0;
-                n.anchor.z = 0.0;
+                n.anchor.z = OPEN_Z;
                 n.state.hp = 1.0;
                 id
             }

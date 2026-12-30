@@ -17,7 +17,7 @@ fn transform_packets_cannot_tunnel_through_trees_but_a_legal_route_arrives() {
     let (start, end, center) = map
         .obstacles()
         .iter()
-        .filter(|o| o.kind == "tree_trunk")
+        .filter(|o| o.kind == "bush" || o.kind == "rock")
         .find_map(|o| {
             let center = o
                 .vertices

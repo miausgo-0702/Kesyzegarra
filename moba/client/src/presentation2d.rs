@@ -2208,15 +2208,15 @@ mod tests {
                 .query::<&PresentationActorCue>()
                 .iter(app.world())
                 .count(),
-            58,
-            "twenty structures have two cues and 18 minions have one"
+            54,
+            "eighteen structures have two cues and 18 minions have one"
         );
 
         app.update();
-        assert_eq!(primary_and_cue_counts(&mut app), (38, 58));
+        assert_eq!(primary_and_cue_counts(&mut app), (36, 54));
         app.world_mut().entity_mut(minions[0]).despawn();
         app.update();
-        assert_eq!(primary_and_cue_counts(&mut app), (37, 57));
+        assert_eq!(primary_and_cue_counts(&mut app), (35, 53));
 
         // Snapshot omission/reconnect teardown removes every owner proxy and
         // fixed child cue before a fresh authoritative set is recreated.
@@ -2234,7 +2234,7 @@ mod tests {
             app.update();
             assert_eq!(
                 primary_and_cue_counts(&mut app),
-                (38, 58),
+                (36, 54),
                 "wave {wave} must remain at the live-owner-derived bound"
             );
             assert_eq!(
@@ -2253,7 +2253,7 @@ mod tests {
 
         let _recreated = spawn_structure_and_wave_fixture(&mut app, &map, 2.0);
         app.update();
-        assert_eq!(primary_and_cue_counts(&mut app), (38, 58));
+        assert_eq!(primary_and_cue_counts(&mut app), (36, 54));
     }
 
     #[test]

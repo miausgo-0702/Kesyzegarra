@@ -403,9 +403,11 @@ fn forest_rmb_route_survives_release_and_reaches_the_other_side() {
         .movement_target = None;
     let next = app.world().get::<MovementRoute>(player).unwrap().waypoints[0].xz();
     let away = (center - next).normalize();
-    let displaced = [3.0, 4.0, 5.0]
-        .into_iter()
-        .map(|r| center + away * r)
+    let displaced = (0..200)
+        .map(|i| {
+            let turn = Vec2::from_angle((i % 20) as f32 * std::f32::consts::TAU / 20.0);
+            center + turn.rotate(away) * (3.0 + (i / 20) as f32)
+        })
         .find(|p| {
             map.point_clear(p.to_array()) && !map.segment_clear(p.to_array(), next.to_array())
         })
