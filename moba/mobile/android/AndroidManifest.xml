@@ -11,19 +11,19 @@
     <!-- allowBackup="false" (ADR-026): the device key in the settings folder never goes to
          a cloud backup; a reinstall reaches the old profile through VK ID or recovery codes. -->
     <application android:label="Runefall" android:icon="@mipmap/ic_launcher" android:hasCode="true"
-        android:allowBackup="false" android:extractNativeLibs="true"
+        android:allowBackup="false" android:extractNativeLibs="true" android:appCategory="game"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <activity android:name="space.ekza.omoba.IntroActivity" android:exported="true"
             android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|keyboard|navigation|uiMode">
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|keyboard|navigation|uiMode|mcc|mnc|locale|touchscreen|fontScale|layoutDirection|colorMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="space.ekza.omoba.OmobaActivity" android:exported="false"
+        <activity android:name="space.ekza.omoba.OmobaActivity" android:exported="false" android:process=":game" android:launchMode="singleTask"
             android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|keyboard|navigation|uiMode"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|keyboard|navigation|uiMode|mcc|mnc|locale|touchscreen|fontScale|layoutDirection|colorMode"
             android:windowSoftInputMode="adjustNothing">
             <meta-data android:name="android.app.lib_name" android:value="client" />
         </activity>

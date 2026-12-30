@@ -21,6 +21,9 @@ pub(crate) struct RenderSettings {
     pub(crate) fps_limit: u16,
     pub(crate) show_fps: bool,
     pub(crate) graphics: grieta_visuals::GraphicsQuality,
+    /// The picture follows the measured rate until the player picks a level.
+    pub(crate) auto: bool,
+    pub(crate) auto_step: u8,
 }
 
 impl Default for RenderSettings {
@@ -29,6 +32,8 @@ impl Default for RenderSettings {
             fps_limit: 60,
             show_fps: true,
             graphics: Default::default(),
+            auto: true,
+            auto_step: 0,
         }
     }
 }
@@ -39,6 +44,8 @@ impl RenderSettings {
             fps_limit: if self.fps_limit == 120 { 120 } else { 60 },
             show_fps: self.show_fps,
             graphics: self.graphics,
+            auto: self.auto,
+            auto_step: self.auto_step.min(crate::world_resolution::LAST_STEP),
         }
     }
 }
@@ -126,7 +133,15 @@ fn focused_pacing(settings: RenderSettings, native_display_link: bool) -> Update
             // deadline arithmetic and can leave an old timer active.
             Duration::from_secs(1)
         } else {
-            Duration::from_secs_f64(1.0 / f64::from(settings.sanitized().fps_limit))
+            let period = 1.0 / f64::from(settings.sanitized().fps_limit);
+            // A phone's vertical sync ends the frame. A timer of the same length
+            // beats against it and drops frames, so it wakes a little earlier.
+            let early = if cfg!(target_os = "android") {
+                0.88
+            } else {
+                1.0
+            };
+            Duration::from_secs_f64(period * early)
         },
         react_to_device_events: false,
         react_to_window_events: false,
@@ -227,13 +242,16 @@ fn count_rendered_frame(counter: Res<RenderFrameCounter>) {
 /// Observed render submissions over monotonic wall time. This is not the
 /// requested refresh rate, nor a GPU-completion or physical scanout counter.
 #[derive(Resource, Default)]
-struct MeasuredFps {
+pub(crate) struct MeasuredFps {
     seconds: f64,
     frames: u32,
     value: Option<f64>,
 }
 
 impl MeasuredFps {
+    pub(crate) fn value(&self) -> Option<f64> {
+        self.value
+    }
     fn sample(&mut self, delta: f64) {
         self.sample_frames(delta, 1);
     }
@@ -451,6 +469,7 @@ mod tests {
             fps_limit: 120,
             show_fps: false,
             graphics: grieta_visuals::GraphicsQuality::High,
+            ..default()
         };
         assert_eq!(
             serde_json::from_str::<RenderSettings>(&serde_json::to_string(&settings).unwrap())

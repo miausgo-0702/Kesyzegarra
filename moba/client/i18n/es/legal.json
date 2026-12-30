@@ -1,0 +1,19 @@
+{
+  "legal.card.title": "Antes de jugar",
+  "legal.card.beta": "Participar en la prueba es voluntario. El progreso de prueba puede reiniciarse.",
+  "legal.card.body": "Revisa el Acuerdo de usuario y la Política de privacidad.",
+  "legal.card.version": "Versión de los documentos: {version}",
+  "legal.card.language": "Idioma",
+  "legal.card.accept": "Acepto el Acuerdo de usuario de esta región",
+  "legal.card.continue": "Continuar",
+  "legal.link.terms": "Acuerdo de usuario",
+  "legal.link.privacy": "Política de privacidad",
+  "legal.link.source": "Código fuente",
+  "legal.link.community_vk": "VK community",
+  "legal.link.community_telegram": "Telegram channel",
+  "legal.link.failed": "No se abrió el navegador. La dirección: {url}",
+  "legal.about.title": "Acerca de",
+  "legal.about.build": "Versión: {build}",
+  "legal.about.age": "Clasificación por edad",
+  "legal.about.support": "Ayuda: {email}"
+}

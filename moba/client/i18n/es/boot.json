@@ -1,0 +1,6 @@
+{
+  "boot.status.interface": "Cargando la interfaz…",
+  "boot.status.world": "Cargando el mundo…",
+  "boot.status.ready": "Entrando en la arena…",
+  "boot.status.line": "{stage} · {percent}%"
+}

@@ -68,7 +68,15 @@ Copy `rock.glb`, `groves.glb` and `structures/` into `client/assets/battlefield/
 python3 mobile/android/build.py --release --sdk <sdk> --ndk <ndk> --output <dir>
 ```
 
-The result is unsigned: sign it with `apksigner`. See `mobile/README.md`.
+The result is unsigned: sign it with `apksigner`. See `mobile/README.md`. Pass a larger
+`--version-code` than the last APK, or Android refuses the update.
+
+The game runs in its own process (`:game`), because the engine can start only once per process
+and the process ends with the activity. `client/src/launch_report.rs` writes how far each start
+got to `launch.txt`; after a failed start `IntroActivity` shows it and offers a safe mode.
+`client/src/world_resolution.rs` draws the world at a height that keeps the frame rate, under a
+full-resolution interface. `client/src/tutorial.rs` is the introduction; `art/brand/tutorial.py`
+draws its pictures.
 
 ## Reference pictures
 

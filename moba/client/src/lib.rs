@@ -42,6 +42,7 @@ mod i18n;
 mod input_bindings;
 mod input_context;
 mod jungle;
+mod launch_report;
 mod legal;
 mod map_visuals;
 mod maps;
@@ -84,12 +85,14 @@ mod supporter;
 mod supporter_storekit;
 mod team;
 mod team_vision;
+mod tutorial;
 mod ui;
 mod update;
 mod verdant3d;
 mod vfx_clock;
 mod world;
 mod world2d;
+mod world_resolution;
 
 pub(crate) use combat::targeting;
 
@@ -98,6 +101,7 @@ use sprite::PlayerVisualMode;
 
 #[bevy_main]
 pub fn main() {
+    launch_report::begin();
     shared::catalog::ensure_loaded();
     account_region::install();
     // Before the app (and its logger) exists, like the roster summary.
@@ -172,9 +176,15 @@ pub fn main() {
             ..default()
         })
         .set(platform::window_plugin());
+    let default_plugins = if launch_report::uses_phone_renderer() {
+        default_plugins.set(launch_report::phone_renderer())
+    } else {
+        default_plugins
+    };
     #[cfg(feature = "qa")]
     let default_plugins = qa::offscreen::configure(&mut app, default_plugins);
     app.add_plugins(default_plugins)
+        .add_plugins(launch_report::LaunchReportPlugin)
         // The render backend is chosen once, before any plugin builds. After
         // `DefaultPlugins` so an invalid value's warning reaches the log.
         .insert_resource(PlayerVisualMode::from_environment())

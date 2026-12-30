@@ -1,0 +1,18 @@
+{
+  "touch.attack": "ATQ",
+  "touch.ability.locked": "Nv {level}",
+  "touch.rank.back": "VOLVER",
+  "touch.rank.points": "+{points}\nMEJORAR",
+  "touch.target.minion": "SÚB",
+  "touch.target.tower": "TOR",
+  "touch.dash": "ESQUIVA",
+  "touch.haste": "PRISA",
+  "touch.haste.active": "{seconds}\nRÁPIDO",
+  "touch.aim.cancel": "CANCELAR\nSuelta para descartar",
+  "touch.aim.attack": "Apunta a un enemigo · suelta para fijarlo\nLleva a × para cancelar",
+  "touch.aim.skill": "Arrastra para apuntar · suelta para usar\nLleva a × para cancelar",
+  "touch.skill.rank": "Rango {rank}",
+  "touch.skill.unlocks": "Se desbloquea en el nivel {level}",
+  "touch.rotate": "Gira el teléfono\nRunefall se juega en horizontal",
+  "touch.recall": "VOLVER"
+}

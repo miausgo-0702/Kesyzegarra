@@ -26,6 +26,8 @@ pub(crate) enum ModalId {
     ServerEntry,
     /// The controls guide while it is shown (`help_overlay::HelpOverlayShown`).
     Help,
+    /// The illustrated introduction (`tutorial::Tutorial`).
+    Tutorial,
     /// The first-launch legal card until the documents are accepted
     /// (`legal::LegalConsent`).
     Legal,
@@ -48,6 +50,7 @@ impl ModalId {
             ModalId::Pause => 100,
             // `SCREEN_Z + 50`: over the pause menu and the HUD modals.
             ModalId::Help => 110,
+            ModalId::Tutorial => 115,
             ModalId::Career => 120,
             ModalId::ServerEntry => 150,
             // `GlobalZIndex(1300)`: above every local z-index.

@@ -3,18 +3,64 @@ package space.ekza.omoba;
 import android.app.NativeActivity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Looper;
+import android.os.Process;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.util.Log;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** The game remains a NativeActivity. Only the platform owns the document picker and URI. */
+/**
+ * The game remains a NativeActivity. Only the platform owns the document picker and URI.
+ *
+ * It has a process of its own (android:process in the manifest) that ends with it. The engine
+ * can start only once in a process, and its thread never answers the activity's destruction:
+ * a second start in the same process would show a black screen or stop at once.
+ */
 public final class OmobaActivity extends NativeActivity {
+    static final String SAFE_MODE = "safe";
+    static final String JOURNAL = "launch.txt";
     private static final int PICK_FACE = 0x0b0a;
     private final AtomicReference<CompletableFuture<Uri>> pending = new AtomicReference<>();
+
+    @Override protected void onCreate(Bundle state) {
+        // The engine reads these when super loads its library.
+        File journal = new File(getFilesDir(), JOURNAL);
+        setenv("RUNEFALL_JOURNAL", journal.getAbsolutePath());
+        setenv("RUNEFALL_LANGUAGE", Locale.getDefault().getLanguage());
+        if (getIntent().getBooleanExtra(SAFE_MODE, false)) {
+            setenv("RUNEFALL_SAFE", "1");
+        }
+        Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            try (FileWriter out = new FileWriter(journal, true)) {
+                out.write("error java " + Log.getStackTraceString(error) + "\n");
+            } catch (IOException ignored) {
+                // The system report still has it.
+            }
+            if (previous != null) {
+                previous.uncaughtException(thread, error);
+            }
+        });
+        super.onCreate(state);
+    }
+
+    private static void setenv(String name, String value) {
+        try {
+            Os.setenv(name, value, true);
+        } catch (ErrnoException error) {
+            Log.w("Runefall", name, error);
+        }
+    }
 
     // Called from a Bevy system. Never wait for the activity from a worker.
     public void setMatchKeepAwake(boolean enabled) {
@@ -73,7 +119,8 @@ public final class OmobaActivity extends NativeActivity {
         if (result != null) {
             result.complete(null);
         }
-        super.onDestroy();
+        // Not super.onDestroy(): it waits for the engine's thread, which does not stop.
+        Process.killProcess(Process.myPid());
     }
 
     // Called on the same worker. The temporary read grant is sufficient: the game stores a thumbnail.

@@ -97,7 +97,7 @@ fn choose_level(settings: Res<RenderSettings>, mut level: ResMut<GraphicsQuality
         level.set_if_neq(forced);
         return;
     }
-    level.set_if_neq(settings.graphics);
+    level.set_if_neq(crate::world_resolution::effective_level(&settings));
 }
 
 /// Hero select, the party stage and the arena all share one painted sky.

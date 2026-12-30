@@ -1,0 +1,15 @@
+{
+  "card.level_class": "Nivel {level} · {hero}",
+  "card.stats": "Puntuación {rating} · {matches} partidas · {wins}V / {losses}D",
+  "card.not_loaded": "Tu perfil aún no se ha cargado",
+  "card.newcomer_placement": "Newcomer placement: matched with other new players",
+  "card.title": "Tarjeta de perfil",
+  "card.button.avatars": "Aspecto",
+  "card.photo.choose": "Elegir foto de perfil",
+  "card.photo.use_avatar": "Usar retrato del avatar",
+  "card.main_hero": "Héroe favorito",
+  "card.accent": "Color",
+  "card.title_heading": "Título",
+  "card.title_locked": "{title} · {wins} victorias",
+  "card.showcase_hint": "Tu favorito aparece en el inicio. Elige el retrato en Aspecto."
+}

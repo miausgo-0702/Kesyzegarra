@@ -1,0 +1,8 @@
+{
+  "state.lobby": "Esperando jugadores...",
+  "state.forming": "Esperando jugadores - {ready}/{needed}\nLos equipos empiezan cuando entren los 10.",
+  "state.starting": "¡Partida encontrada!\nEmpieza en {seconds}...",
+  "state.next_round.preparing": "Preparando la siguiente ronda...",
+  "state.next_round.countdown": "Siguiente ronda en {seconds} s",
+  "state.exit_hint": "Escape: ajustes o salir."
+}

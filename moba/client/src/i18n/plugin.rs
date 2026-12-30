@@ -142,6 +142,18 @@ fn startup_locale(
     saved().unwrap_or(fallback)
 }
 
+/// The device's language, set by the Android launcher activity.
+const DEVICE_LANGUAGE_ENV: &str = "RUNEFALL_LANGUAGE";
+
+/// The first-launch language of a Runefall phone build: the device's language if
+/// it is shipped, else Spanish, the language of the game's authors.
+fn device_locale(device: Option<&str>) -> LocaleId {
+    device
+        .and_then(LocaleId::parse)
+        .or_else(|| LocaleId::parse("es"))
+        .unwrap_or(LocaleId::ENGLISH)
+}
+
 /// The first-launch language of `market`; English if this build does not ship it.
 fn market_locale(market: shared::market::Market) -> LocaleId {
     LocaleId::parse(market.default_locale()).unwrap_or(LocaleId::ENGLISH)
@@ -156,7 +168,11 @@ impl Plugin for I18nPlugin {
             Startup::Environment => startup_locale(
                 std::env::var(LANGUAGE_ENV).ok().as_deref(),
                 crate::persistence::saved_language,
-                market_locale(shared::region::market()),
+                if crate::session_config::offline_only() {
+                    device_locale(std::env::var(DEVICE_LANGUAGE_ENV).ok().as_deref())
+                } else {
+                    market_locale(shared::region::market())
+                },
             ),
         };
         app.insert_resource(Locale::process_wide(id));
@@ -254,6 +270,15 @@ mod tests {
             LocaleId::ENGLISH
         );
         assert_eq!(startup_locale(Some("zh-Hans"), || None, ru), zh());
+    }
+
+    #[test]
+    fn the_phone_build_starts_in_the_devices_language_or_spanish() {
+        let spanish = LocaleId::parse("es").expect("Spanish ships");
+        assert_eq!(device_locale(Some("es")), spanish);
+        assert_eq!(device_locale(Some("en")), LocaleId::ENGLISH);
+        assert_eq!(device_locale(Some("fr")), spanish);
+        assert_eq!(device_locale(None), spanish);
     }
 
     #[test]

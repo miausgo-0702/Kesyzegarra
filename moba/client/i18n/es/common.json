@@ -1,0 +1,17 @@
+{
+  "common.ok": "Aceptar",
+  "common.cancel": "Cancelar",
+  "common.back": "Atrás",
+  "common.close": "Cerrar",
+  "common.retry": "Reintentar",
+  "common.continue": "Continuar",
+  "common.confirm": "Confirmar",
+  "common.save": "Guardar",
+  "common.done": "Listo",
+  "common.yes": "Sí",
+  "common.no": "No",
+  "common.on": "Sí",
+  "common.off": "No",
+  "common.loading": "Cargando…",
+  "common.contour_badge": "{contour}"
+}

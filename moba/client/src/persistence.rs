@@ -344,7 +344,7 @@ pub(crate) fn load_persistent_client_settings(
     mut motion: ResMut<MotionSettings>,
     mut saved_language: ResMut<SavedLanguage>,
 ) {
-    if !crate::account_region::bound() {
+    if !crate::account_region::bound() && !crate::session_config::offline_only() {
         return;
     }
     gate.suppress_saves = 3;
@@ -387,6 +387,8 @@ pub(crate) fn load_persistent_client_settings(
     *audio = disk.audio.sanitized();
     *tips = disk.beginner_tips;
     *render = disk.render.sanitized();
+    // One step sharper than last time: a hot phone must not blur every later match.
+    render.auto_step = render.auto_step.saturating_sub(1);
     *hud_position = disk.hud_position.sanitized();
     motion.reduce = disk.reduce_motion;
     saved_language.0 = stored_language(disk.language.as_deref());

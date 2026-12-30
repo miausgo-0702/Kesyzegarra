@@ -1,0 +1,22 @@
+{
+  "postmatch.outcome.victory": "Victoria",
+  "postmatch.outcome.defeat": "Derrota",
+  "postmatch.outcome.complete": "Partida terminada",
+  "postmatch.summary.green": "El azul destruyó la base enemiga · {minutes} min",
+  "postmatch.summary.blue": "El rojo destruyó la base enemiga · {minutes} min",
+  "postmatch.summary.nobody": "Nadie destruyó la base enemiga · {minutes} min",
+  "postmatch.summary.green_short": "El azul destruyó la base enemiga",
+  "postmatch.summary.blue_short": "El rojo destruyó la base enemiga",
+  "postmatch.summary.abandoned": "Partida abandonada",
+  "postmatch.summary.interrupted": "Partida interrumpida",
+  "postmatch.saved": "Progreso guardado",
+  "postmatch.local_result": "Resultado local",
+  "postmatch.saving": "Guardando resultados…",
+  "postmatch.button.play_again": "Jugar otra vez",
+  "postmatch.button.back_to_menu": "Volver al menú",
+  "postmatch.gold_earned": "Oro ganado",
+  "postmatch.total": "Total",
+  "postmatch.summary.remade": "Partida rehecha · Sin las recompensas normales",
+  "postmatch.summary.surrender": "Partida terminada por rendición · {minutes} min",
+  "postmatch.outcome.remade": "Rehecha"
+}

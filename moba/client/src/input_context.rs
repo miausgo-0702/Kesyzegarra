@@ -87,7 +87,10 @@ fn register_modals(app: &mut App) {
         })
         .register_modal::<crate::edge_hud::ScoreboardState>(ModalId::Scoreboard, |state| state.open)
         .register_modal::<crate::mobile_ui::ServerEntry>(ModalId::ServerEntry, |entry| entry.open)
-        .register_modal::<crate::help_overlay::HelpOverlayShown>(ModalId::Help, |shown| shown.0);
+        .register_modal::<crate::help_overlay::HelpOverlayShown>(ModalId::Help, |shown| shown.0)
+        .register_modal::<crate::tutorial::Tutorial>(ModalId::Tutorial, |tutorial| {
+            tutorial.is_open()
+        });
 }
 
 /// Gameplay is blocked while any registered modal is open (`ModalStack`:

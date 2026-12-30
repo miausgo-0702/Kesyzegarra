@@ -1,0 +1,23 @@
+{
+  "hud.level": "Nv\n{level}",
+  "hud.max_level": "NIVEL MÁXIMO",
+  "hud.xp": "XP {xp} / {next} · {points} +",
+  "hud.no_player": "Nivel --   XP --/--   Puntos --",
+  "hud.prematch": "Pulsa {help_key} para ver la ayuda.\nClase: {class}   Habilidades: {skills}: úsalas sobre un objetivo.",
+  "hud.target.defeated": "Derrotado: pronto reapareces",
+  "hud.target.locked": "Objetivo fijado · Ataque / Q W E R",
+  "hud.target.locked_phone": "Objetivo fijado · ATAQUE / habilidades",
+  "hud.target.none": "Elige un enemigo · P tienda · F1 ayuda",
+  "hud.target.none_phone": "Toca ATAQUE · Arrastra para fijar",
+  "hud.goal.destroy_base": "Destruye la base enemiga.",
+  "hud.goal.unlock_base": "Limpia una calle para abrir la base.",
+  "hud.goal.base_hp": "Base enemiga · {hp} / {max}",
+  "hud.buff.wendigo": "Favor del coloso: +15% daño de habilidad - {secs}s",
+  "hud.buff.mutatio": "Poder del dragón: +25% daño de habilidad, +2 vida/s - {secs}s",
+  "hud.brush.concealed": "ARBUSTO · OCULTO",
+  "hud.brush.revealed": "ARBUSTO · DESCUBIERTO",
+  "hud.fps": "{value} FPS",
+  "hud.buff.dragon_speed": "Viento: +8% velocidad · {secs}s",
+  "hud.buff.dragon_defense": "Piedra: +20 armadura/resistencia · {secs}s",
+  "hud.buff.dragon_attack": "Llama: +12% daño · {secs}s"
+}

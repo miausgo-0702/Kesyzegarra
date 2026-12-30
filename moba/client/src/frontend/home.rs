@@ -1794,13 +1794,14 @@ fn home_actions(
     mut server_entry: Option<ResMut<crate::mobile_ui::ServerEntry>>,
     connection: Option<Res<crate::connection_profile::ActiveConnection>>,
     mut update: Option<ResMut<crate::update::ClientUpdate>>,
-    (mut prompt, mut gallery, mut filter, mut notices, mut news, mut menu): (
+    (mut prompt, mut gallery, mut filter, mut notices, mut news, mut menu, mut tutorial): (
         Option<ResMut<crate::career::protection::ProtectPrompt>>,
         Option<ResMut<crate::team::FavoritePicker>>,
         Option<ResMut<super::collection::CollectionFilter>>,
         Option<ResMut<Messages<ToastRequest>>>,
         Option<ResMut<News>>,
         Option<ResMut<ModeMenu>>,
+        Option<ResMut<crate::tutorial::Tutorial>>,
     ),
 ) {
     let in_party = party.as_ref().is_some_and(|p| p.in_party());
@@ -1946,7 +1947,9 @@ fn home_actions(
             HomeAction::ViewRating => career.open_rating_profile(),
             HomeAction::Profile => career.open_profile_modal(),
             HomeAction::Help => {
-                if let Some(help) = help.as_deref_mut() {
+                if let Some(tutorial) = tutorial.as_deref_mut() {
+                    tutorial.open();
+                } else if let Some(help) = help.as_deref_mut() {
                     help.0 = true;
                 }
             }

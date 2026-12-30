@@ -31,10 +31,18 @@ use crate::ui::{Activated, ModalId, ModalRoot, ScrollArea, TestId, UiActionAppEx
 #[serde(default)]
 pub(crate) struct BeginnerTips {
     pub enabled: bool,
+    /// The illustrated introduction was read or skipped.
+    pub introduced: bool,
+    /// The guided first match was finished or skipped.
+    pub coached: bool,
 }
 impl Default for BeginnerTips {
     fn default() -> Self {
-        Self { enabled: true }
+        Self {
+            enabled: true,
+            introduced: false,
+            coached: false,
+        }
     }
 }
 
@@ -120,6 +128,8 @@ fn auto_show_help_on_first_match_start(
     if running && !state.was_running && state.pending && !crate::sandbox::requested() {
         // The simulation is already running. Keep movement and abilities usable.
         if tips.as_ref().is_none_or(|tips| tips.enabled)
+            // The guided first match says the same, step by step.
+            && !crate::session_config::offline_only()
             && let Some(toasts) = toasts.as_mut()
         {
             let live = session.as_ref().is_some_and(|s| !s.is_offline())
@@ -1204,7 +1214,10 @@ mod tests {
     fn disabling_beginner_tips_suppresses_auto_help_but_keeps_manual_help() {
         let mut app = App::new();
         app.init_resource::<ButtonInput<KeyCode>>()
-            .insert_resource(BeginnerTips { enabled: false })
+            .insert_resource(BeginnerTips {
+                enabled: false,
+                ..default()
+            })
             .insert_resource(GameStateSnapshot {
                 state: GameState::Running,
                 ..default()

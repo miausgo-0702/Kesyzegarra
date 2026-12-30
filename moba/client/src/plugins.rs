@@ -173,7 +173,8 @@ fn presentation_plugins(features: Features) -> PluginGroupBuilder {
         .add(BossesPlugin)
         .add(ProjectileVisualsPlugin)
         .add(BattlefieldAtmospherePlugin)
-        .add(crate::battle_graphics::BattleGraphicsPlugin);
+        .add(crate::battle_graphics::BattleGraphicsPlugin)
+        .add(crate::world_resolution::WorldResolutionPlugin);
     if features.ekza {
         group
     } else {
@@ -232,6 +233,7 @@ fn ui_plugins_for(
         .add(MinimapPlugin)
         .add(ShopPlugin)
         .add(HelpOverlayPlugin)
+        .add(crate::tutorial::TutorialPlugin)
         .add(PauseMenuPlugin)
         .add(crate::phone_layout_preview::PhoneLayoutPreviewPlugin)
         .add(SocialPlugin)

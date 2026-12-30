@@ -2105,9 +2105,11 @@ fn apply_render_and_hud_settings(
             }
             PauseAction::Step(Setting::GraphicsLevel, direction) => {
                 use grieta_visuals::GraphicsQuality;
-                let index = render.graphics as i32 + i32::from(direction.signum());
+                let shown = crate::world_resolution::effective_level(&render);
+                let index = shown as i32 + i32::from(direction.signum());
                 let last = GraphicsQuality::ALL.len() as i32 - 1;
                 render.graphics = GraphicsQuality::ALL[index.clamp(0, last) as usize];
+                render.auto = false;
             }
             PauseAction::ToggleFpsReadout => render.show_fps = !render.show_fps,
             PauseAction::Step(
@@ -2305,7 +2307,10 @@ fn update_setting_labels(
         let next = match label.0 {
             Setting::GraphicsLevel => {
                 use grieta_visuals::GraphicsQuality as Level;
-                let level = render.as_ref().map(|s| s.graphics).unwrap_or_default();
+                let level = render
+                    .as_ref()
+                    .map(|s| crate::world_resolution::effective_level(s))
+                    .unwrap_or_default();
                 crate::i18n::tr(match level {
                     Level::Low => "pause.graphics.low",
                     Level::Medium => "pause.graphics.medium",
@@ -3781,6 +3786,14 @@ mod tests {
         app.update();
         app.world_mut().entity_mut(button).insert(Interaction::None);
         app.update();
+        assert_eq!(text(&mut app, "PauseMenuLanguageValue"), "Español");
+        assert_eq!(child_text(&mut app, "SettingsButton"), "Ajustes");
+        app.world_mut()
+            .entity_mut(button)
+            .insert(Interaction::Pressed);
+        app.update();
+        app.world_mut().entity_mut(button).insert(Interaction::None);
+        app.update();
         assert_eq!(
             app.world().resource::<Locale>().id(),
             LocaleId::parse("ru").unwrap()
@@ -3795,7 +3808,7 @@ mod tests {
         app.update();
         let zh = LocaleId::parse("zh-Hans").unwrap();
         assert_eq!(app.world().resource::<Locale>().id(), zh);
-        assert_eq!(app.world().resource::<Locale>().generation(), 2);
+        assert_eq!(app.world().resource::<Locale>().generation(), 3);
         assert_eq!(text(&mut app, "PauseMenuLanguageValue"), "简体中文");
         assert_eq!(text(&mut app, "PauseMenuTitle"), "游戏菜单");
         assert_eq!(child_text(&mut app, "SettingsButton"), "设置");
