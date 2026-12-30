@@ -10,18 +10,22 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="true" />
     <!-- allowBackup="false" (ADR-026): the device key in the settings folder never goes to
          a cloud backup; a reinstall reaches the old profile through VK ID or recovery codes. -->
-    <application android:label="Grieta Eterna" android:icon="@mipmap/ic_launcher" android:hasCode="true"
+    <application android:label="Runefall" android:icon="@mipmap/ic_launcher" android:hasCode="true"
         android:allowBackup="false" android:extractNativeLibs="true"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
-        <activity android:name="space.ekza.omoba.OmobaActivity" android:exported="true"
+        <activity android:name="space.ekza.omoba.IntroActivity" android:exported="true"
             android:screenOrientation="sensorLandscape"
-            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|keyboard|navigation|uiMode"
-            android:windowSoftInputMode="adjustNothing">
-            <meta-data android:name="android.app.lib_name" android:value="client" />
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|keyboard|navigation|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <activity android:name="space.ekza.omoba.OmobaActivity" android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|density|keyboard|navigation|uiMode"
+            android:windowSoftInputMode="adjustNothing">
+            <meta-data android:name="android.app.lib_name" android:value="client" />
         </activity>
     </application>
 </manifest>

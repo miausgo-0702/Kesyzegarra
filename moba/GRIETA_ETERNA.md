@@ -1,4 +1,6 @@
-# Grieta Eterna
+# Runefall
+
+First published as Grieta Eterna: the package name and the author field of the models keep it.
 
 A modified build of [OMOBA](https://github.com/o-moba/omoba-bevy) 0.50.0. It is not
 affiliated with or endorsed by the OMOBA project. The name, launcher icon and Android
@@ -26,6 +28,9 @@ distributes an APK must offer this source to the people who receive it.
 - `art/creatures/`: the stone colossus, the flame dragon and the two armies' knights, mages
   and cannons, cut from the owner's sheet. It shows them from the front only: backs and
   hidden sides are reconstructed. `client/src/creature_models.rs` animates them.
+- `mobile/android/src/space/ekza/omoba/IntroActivity.java`: plays the studio film and the game
+  film (`res/raw/`, supplied by the owner; narration removed with Demucs) before the game. A tap
+  skips one film. The launcher icon is the owner's emblem.
 - A cannon minion replaces the caster in every third wave.
 - The team the code calls green is shown in blue and the one called blue in red.
 - `art/environment/`: light baking for both arenas, painted texture masks, sky and sprites.

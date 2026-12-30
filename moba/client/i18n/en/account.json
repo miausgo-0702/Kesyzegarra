@@ -15,7 +15,7 @@
   "account.status.failed": "{error} · connect again to retry",
   "account.status.restoring": "Restoring Ekza connection…",
   "account.status.idle": "Connect your Ekza account to see your own library · no wallet needed",
-  "account.browser.confirm": "Confirm in your browser, then return to Grieta Eterna",
+  "account.browser.confirm": "Confirm in your browser, then return to Runefall",
   "account.browser.failed": "Browser could not open · retry the button or open this link manually",
   "account.wallet.button.connecting": "Connecting wallet…",
   "account.wallet.button.approve": "Open wallet approval",

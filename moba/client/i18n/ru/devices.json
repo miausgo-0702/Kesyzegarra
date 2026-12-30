@@ -3,7 +3,7 @@
   "devices.signin.google": "Продолжить через Google",
   "devices.signin.email": "Продолжить по почте",
   "devices.signin.later": "Продолжить без входа",
-  "devices.signin.opened": "Завершите вход в браузере и вернитесь в Grieta Eterna.",
+  "devices.signin.opened": "Завершите вход в браузере и вернитесь в Runefall.",
   "devices.signin.waiting": "Ожидаем завершения входа в браузере.",
   "devices.signin.link_prompt": "Привязать {name} к игровому профилю {profile}?",
   "devices.signin.link": "Привязать способ входа",

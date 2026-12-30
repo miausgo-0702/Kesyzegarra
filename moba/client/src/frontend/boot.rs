@@ -271,7 +271,7 @@ fn spawn_splash(
                 ))
                 .with_children(|body| {
                     body.spawn((
-                        Text::new("OMOBA"), // i18n-allow
+                        Text::new("RUNEFALL"), // i18n-allow
                         theme::styled_text(
                             TextStyle::keep_case(TextRole::TitleXl).sized(Metric::new(88.0, 52.0)),
                         ),

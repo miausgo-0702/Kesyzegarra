@@ -1,5 +1,6 @@
 """Android packager: the production and the OMOBA Dev app never share an identity."""
 from pathlib import Path
+import re
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -24,7 +25,7 @@ class ManifestTests(unittest.TestCase):
     def test_production_identity_is_unchanged(self):
         root = self.manifest("prod")
         self.assertEqual(root.get("package"), "com.grietaeterna.moba")
-        self.assertEqual(root.find("application").get(ANDROID + "label"), "Grieta Eterna")
+        self.assertEqual(root.find("application").get(ANDROID + "label"), "Runefall")
         self.assertEqual(root.get(ANDROID + "versionName"), "0.45.0")
         self.assertEqual(root.get(ANDROID + "versionCode"), "450009")
         self.assertEqual(build.resource_dir("prod").name, "res")
@@ -43,15 +44,24 @@ class ManifestTests(unittest.TestCase):
     def test_the_dev_app_has_its_own_launcher_icons_for_every_density(self):
         prod, dev = build.resource_dir("prod"), build.resource_dir("dev")
         self.assertEqual(dev.name, "res-dev")
-        densities = sorted(path.relative_to(prod) for path in prod.rglob("*.png"))
+        densities = sorted(path.relative_to(prod) for path in prod.rglob("ic_launcher.png"))
         self.assertTrue(densities)
-        self.assertEqual(sorted(path.relative_to(dev) for path in dev.rglob("*.png")), densities)
+        self.assertEqual(sorted(path.relative_to(dev) for path in dev.rglob("ic_launcher.png")), densities)
         for relative in densities:
             self.assertNotEqual((prod / relative).read_bytes(), (dev / relative).read_bytes(), relative)
 
+    def test_the_launcher_opens_the_intro_and_its_films_are_packaged(self):
+        source = (Path(build.__file__).parent / "src/space/ekza/omoba/IntroActivity.java").read_text()
+        films = re.search(r"FILMS = \{(.*?)\}", source).group(1).replace('"', "").split(", ")
+        for film in films:
+            self.assertTrue((build.resource_dir("prod") / f"raw/{film}.mp4").is_file(), film)
+        launchers = [activity.get(ANDROID + "name") for activity in ET.fromstring(TEMPLATE).iter("activity")
+                     if activity.find("intent-filter") is not None]
+        self.assertEqual(launchers, ["space.ekza.omoba.IntroActivity"])
+
     def test_a_changed_template_fails_instead_of_shipping_the_production_identity(self):
         with self.assertRaises(RuntimeError):
-            build.manifest_for(TEMPLATE.replace('android:label="Grieta Eterna"', 'android:label="X"'),
+            build.manifest_for(TEMPLATE.replace('android:label="Runefall"', 'android:label="X"'),
                                "0.45.0", 1, "dev")
 
     def test_rustore_marks_only_the_locked_production_package(self):
@@ -65,8 +75,8 @@ class ManifestTests(unittest.TestCase):
             build.manifest_for(TEMPLATE, "0.48.0", 480009, "prod", "global", "rustore")
 
     def test_apk_names_never_collide(self):
-        self.assertEqual(build.apk_name("0.45.0", "arm64"), "grieta-eterna-0.45.0-android-arm64-debug.apk")
-        self.assertEqual(build.apk_name("0.45.0", "arm64", "dev"), "grieta-eterna-0.45.0-dev-android-arm64-debug.apk")
+        self.assertEqual(build.apk_name("0.45.0", "arm64"), "runefall-0.45.0-android-arm64-debug.apk")
+        self.assertEqual(build.apk_name("0.45.0", "arm64", "dev"), "runefall-0.45.0-dev-android-arm64-debug.apk")
 
 
 class OfflineTests(unittest.TestCase):

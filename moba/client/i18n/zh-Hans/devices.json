@@ -3,7 +3,7 @@
   "devices.signin.google": "通过 Google 继续",
   "devices.signin.email": "通过电子邮件继续",
   "devices.signin.later": "跳过登录",
-  "devices.signin.opened": "请在浏览器中完成登录，然后返回 Grieta Eterna。",
+  "devices.signin.opened": "请在浏览器中完成登录，然后返回 Runefall。",
   "devices.signin.waiting": "正在等待浏览器中的登录完成。",
   "devices.signin.link_prompt": "将 {name} 关联到游戏资料 {profile}？",
   "devices.signin.link": "关联登录方式",

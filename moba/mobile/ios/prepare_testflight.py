@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         if retained_symbols != symbols:
             raise ValueError("dSYM changed during archive preparation; source symbols must remain intact.")
         metadata = {"ArchiveVersion": 2, "CreationDate": datetime.now(timezone.utc).replace(tzinfo=None),
-                    "Name": "OMOBA Dev" if is_dev else "Grieta Eterna", "SchemeName": product,
+                    "Name": "OMOBA Dev" if is_dev else "Runefall", "SchemeName": product,
                     "ApplicationProperties": {"ApplicationPath": f"Applications/{product}.app",
                         "CFBundleIdentifier": info["CFBundleIdentifier"],
                         "CFBundleShortVersionString": info["CFBundleShortVersionString"],

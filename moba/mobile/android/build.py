@@ -35,7 +35,7 @@ from markets import MARKET_ENV, MARKETS, market as market_preset, registration_d
 from package_licenses import add_legal_notices_to_zip, collect_legal_notices
 
 PRODUCTION_PACKAGE = 'package="com.grietaeterna.moba"'
-PRODUCTION_LABEL = 'android:label="Grieta Eterna"'
+PRODUCTION_LABEL = 'android:label="Runefall"'
 
 TARGET = "aarch64-linux-android"
 API = 26
@@ -95,7 +95,7 @@ def apk_name(version: str, abi_tag: str, contour: str = "prod", market: str = "g
     """The signed APK; a dev or market APK never overwrites a production one in --output."""
     label = version + market_preset(market).label + ("-dev" if contour == "dev" else "")
     distribution = "-rustore" if channel == "rustore" else ""
-    return f"grieta-eterna-{label}{distribution}-android-{abi_tag}-debug.apk"
+    return f"runefall-{label}{distribution}-android-{abi_tag}-debug.apk"
 
 
 def distribution_market(contour: str, server: str | None, market: str | None, channel: str) -> str:
@@ -148,15 +148,16 @@ def run(command, *, env=None):
 
 
 def build_activity(out: Path, javac: str, d8: Path, android_jar: Path) -> Path:
-    """Compile the native activity's document-picker bridge with the existing Android tools."""
-    source = Path(__file__).parent / "src/space/ekza/omoba/OmobaActivity.java"
+    """Compile the intro and the native activity's document-picker bridge with the existing Android tools."""
+    sources = sorted((Path(__file__).parent / "src/space/ekza/omoba").glob("*.java"))
     classes = out / "activity-classes"
     dex = out / "activity-dex"
-    classes.mkdir(exist_ok=True)
+    shutil.rmtree(classes, ignore_errors=True)
+    classes.mkdir()
     dex.mkdir(exist_ok=True)
-    run([javac, "--release", "8", "-classpath", android_jar, "-d", classes, source])
+    run([javac, "--release", "8", "-classpath", android_jar, "-d", classes, *sources])
     run([d8, "--min-api", str(API), "--lib", android_jar, "--output", dex,
-         classes / "space/ekza/omoba/OmobaActivity.class"])
+         *sorted(classes.rglob("*.class"))])
     return dex / "classes.dex"
 
 

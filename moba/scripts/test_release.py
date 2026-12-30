@@ -1540,8 +1540,8 @@ class Markets(unittest.TestCase):
             self.assertNotIn("OMOBA_REGION_DISCOVERY_ORIGIN", isolated)
         self.assertEqual(build.identity_for("prod", "ru"), ("space.ekza.omoba.ru", "OMOBA"))
         self.assertEqual(build.identity_for("dev", "ru"), ("space.ekza.omoba.dev", "OMOBA Dev"))
-        self.assertEqual(build.identity_for(), ("com.grietaeterna.moba", "Grieta Eterna"))
-        self.assertEqual(build.apk_name("0.45.0", "arm64", "prod", "ru"), "grieta-eterna-0.45.0-ru-android-arm64-debug.apk")
+        self.assertEqual(build.identity_for(), ("com.grietaeterna.moba", "Runefall"))
+        self.assertEqual(build.apk_name("0.45.0", "arm64", "prod", "ru"), "runefall-0.45.0-ru-android-arm64-debug.apk")
         self.assertEqual(build.distribution_market("prod", None, None, "rustore"), "ru")
         self.assertEqual(build.distribution_market("prod", None, None, "direct"), "global")
         env = build.contour_env({"OMOBA_ACCOUNT_API_URL": "https://account.omoba.io",

@@ -3,7 +3,7 @@
   "devices.signin.google": "Continue with Google",
   "devices.signin.email": "Continue with email",
   "devices.signin.later": "Continue without signing in",
-  "devices.signin.opened": "Finish signing in in your browser, then return to Grieta Eterna.",
+  "devices.signin.opened": "Finish signing in in your browser, then return to Runefall.",
   "devices.signin.waiting": "Waiting for you to finish signing in in the browser.",
   "devices.signin.link_prompt": "Link {name} to the game profile {profile}?",
   "devices.signin.link": "Link sign-in",

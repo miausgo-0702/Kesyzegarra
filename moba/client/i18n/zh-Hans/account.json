@@ -15,7 +15,7 @@
   "account.status.failed": "{error} · 请重新连接以重试",
   "account.status.restoring": "正在恢复 Ekza 连接…",
   "account.status.idle": "连接你的 Ekza 账号即可查看自己的收藏 · 无需钱包",
-  "account.browser.confirm": "请在浏览器中确认，然后返回 Grieta Eterna",
+  "account.browser.confirm": "请在浏览器中确认，然后返回 Runefall",
   "account.browser.failed": "无法打开浏览器 · 请重试按钮或手动打开此链接",
   "account.wallet.button.connecting": "正在连接钱包…",
   "account.wallet.button.approve": "打开钱包授权",

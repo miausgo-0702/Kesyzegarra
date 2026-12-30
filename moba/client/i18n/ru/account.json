@@ -15,7 +15,7 @@
   "account.status.failed": "{error} · повторите попытку подключения",
   "account.status.restoring": "Восстановление соединения Ekza…",
   "account.status.idle": "Подключите аккаунт Ekza, чтобы увидеть свою библиотеку · кошелек не требуется",
-  "account.browser.confirm": "Подтвердите в браузере, затем вернитесь в Grieta Eterna",
+  "account.browser.confirm": "Подтвердите в браузере, затем вернитесь в Runefall",
   "account.browser.failed": "Браузер не открылся · повторите попытку или откройте ссылку вручную",
   "account.wallet.button.connecting": "Подключение кошелька…",
   "account.wallet.button.approve": "Открыть подтверждение кошелька",

@@ -167,7 +167,7 @@ for a phone whose logs have not been collected. Keep the existing signing key
 and increase `versionCode` when distributing any corrected Android build.
 
 After an actual successful build, use the installed SDK's adb to install the debug
-APK on a consenting test device, then launch **Grieta Eterna** from its icon. The
+APK on a consenting test device, then launch **Runefall** from its icon. The
 production app always plays on its compiled lobby (the public one unless `--server`
 was given) and has no in-game server selection. To test against a LAN or local
 server, build the OMOBA Dev app (`--contour dev`: package `space.ekza.omoba.dev`,

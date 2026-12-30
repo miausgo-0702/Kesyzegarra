@@ -1658,7 +1658,7 @@ fn spawn_brand(root: &mut ChildSpawnerCommands, crowded: bool, last: Option<&str
                 ));
             } else {
                 row.spawn(terrace::icon(Glyph::Gem, 17., GOLD));
-                let wordmark = "G R I E T A   E T E R N A"; // i18n-allow
+                let wordmark = "R U N E F A L L"; // i18n-allow
                 row.spawn(title(wordmark, 14., GOLD));
             }
         });

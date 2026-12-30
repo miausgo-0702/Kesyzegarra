@@ -1,7 +1,7 @@
 # Elite bot command trace baselines for common/src/bots_trace_tests.rs.
 # One block per libm fingerprint, with a summary and one digest per simulated
 # second for each scenario.
-# Re-recorded for the painted battlefield and the cannon minion of Grieta Eterna.
+# Re-recorded for the painted battlefield and the cannon minion of Runefall.
 # Only Ubuntu could be recorded; other platforms skip the comparison.
 # Re-record these blocks after intentional gameplay changes as documented in
 # the trace test module.

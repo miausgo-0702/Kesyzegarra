@@ -4,7 +4,7 @@ One source for scripts/release.py, mobile/android/build.py and the iOS Xcode
 build phase (mobile/ios/xcode_build.py), so the two apps never share an identity:
 
 - **prod**: the public OMOBA app. iOS/Android `com.grietaeterna.moba`
-  ("Grieta Eterna"), desktop settings folder `omoba-bevy`. Nothing is compiled in
+  ("Runefall"), desktop settings folder `omoba-bevy`. Nothing is compiled in
   unless a release asks for it; the client shows no server selection.
 - **dev**: the separate OMOBA Dev tester app. iOS/Android `space.ekza.omoba.dev`
   ("OMOBA Dev", the icon with the DEV ribbon from scripts/make_dev_icons.py),
@@ -58,7 +58,7 @@ class MobileIdentity:
 
 
 MOBILE = {
-    "prod": MobileIdentity("com.grietaeterna.moba", "Grieta Eterna", "AppIcon", "res"),
+    "prod": MobileIdentity("com.grietaeterna.moba", "Runefall", "AppIcon", "res"),
     "dev": MobileIdentity("space.ekza.omoba.dev", "OMOBA Dev", "AppIconDev", "res-dev"),
 }
 

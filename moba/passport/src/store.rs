@@ -57,7 +57,7 @@ impl CatalogueStatus {
     pub fn label(&self) -> &'static str {
         match self {
             Self::Loading { .. } => "Loading approved Studio avatars…",
-            Self::Empty => "No Studio avatars approved for Grieta Eterna yet",
+            Self::Empty => "No Studio avatars approved for Runefall yet",
             Self::Ready { .. } => "Approved free avatars and your saved or purchased library",
             Self::Unavailable { cached: 0 } => "Studio is unavailable · refresh to try again",
             Self::Unavailable { .. } => "Studio is unavailable · showing the saved catalogue",

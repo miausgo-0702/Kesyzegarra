@@ -32,7 +32,7 @@ pub fn window_plugin() -> WindowPlugin {
     {
         WindowPlugin {
             primary_window: Some(Window {
-                title: "Grieta Eterna".to_string(),
+                title: "Runefall".to_string(),
                 resizable: false,
                 mode: bevy::window::WindowMode::BorderlessFullscreen(MonitorSelection::Primary),
                 // VSync and a 60Hz reactive loop bound work when the app is idle.

@@ -206,7 +206,7 @@ adding unrelated API reasons to silence warnings.
 
 The dev contour is a separate app, `space.ekza.omoba.dev` ("OMOBA Dev", DEV-ribbon
 icon, dev connection profiles), with its own App Store Connect record for internal
-testers only. It installs beside Grieta Eterna. Build and upload with
+testers only. It installs beside Runefall. Build and upload with
 `python3 scripts/release.py build ios --contour dev --upload` (or `OMOBA_CONTOUR = dev`
 in `Omoba.local.xcconfig` for an Xcode Run). One-time setup: the owner checklist in
 [docs/connection-profiles.md](../../docs/connection-profiles.md#owner-checklist-once).

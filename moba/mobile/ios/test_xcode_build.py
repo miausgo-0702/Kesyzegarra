@@ -139,7 +139,7 @@ class XcodeBridgeTests(unittest.TestCase):
         prod = xb.app_info(xb.ROOT, {'minimum_os': '15.0.0'}, 'com.grietaeterna.moba')
         dev = xb.app_info(xb.ROOT, {'minimum_os': '15.0.0'}, 'space.ekza.omoba.dev', 'OMOBA Dev')
         self.assertEqual((prod['CFBundleIdentifier'], prod['CFBundleDisplayName'], prod['CFBundleName']),
-                         ('com.grietaeterna.moba', 'Grieta Eterna', 'Grieta Eterna'))
+                         ('com.grietaeterna.moba', 'Runefall', 'Runefall'))
         self.assertEqual((dev['CFBundleIdentifier'], dev['CFBundleDisplayName'], dev['CFBundleName']),
                          ('space.ekza.omoba.dev', 'OMOBA Dev', 'OMOBA Dev'))
         self.assertEqual({k: v for k, v in dev.items() if not k.startswith('CFBundle')},
