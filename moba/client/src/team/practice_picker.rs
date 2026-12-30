@@ -27,6 +27,9 @@ use crate::ui::portrait_grid::PortraitGrid;
 
 pub(super) const GAP: f32 = 8.;
 const HIT: f32 = 44.;
+/// The start button under the hero's description, and its gap.
+const PLAY: f32 = 48.;
+const PLAY_GAP: f32 = 6.;
 
 #[derive(Clone, Copy, PartialEq, Eq, Component)]
 pub(super) enum Mode {
@@ -103,6 +106,10 @@ pub(super) enum Part {
     Empty,
 }
 
+fn play_space(play: bool) -> f32 {
+    if play { PLAY + PLAY_GAP } else { 0. }
+}
+
 #[derive(Clone, Copy)]
 struct PracticeLayout {
     padding: UiRect,
@@ -115,7 +122,8 @@ struct PracticeLayout {
 }
 
 impl PracticeLayout {
-    fn new(size: Vec2, compact: bool, safe: [f32; 4]) -> Self {
+    fn new(size: Vec2, compact: bool, safe: [f32; 4], play: bool) -> Self {
+        let foot = play_space(play);
         let [left, right, top, bottom] = safe;
         let margin = if compact {
             (size.x * 0.055).clamp(12., 44.)
@@ -138,10 +146,10 @@ impl PracticeLayout {
         let center = ((size.x - left - right - available) * 0.5).max(0.);
         let height = (size.y - top - bottom).max(1.);
         let stage_width = ((available - 12.) * if compact { 0.38 } else { 0.41 }).max(1.);
-        let preview_height = ((height - 56.) / PREVIEW_GROUND_ANCHOR)
+        let preview_height = ((height - 56. - foot) / PREVIEW_GROUND_ANCHOR)
             .min((stage_width - HIT - 4.) / PORTRAIT_ASPECT)
             .max(1.);
-        let ground = top + height - 52. - preview_height * (1. - PREVIEW_GROUND_ANCHOR);
+        let ground = top + height - 52. - foot - preview_height * (1. - PREVIEW_GROUND_ANCHOR);
         // Reserve the ability rail in both modes. The square illustration
         // used to spill behind the buttons and shrink abruptly on inspection.
         let art_height = (ground - top - 2.).min(preview_height * PORTRAIT_ASPECT * 0.92);
@@ -174,7 +182,12 @@ pub(super) fn spawn(
     mode: Mode,
     favorite: Option<HeroClass>,
 ) {
-    let layout = PracticeLayout::new(Vec2::new(1280., 720.), compact, [0.; 4]);
+    let layout = PracticeLayout::new(
+        Vec2::new(1280., 720.),
+        compact,
+        [0.; 4],
+        mode != Mode::Favorite,
+    );
     commands
         .spawn((
             Node {
@@ -670,6 +683,8 @@ fn spawn_stage(
     compact: bool,
     mode: Mode,
 ) {
+    let play = mode != Mode::Favorite;
+    let foot = play_space(play);
     body.spawn((
         Node {
             width: Val::Px(layout.stage_width),
@@ -689,7 +704,7 @@ fn spawn_stage(
                     left: Val::ZERO,
                     right: Val::Px(HIT + 4.),
                     top: Val::ZERO,
-                    bottom: Val::Px(52.),
+                    bottom: Val::Px(52. + foot),
                     align_items: AlignItems::FlexEnd,
                     justify_content: JustifyContent::Center,
                     ..default()
@@ -719,6 +734,7 @@ fn spawn_stage(
             .spawn((
                 Node {
                     height: Val::Px(if compact { 68. } else { 88. }),
+                    flex_shrink: 0.,
                     flex_direction: FlexDirection::Column,
                     row_gap: Val::Px(2.),
                     padding: UiRect::horizontal(Val::Px(6.)),
@@ -758,7 +774,30 @@ fn spawn_stage(
                     PracticeLabel::Style,
                 ));
             });
-        spawn_skin_row(stage, compact, class.default_avatar_slug());
+        if play {
+            let button = widgets::spawn_button(
+                stage,
+                Node {
+                    height: Val::Px(PLAY),
+                    margin: UiRect::top(Val::Px(PLAY_GAP)),
+                    flex_shrink: 0.,
+                    ..widgets::button_node(
+                        widgets::ButtonSize::Regular,
+                        ButtonKind::Primary,
+                        Form::Phone,
+                    )
+                },
+                Localized::new(mode.action()),
+                TextStyle::new(TextRole::Button),
+                ButtonKind::Primary,
+                Some(Icon::NavPlay),
+                HeroSelectAction::LockIn(Team::Green),
+                TestId::new("FindMatchButton"),
+                (),
+            );
+            stage.commands().entity(button).insert(mode);
+        }
+        spawn_skin_row(stage, compact, class.default_avatar_slug(), foot);
         stage
             .spawn((
                 Node {
@@ -802,6 +841,9 @@ fn spawn_stage(
                     ));
                 }
 
+                if play {
+                    return;
+                }
                 row.spawn((
                     Node {
                         height: Val::Px(1.),
@@ -810,36 +852,28 @@ fn spawn_stage(
                     },
                     BackgroundColor(theme::GOLD),
                 ));
-                let (icon, action, id) = if mode == Mode::Favorite {
-                    (
-                        Icon::NavStar,
-                        HeroSelectAction::SaveFavorite,
-                        "SaveFavorite",
-                    )
-                } else {
-                    (
-                        Icon::NavPlay,
-                        HeroSelectAction::LockIn(Team::Green),
-                        "FindMatchButton",
-                    )
-                };
-                let action = icon_action(row, icon, action, id, mode.action());
+                let action = icon_action(
+                    row,
+                    Icon::NavStar,
+                    HeroSelectAction::SaveFavorite,
+                    "SaveFavorite",
+                    mode.action(),
+                );
                 let mut button = row.commands();
-                let mut action = button.entity(action);
-                action.insert(mode);
-                if mode == Mode::Favorite {
-                    action.with_children(|children| {
+                button
+                    .entity(action)
+                    .insert(mode)
+                    .with_children(|children| {
                         let badge = selection_mark(children, false);
                         children.commands().entity(badge).insert(Part::Saved);
                     });
-                }
             });
         stage.spawn((
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::ZERO,
                 right: Val::Px(HIT + 6.),
-                bottom: Val::Px(72.),
+                bottom: Val::Px(72. + foot),
                 padding: UiRect::all(Val::Px(10.)),
                 border: UiRect::all(Val::Px(1.)),
                 border_radius: BorderRadius::all(Val::Px(8.)),
@@ -914,12 +948,12 @@ pub(super) fn sync_abilities(
     }
 }
 
-fn spawn_skin_row(frame: &mut ChildSpawnerCommands, compact: bool, slug: &str) {
+fn spawn_skin_row(frame: &mut ChildSpawnerCommands, compact: bool, slug: &str, foot: f32) {
     frame
         .spawn((
             Node {
                 position_type: PositionType::Absolute,
-                bottom: Val::Px(70.),
+                bottom: Val::Px(70. + foot),
                 left: Val::ZERO,
                 right: Val::Px(HIT + 6.),
                 height: Val::Px(HIT),
@@ -1111,7 +1145,7 @@ pub(super) fn sync_selection(
     for (mode, mut button, name, mut style) in &mut actions {
         let saved = *mode == Mode::Favorite && current_favorite;
         button.disabled = saved;
-        ButtonStyle::set_selected(&mut style, saved || *mode != Mode::Favorite);
+        ButtonStyle::set_selected(&mut style, saved);
         let key = if saved {
             "team.gallery.current_favorite"
         } else {
@@ -1163,6 +1197,7 @@ pub(super) fn layout(
     windows: Query<&Window, With<PrimaryWindow>>,
     scale: Res<UiScale>,
     mobile: Option<Res<MobileControls>>,
+    modes: Query<&Mode>,
     mut nodes: Query<(&Part, &mut Node)>,
 ) {
     let Ok(window) = windows.single() else {
@@ -1176,7 +1211,8 @@ pub(super) fn layout(
         .unwrap_or([0.; 4])
         .map(|v| v / factor);
     let size = window.resolution.size() / factor;
-    let plan = PracticeLayout::new(size, size.y < 600., safe);
+    let play = modes.iter().any(|mode| *mode != Mode::Favorite);
+    let plan = PracticeLayout::new(size, size.y < 600., safe, play);
     for (part, mut node) in &mut nodes {
         match part {
             Part::Root if node.padding != plan.padding => node.padding = plan.padding,
@@ -1204,8 +1240,8 @@ pub(super) fn layout(
                 node.set_if_neq(illustration_box(plan));
             }
             Part::Skills => {
-                let h = Val::Px((plan.height - 72.).clamp(
-                    5. * HIT + 1.,
+                let h = Val::Px((plan.height - 72. - play_space(play)).clamp(
+                    4. * HIT + 1.,
                     if size.y < 600. {
                         286.
                     } else {
@@ -1545,12 +1581,16 @@ mod tests {
     #[test]
     fn compact_layout_keeps_roster_preview_and_start_inside_landscape_safe_area() {
         let safe = [38., 38., 0., 21.];
-        let layout = PracticeLayout::new(Vec2::new(844., 390.), true, safe);
+        let layout = PracticeLayout::new(Vec2::new(844., 390.), true, safe, false);
         assert!(layout.preview_height >= 245.);
         assert!(layout.preview_height * PORTRAIT_ASPECT + HIT <= layout.stage_width);
         assert!(layout.art_height <= layout.preview_height * PORTRAIT_ASPECT);
         assert!(layout.height >= 5. * HIT + 72.);
-        let reference = PracticeLayout::new(Vec2::new(2374. / 3., 360.), true, [0.; 4]);
+        // The start button takes its height from the preview, not from the text.
+        let play = PracticeLayout::new(Vec2::new(844., 390.), true, safe, true);
+        assert!(play.preview_height >= 190.);
+        assert!(play.height - 72. - PLAY - PLAY_GAP >= 4. * HIT + 1.);
+        let reference = PracticeLayout::new(Vec2::new(2374. / 3., 360.), true, [0.; 4], false);
         assert_eq!(reference.height, 324.);
         assert!(reference.preview_height >= 251.);
     }

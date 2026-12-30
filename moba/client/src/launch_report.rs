@@ -3,7 +3,7 @@
 //! `IntroActivity` names a private file in `RUNEFALL_JOURNAL` and reads it on the
 //! next launch. A run that failed before the menu, or hit a fatal error, is
 //! reported to the player there, who can share the text or open in safe mode
-//! (`RUNEFALL_SAFE=1`: lowest graphics, render errors do not close the game).
+//! (`RUNEFALL_SAFE=1`: lowest graphics).
 //! Nothing is sent anywhere by the game.
 use std::{io::Write, path::PathBuf, sync::OnceLock};
 
@@ -20,7 +20,7 @@ use bevy::{
 const JOURNAL_ENV: &str = "RUNEFALL_JOURNAL";
 const SAFE_ENV: &str = "RUNEFALL_SAFE";
 /// A repeating render error must not fill the phone's storage.
-const MAX_ERRORS: usize = 12;
+const MAX_IGNORED: usize = 12;
 
 static JOURNAL: OnceLock<PathBuf> = OnceLock::new();
 
@@ -68,9 +68,14 @@ pub(crate) fn stage(name: &str, detail: &str) {
 }
 
 fn error(text: &str) {
+    write(&format!("error {}", one_line(text)));
+}
+
+/// A render error the game plays on with. It may repeat every frame.
+fn ignored(text: &str) {
     static COUNT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    if COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed) < MAX_ERRORS {
-        write(&format!("error {}", one_line(text)));
+    if COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed) < MAX_IGNORED {
+        write(&format!("ignored {}", one_line(text)));
     }
 }
 
@@ -102,11 +107,13 @@ impl Plugin for LaunchReportPlugin {
     fn build(&self, app: &mut App) {
         stage("engine", "");
         app.insert_resource(RenderErrorHandler(|problem, main_world, _| {
-            error(&format!("render {:?}: {}", problem.ty, problem.description));
-            let lost = matches!(problem.ty, ErrorType::OutOfMemory | ErrorType::DeviceLost);
-            if safe_mode() && !lost {
+            let line = format!("render {:?}: {}", problem.ty, problem.description);
+            // One refused picture or effect must not end a match.
+            if !matches!(problem.ty, ErrorType::OutOfMemory | ErrorType::DeviceLost) {
+                ignored(&line);
                 return RenderErrorPolicy::Ignore;
             }
+            error(&line);
             main_world.write_message(AppExit::error());
             RenderErrorPolicy::StopRendering
         }))

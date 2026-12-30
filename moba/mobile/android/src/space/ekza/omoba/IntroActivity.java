@@ -88,7 +88,7 @@ public final class IntroActivity extends Activity {
         } catch (IOException error) {
             return null;
         }
-        if (text.contains("stage menu") && !text.contains("error ")) {
+        if (text.contains("stage menu") && !text.contains("\nerror ")) {
             return null;
         }
         StringBuilder report = new StringBuilder("Runefall ").append(version()).append('\n')

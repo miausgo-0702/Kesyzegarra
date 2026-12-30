@@ -22,6 +22,9 @@ client/assets/weapons/ekza-manifest.json
 !client/assets/world2d/
 !client/assets/verdant/
 !client/assets/graphics/
+!client/assets/battlefield/
+!client/assets/creatures/
+!client/assets/tutorial/
 !client/assets/ui/
 !client/assets/reactions/
 !client/assets/audio/

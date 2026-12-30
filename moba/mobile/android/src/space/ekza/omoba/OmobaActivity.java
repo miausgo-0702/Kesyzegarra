@@ -28,7 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class OmobaActivity extends NativeActivity {
     static final String SAFE_MODE = "safe";
-    static final String JOURNAL = "launch.txt";
+    static final String JOURNAL = "launch-5.txt";
     private static final int PICK_FACE = 0x0b0a;
     private final AtomicReference<CompletableFuture<Uri>> pending = new AtomicReference<>();
 

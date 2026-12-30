@@ -16,7 +16,8 @@ masks, built, out = sys.argv[1:4]
 os.makedirs(out, exist_ok=True)
 for name, source, side in (("ground", "plate", 8), ("raised", "board", 6)):
     im = cv2.imread(f"{built}/{source}.png")
-    size, level, blob = im.shape[0], im, b""
+    size = im.shape[0] // side * side  # the GPU wants whole blocks
+    level, blob = cv2.resize(im, (size, size), interpolation=cv2.INTER_LANCZOS4), b""
     cv2.imwrite(f"{out}/{name}.webp", cv2.resize(im, (4096, 4096), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 88])
     levels = 0
     with tempfile.TemporaryDirectory() as tmp:

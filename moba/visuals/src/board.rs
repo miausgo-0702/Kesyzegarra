@@ -99,7 +99,8 @@ fn decode(mut bytes: Vec<u8>) -> Option<Image> {
         8 => AstcBlock::B8x8,
         _ => return None,
     };
-    if !(1..=8192).contains(&size) || !(1..=14).contains(&levels) {
+    // The GPU refuses a compressed picture that is not whole blocks wide.
+    if !size.is_multiple_of(side) || !(1..=8192).contains(&size) || !(1..=14).contains(&levels) {
         return None;
     }
     let expected: usize = (0..levels)
@@ -221,5 +222,15 @@ mod tests {
         assert!(decode(short).is_none());
         assert!(decode(packed(5, 64, 1)).is_none());
         assert!(decode(b"PNG".to_vec()).is_none());
+        assert!(decode(packed(6, 64, 7)).is_none());
+    }
+
+    #[test]
+    fn the_shipped_block_images_load() {
+        for name in ["ground", "raised"] {
+            let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../client/assets/battlefield/");
+            let bytes = std::fs::read(format!("{path}{name}.blocks")).expect("shipped");
+            assert!(decode(bytes).is_some(), "{name}");
+        }
     }
 }
