@@ -64,10 +64,7 @@ fn all_camps_have_shared_symmetric_reachable_anchors_and_stable_ids() {
     assert_eq!(camps.len(), shared::jungle::CAMP_COUNT);
     let navigation = shared::navigation::world_navigation();
     let layout = build_map_layout();
-    for (index, (point, kind)) in shared::jungle::camp_layout(jungle_map_size())
-        .into_iter()
-        .enumerate()
-    {
+    for (index, (point, kind)) in shared::jungle::camp_layout().into_iter().enumerate() {
         let neutral = &camps[&(9_001 + index as u64)];
         assert_reset(neutral);
         assert_eq!([neutral.anchor.x, neutral.anchor.z], point);

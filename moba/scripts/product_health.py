@@ -20,7 +20,7 @@ from check_regional_sign_in import LegalPage, ORIGINS
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 512 * 1024
 MAP = "https://registry.ekza.io/v1/projects/omoba/map-visuals"
-GEOMETRY = "verdant-confluence-compact-v2"
+GEOMETRY = "grieta-painted-v1"
 
 
 @dataclass

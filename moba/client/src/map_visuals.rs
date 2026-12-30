@@ -1,5 +1,4 @@
 //! Local map cosmetics bound to authored instance roots, never simulation state.
-pub(crate) mod river;
 
 use std::{
     collections::{HashMap, HashSet},
@@ -112,16 +111,16 @@ impl Default for MapVisualRegistry {
     fn default() -> Self {
         let mut archetypes = HashMap::new();
         for (key, model, sprite) in [
-            ("tower_green", "watchtower_green", "green_tower"),
-            ("tower_blue", "watchtower_blue", "blue_tower"),
-            ("base_green", "sanctuary_green", "green_base_tower"),
-            ("base_blue", "sanctuary_blue", "blue_base_tower"),
+            ("tower_green", "mid_green_outer", "green_tower"),
+            ("tower_blue", "mid_blue_outer", "blue_tower"),
+            ("base_green", "base_green", "green_base_tower"),
+            ("base_blue", "base_blue", "blue_base_tower"),
         ] {
             archetypes.insert(
                 key.into(),
                 MapVisualProfile {
                     model: Some(MapModel {
-                        path: format!("verdant/{model}.glb"),
+                        path: format!("battlefield/structures/{model}.glb"),
                         scene: 0,
                         preserve_collision: true,
                     }),
@@ -417,7 +416,6 @@ struct PendingConfig(Option<Handle<LoadedMapVisuals>>);
 pub struct MapVisualsPlugin;
 impl Plugin for MapVisualsPlugin {
     fn build(&self, app: &mut App) {
-        river::register(app);
         app.init_resource::<MapVisualRegistry>()
             .init_resource::<MapVisualCache>()
             .init_resource::<PendingConfig>()
@@ -935,16 +933,16 @@ mod tests {
     }
 
     #[test]
-    fn shipped_glb_wrappers_import_all_real_props_and_keep_ground_unbound() {
+    fn shipped_battlefield_scenes_import_and_stay_unbound() {
         let mut app = headless();
         let environment_scene: Handle<WorldAsset> = app
             .world()
             .resource::<AssetServer>()
-            .load("verdant/environment.glb#Scene0");
+            .load("battlefield/rock.glb#Scene0");
         let foliage_scene: Handle<WorldAsset> = app
             .world()
             .resource::<AssetServer>()
-            .load("verdant/foliage.glb#Scene0");
+            .load("battlefield/groves.glb#Scene0");
         let environment = app
             .world_mut()
             .spawn((
@@ -962,49 +960,22 @@ mod tests {
                 Transform::IDENTITY,
             ))
             .id();
-        // A prop can have its original geometry ready before the shipped
-        // override has loaded. Wait for the configured Calyx instance too.
-        const LANTERN: &str = "environment.glb:lantern / 0001";
-        const CALYX: &str = "map-props/calyx-lantern.glb#Scene0";
-        pump(&mut app, |world| {
-            let mut props = [environment, foliage]
+        // The battlefield is one drawing: its walls and trees are no props.
+        let named = |world: &World, root| {
+            descendants(world, root)
                 .into_iter()
-                .flat_map(|root| descendants(world, root))
-                .filter_map(|entity| world.get::<MapPropInstance>(entity));
-            props.clone().filter(|p| p.geometry_ready).count() == 942
-                && props.any(|p| p.key == LANTERN && p.active_model.as_deref() == Some(CALYX))
+                .filter(|entity| world.get::<Mesh3d>(*entity).is_some())
+                .count()
+        };
+        pump(&mut app, |world| {
+            named(world, environment) > 0 && named(world, foliage) > 0
         });
-        let bindings: Vec<_> = [environment, foliage]
-            .into_iter()
-            .flat_map(|root| descendants(app.world(), root))
-            .filter_map(|entity| app.world().get::<MapPropInstance>(entity))
-            .collect();
-        assert_eq!(
-            bindings
-                .iter()
-                .filter(|p| p.key.starts_with("environment.glb:"))
-                .count(),
-            46
-        );
-        assert_eq!(
-            bindings
-                .iter()
-                .filter(|p| p.key.starts_with("foliage.glb:"))
-                .count(),
-            896
-        );
-        assert_eq!(bindings.iter().filter(|p| p.solid).count(), 236);
-        assert_eq!(
-            bindings.iter().filter(|p| p.archetype == "lantern").count(),
-            19
-        );
-        assert!(bindings.iter().all(|p| p.archetype != "bridge"));
-        for prop in &bindings {
-            let expected = (prop.key == LANTERN).then_some(CALYX);
-            assert_eq!(prop.active_model.as_deref(), expected, "{}", prop.key);
+        app.update();
+        for root in [environment, foliage] {
+            for entity in descendants(app.world(), root) {
+                assert!(app.world().get::<MapPropInstance>(entity).is_none());
+            }
         }
-        let unique: HashSet<_> = bindings.iter().map(|p| p.key.as_str()).collect();
-        assert_eq!(unique.len(), 942);
     }
 
     #[test]

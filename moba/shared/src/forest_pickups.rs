@@ -7,23 +7,22 @@ pub const PICKUP_RADIUS: f32 = 1.5;
 pub const HEAL_FRACTION: f32 = 0.05;
 pub const RESPAWN_SECS: f32 = 30.0;
 
-/// Authored forest clearing edges on the shared fixed Verdant geometry.
-/// Adjacent entries mirror each other; stable ids are their index plus one.
+/// Clearings on the arena painting: the river, its foot by the middle road, a
+/// side road and the forest paths. Adjacent entries mirror each other; stable
+/// ids are their index plus one.
 pub fn pickup_layout() -> [Point; FOREST_PICKUP_COUNT] {
     [
-        [-66.0, 45.0],
-        [66.0, -45.0],
-        [-65.0, -40.0],
-        [65.0, 40.0],
-        [-39.0, -71.0],
-        [39.0, 71.0],
-        // River approaches, away from the central lane crossing.
-        [-24.0, 24.0],
-        [24.0, -24.0],
-        [-52.0, 52.0],
-        [52.0, -52.0],
+        [29.98, -45.41],
+        [-29.98, 45.41],
+        [10.40, -9.62],
+        [-10.40, 9.62],
+        [28.30, -74.50],
+        [-28.30, 74.50],
+        [22.15, -51.57],
+        [-22.15, 51.57],
+        [35.12, 8.28],
+        [-35.12, -8.28],
     ]
-    .map(|point| point.map(|coordinate| coordinate * crate::map::WORLD_SCALE))
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -51,7 +50,7 @@ mod tests {
             assert_eq!(pair[0], pair[1].map(|value| -value));
         }
         let map = crate::map::geometry();
-        let camps = crate::jungle::camp_layout(map.bounds.max[0] - map.bounds.min[0]);
+        let camps = crate::jungle::camp_layout();
         for anchor in anchors {
             assert!(anchor.into_iter().all(f32::is_finite));
             assert!(nav.point_clear_with_radius(anchor, PICKUP_RADIUS + 0.65));

@@ -8,7 +8,7 @@ use shared::wire::{GameState, MinionBrainState, MinionState, StructureKind, Stru
 
 use crate::balance::{
     BASE_TOWER_SIZE, MINION_RADIUS, MINION_SPAWN_HEIGHT, MINION_WAVE_INTERVAL, MINIONS_PER_WAVE,
-    PLAYER_SPAWN_OFFSET, TOWER_SIZE,
+    PLAYER_SPAWN_OFFSET, SIEGE_WAVE_PERIOD, TOWER_SIZE,
 };
 use crate::combat_feedback::minion_stats;
 use crate::entities::{MapLayoutState, Minion, Structure, StructureRole, Vec3f};
@@ -263,9 +263,16 @@ pub fn spawn_minion_wave_for_team_lane(
     }
     let spawn = path[0];
 
+    // Ids run on from wave to wave, so they also count the waves.
+    let wave = *next_minion_id / (MINIONS_PER_WAVE as u64 * 6);
+    let siege = !map_layout.is_aram() && wave % SIEGE_WAVE_PERIOD == SIEGE_WAVE_PERIOD - 1;
     for wave_index in 0..MINIONS_PER_WAVE {
         let kind = if wave_index == 2 {
-            MinionKind::Caster
+            if siege {
+                MinionKind::Siege
+            } else {
+                MinionKind::Caster
+            }
         } else {
             MinionKind::Melee
         };

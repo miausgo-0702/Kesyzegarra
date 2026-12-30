@@ -27,102 +27,75 @@ pub struct BrushZone {
     pub radius: f32,
 }
 
+/// The tall grass drawn on the arena painting. Zones up to `LANE_BRUSH_FROM`
+/// lie in the forest, the rest along the side roads.
 pub fn brush_layout() -> &'static [BrushZone] {
-    const BRUSH: [BrushZone; 16] = [
+    const BRUSH: [BrushZone; 12] = [
         BrushZone {
             id: 1,
-            center: [-22.0, -8.0],
-            radius: 3.0,
+            center: [39.82, -63.09],
+            radius: 1.6,
         },
         BrushZone {
             id: 2,
-            center: [22.0, 8.0],
-            radius: 3.0,
+            center: [-39.82, 63.09],
+            radius: 1.6,
         },
         BrushZone {
             id: 3,
-            center: [-42.0, -25.0],
-            radius: 3.0,
+            center: [33.56, 6.26],
+            radius: 2.0,
         },
         BrushZone {
             id: 4,
-            center: [42.0, 25.0],
-            radius: 3.0,
+            center: [-33.56, -6.26],
+            radius: 2.0,
         },
         BrushZone {
             id: 5,
-            center: [-66.0, 45.0],
-            radius: 2.0,
+            center: [0.67, 33.11],
+            radius: 1.9,
         },
         BrushZone {
             id: 6,
-            center: [66.0, -45.0],
-            radius: 2.0,
+            center: [-0.67, -33.11],
+            radius: 1.9,
         },
         BrushZone {
             id: 7,
-            center: [-65.0, -40.0],
-            radius: 2.0,
+            center: [60.63, -13.76],
+            radius: 1.9,
         },
         BrushZone {
             id: 8,
-            center: [65.0, 40.0],
-            radius: 2.0,
+            center: [-60.63, 13.76],
+            radius: 1.9,
         },
         BrushZone {
             id: 9,
-            center: [-39.0, -71.0],
+            center: [81.88, -25.84],
             radius: 2.0,
         },
         BrushZone {
             id: 10,
-            center: [39.0, 71.0],
+            center: [-81.88, 25.84],
             radius: 2.0,
         },
-        // Lane pockets touch the road while leaving its marching centerline
-        // clear. Keep the older jungle IDs stable for saved/QA brush fixtures.
         BrushZone {
             id: 11,
-            center: [-15.0, -5.0],
-            radius: 2.5,
+            center: [23.27, -81.99],
+            radius: 2.0,
         },
         BrushZone {
             id: 12,
-            center: [15.0, 5.0],
-            radius: 2.5,
-        },
-        BrushZone {
-            id: 13,
-            center: [-93.15, 66.0],
-            radius: 2.5,
-        },
-        BrushZone {
-            id: 14,
-            center: [93.15, -66.0],
-            radius: 2.5,
-        },
-        BrushZone {
-            id: 15,
-            center: [-66.0, 93.15],
-            radius: 2.5,
-        },
-        BrushZone {
-            id: 16,
-            center: [66.0, -93.15],
-            radius: 2.5,
+            center: [-23.27, 81.99],
+            radius: 2.0,
         },
     ];
-    static SCALED: std::sync::OnceLock<[BrushZone; 16]> = std::sync::OnceLock::new();
-    SCALED.get_or_init(|| {
-        BRUSH.map(|zone| BrushZone {
-            center: zone
-                .center
-                .map(|coordinate| coordinate * crate::map::WORLD_SCALE),
-            radius: zone.radius * crate::map::WORLD_SCALE,
-            ..zone
-        })
-    })
+    &BRUSH
 }
+#[cfg(test)]
+const LANE_BRUSH_FROM: u16 = 9;
 
 pub fn brush_at(point: [f32; 2]) -> Option<u16> {
     brush_layout()
@@ -168,7 +141,7 @@ mod tests {
     fn brush_enter_exit_same_and_different_zone() {
         let zone = brush_layout()[0];
         let outside = [VisionSource {
-            position: [0.0, 0.0],
+            position: zone.center.map(|v| v * 0.8),
             radius: 32.0,
         }];
         assert_eq!(brush_at(zone.center), Some(zone.id));
@@ -191,15 +164,6 @@ mod tests {
         let nav = crate::navigation::world_navigation();
         for pair in brush_layout().chunks_exact(2) {
             assert_eq!(pair[0].center, pair[1].center.map(|v| -v));
-        }
-        for zone in &brush_layout()[..4] {
-            // Mid road is x=z (width12), river is x=-z (width18).
-            // Keep the full gameplay footprint on the walkable meadow verge.
-            assert!(
-                (zone.center[0] - zone.center[1]).abs() / 2.0_f32.sqrt()
-                    > crate::map::LANE_WIDTH * 0.5 + zone.radius
-            );
-            assert!((zone.center[0] + zone.center[1]).abs() / 2.0_f32.sqrt() > 9.0 + zone.radius);
         }
         for zone in brush_layout() {
             assert!(
@@ -236,7 +200,10 @@ mod tests {
             .collect();
         let lanes = [Lane::Mid, Lane::Top, Lane::Bot];
         let mut covered = [false; 3];
-        for zone in brush_layout().iter().filter(|zone| zone.id >= 11) {
+        for zone in brush_layout()
+            .iter()
+            .filter(|zone| zone.id >= LANE_BRUSH_FROM)
+        {
             let (lane_index, approach, lane_distance) = lanes
                 .iter()
                 .enumerate()
@@ -304,6 +271,7 @@ mod tests {
                 assert!(distance_squared(*route.last().unwrap(), zone.center) < 0.01);
             }
         }
-        assert!(covered.into_iter().all(|lane| lane));
+        // No grass is drawn beside the middle road.
+        assert_eq!(covered, [false, true, true]);
     }
 }

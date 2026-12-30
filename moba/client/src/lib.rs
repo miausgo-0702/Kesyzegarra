@@ -19,6 +19,7 @@ mod combat_feedback;
 mod combat_visuals;
 mod connection_profile;
 mod contour_badge;
+mod creature_models;
 mod creatures3d;
 mod dash_preview;
 mod debug;

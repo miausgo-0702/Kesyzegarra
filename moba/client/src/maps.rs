@@ -215,12 +215,8 @@ impl MapLayout {
         home.max(away)
     }
 
-    /// Verdant's four mitered ramp trapezoids meet at the height determined
-    /// by the larger absolute offset, without the old overlapping slabs.
-    /// Runtime export normalizes all other walkable tops (including bridges
-    /// and sanctuary paving) to within 0.05 m of this baseline. See the
-    /// shipped verdant/manifest.json surface contract and geometry checks.
-    /// Server movement remains flat XZ; Sprite2d uses `terrain_height`.
+    /// Ground height under feet in 3D. The painted arena is level: its steps and
+    /// banks are drawn, and the camera never shows them from the side.
     pub fn terrain_height_3d(self, x: f32, z: f32) -> f32 {
         if self.is_aram() {
             // The authored deck ends at 4.42 board units, with a 0.40-unit
@@ -234,28 +230,17 @@ impl MapLayout {
                 0.0
             };
         }
-        let height = |center: Vec3| {
-            let offset = (x - center.x).abs().max((z - center.z).abs());
-            BASE_PAD_HEIGHT
-                * ((BASE_PAD_SIZE * 0.5 + PAD_RAMP_LENGTH - offset) / PAD_RAMP_LENGTH)
-                    .clamp(0.0, 1.0)
-        };
-        height(self.home_spawn).max(height(self.away_spawn))
+        0.0
     }
 
     /// Authoritative camp anchors shared by server and both visual modes.
     pub(crate) fn camp_centers(self) -> [Vec2; shared::jungle::CAMP_COUNT] {
-        shared::jungle::camp_layout(self.size().x).map(|(point, _)| Vec2::from_array(point))
+        shared::jungle::camp_layout().map(|(point, _)| Vec2::from_array(point))
     }
 
-    /// XZ anchors of the two raid-boss pits
-    /// (mirrors `boss_blueprints` in server/src/neutrals.rs; the boss pit
-    /// fracs equal the jungle fracs, see server/src/balance.rs).
+    /// XZ anchors of the two raid-boss pits, the lower one first.
     pub(crate) fn boss_pit_centers(self) -> [Vec2; 2] {
-        let map_size = self.size().x;
-        let outer = map_size * JUNGLE_MAP_OUTER_FRAC;
-        let inner = map_size * JUNGLE_MAP_INNER_FRAC;
-        [Vec2::new(inner, -outer), Vec2::new(-inner, outer)]
+        shared::jungle::BOSS_PITS.map(Vec2::from_array)
     }
 
     /// Jungle regions that receive 2D forest tiles: regions hosting a neutral
@@ -407,7 +392,7 @@ mod tests {
             }
         }
         // The remaining forest regions stay clear of every camp and boss pit.
-        assert_eq!(spawned.len(), 2);
+        assert_eq!(spawned.len(), 8);
     }
 
     #[test]
@@ -420,69 +405,14 @@ mod tests {
 }
 
 #[cfg(test)]
-mod verdant_surface_tests {
+mod painted_ground_tests {
     use super::*;
 
     #[test]
-    fn mitered_pad_samples_cover_edges_sides_and_unequal_corners() {
+    fn the_painted_arena_is_level_everywhere() {
         let layout = MapLayout::default();
-        for center in [layout.home_spawn, layout.away_spawn] {
-            for (x, z, expected) in [
-                (0.0, 0.0, 0.7),
-                (23.0, 0.0, 0.7),
-                (26.0, 0.0, 0.35),
-                (29.0, 0.0, 0.0),
-                (24.0, 26.0, 0.35),
-                (26.0, 24.0, 0.35),
-                (29.0, 29.0, 0.0),
-                (29.1, 29.1, 0.0),
-            ] {
-                for (sx, sz) in [(1.0, 1.0), (-1.0, 1.0), (1.0, -1.0), (-1.0, -1.0)] {
-                    let actual = layout.terrain_height_3d(
-                        center.x + sx * x * shared::map::WORLD_SCALE,
-                        center.z + sz * z * shared::map::WORLD_SCALE,
-                    );
-                    assert!((actual - expected).abs() < 0.00001, "{x}, {z}: {actual}");
-                }
-            }
-        }
-        // Keep the separately tested legacy Sprite2d corner contract intact.
-        let c = layout.home_spawn;
-        let x = c.x + 24.0 * shared::map::WORLD_SCALE;
-        let z = c.z + 26.0 * shared::map::WORLD_SCALE;
-        assert!((layout.terrain_height(x, z) - layout.terrain_height_3d(x, z)).abs() > 0.2);
-    }
-
-    #[test]
-    fn normalized_crossings_approaches_decks_and_exits_match_within_five_centimeters() {
-        let layout = MapLayout::default();
-        let edge = shared::map::geometry().right_x;
-        for delta in [-17.0, -14.0, -9.0, 0.0, 9.0, 14.0, 17.0] {
-            let p = Vec2::splat(delta * shared::map::WORLD_SCALE / 2.0_f32.sqrt());
-            assert!((layout.terrain_height_3d(p.x, p.y) - 0.02).abs() <= 0.05);
-        }
-        // Outer lanes turn through square watergates; sample their actual
-        // inbound and outbound center lines, not a fictitious diagonal route.
-        for center in [Vec2::new(-edge, edge), Vec2::new(edge, -edge)] {
-            let sign = center.x.signum();
-            for distance in [0.0, 9.0, 12.5, 13.0, 17.0] {
-                for offset in [
-                    Vec2::new(-sign * distance, 0.0),
-                    Vec2::new(0.0, sign * distance),
-                ] {
-                    let p = center + offset * shared::map::WORLD_SCALE;
-                    assert!((layout.terrain_height_3d(p.x, p.y) - 0.02).abs() <= 0.05);
-                }
-            }
-        }
-        for base in [layout.home_spawn, layout.away_spawn] {
-            let mut previous = 0.7;
-            for step in 0..=320 {
-                let d = step as f32 * 0.1 * shared::map::WORLD_SCALE;
-                let current = layout.terrain_height_3d(base.x + d, base.z + d);
-                assert!((current - previous).abs() < 0.012);
-                previous = current;
-            }
+        for at in [layout.home_spawn, layout.away_spawn, Vec3::ZERO] {
+            assert_eq!(layout.terrain_height_3d(at.x, at.z), 0.0);
         }
     }
 }

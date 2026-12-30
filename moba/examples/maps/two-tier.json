@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "geometry_id": "verdant-confluence-compact-v2",
+  "geometry_id": "grieta-painted-v1",
   "map_profile": "verdant_two_tier_example",
   "profiles": {
     "lane_tower": {
@@ -29,9 +29,13 @@
       "team": "green",
       "kind": "tower",
       "lane": "top",
-      "t": 0.3,
+      "t": 0.38526,
       "profile": "lane_tower",
-      "visual_profile": "tower_green"
+      "visual_profile": "tower_green",
+      "offset": [
+        -2.18,
+        0.011
+      ]
     },
     {
       "id": 2,
@@ -39,9 +43,13 @@
       "team": "blue",
       "kind": "tower",
       "lane": "top",
-      "t": 0.7,
+      "t": 0.61464,
       "profile": "lane_tower",
-      "visual_profile": "tower_blue"
+      "visual_profile": "tower_blue",
+      "offset": [
+        -0.015,
+        2.377
+      ]
     },
     {
       "id": 3,
@@ -49,12 +57,16 @@
       "team": "green",
       "kind": "tower",
       "lane": "mid",
-      "t": 0.36,
+      "t": 0.38217,
       "profile": "lane_tower",
       "visual_profile": "tower_green",
       "overrides": {
         "max_hp": 300.0
-      }
+      },
+      "offset": [
+        0.112,
+        -0.112
+      ]
     },
     {
       "id": 4,
@@ -62,12 +74,16 @@
       "team": "blue",
       "kind": "tower",
       "lane": "mid",
-      "t": 0.64,
+      "t": 0.61783,
       "profile": "lane_tower",
       "visual_profile": "tower_blue",
       "overrides": {
         "max_hp": 300.0
-      }
+      },
+      "offset": [
+        -0.112,
+        0.112
+      ]
     },
     {
       "id": 5,
@@ -75,9 +91,13 @@
       "team": "green",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.3,
+      "t": 0.38536,
       "profile": "lane_tower",
-      "visual_profile": "tower_green"
+      "visual_profile": "tower_green",
+      "offset": [
+        0.015,
+        -2.377
+      ]
     },
     {
       "id": 6,
@@ -85,9 +105,13 @@
       "team": "blue",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.7,
+      "t": 0.61474,
       "profile": "lane_tower",
-      "visual_profile": "tower_blue"
+      "visual_profile": "tower_blue",
+      "offset": [
+        2.18,
+        -0.011
+      ]
     },
     {
       "id": 7,

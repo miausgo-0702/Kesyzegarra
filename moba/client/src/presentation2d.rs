@@ -312,8 +312,8 @@ fn actor_sprite(assets: &Presentation2dAssets, definition: &ActorDefinition) -> 
 
 fn team_cue_color(team: Team) -> Color {
     match team {
-        Team::Green => Color::srgb(0.34, 0.95, 0.42),
-        Team::Blue => Color::srgb(0.38, 0.68, 1.0),
+        Team::Green => Color::srgb(0.38, 0.68, 1.0),
+        Team::Blue => Color::srgb(1.0, 0.40, 0.34),
     }
 }
 
@@ -411,7 +411,7 @@ fn spawn_minion_cue(
                 ));
             };
             match role {
-                MinionKind::Caster => {
+                MinionKind::Caster | MinionKind::Siege => {
                     part(
                         Vec2::new(0.16, 1.35),
                         Vec2::ZERO,
@@ -469,7 +469,7 @@ fn animate_minion_role_cues(
         let pulse = (cue.remaining / 0.30 * std::f32::consts::PI).sin();
         *transform = cue.rest;
         match cue.kind {
-            MinionKind::Caster => {
+            MinionKind::Caster | MinionKind::Siege => {
                 transform.translation.y += pulse * 0.24;
                 transform.scale *= 1.0 + pulse * 0.18;
             }
@@ -1674,7 +1674,7 @@ mod tests {
         {
             match cue.kind {
                 MinionKind::Melee => assert_ne!(transform.rotation, cue.rest.rotation),
-                MinionKind::Caster => assert!(transform.scale.x > cue.rest.scale.x),
+                _ => assert!(transform.scale.x > cue.rest.scale.x),
             }
         }
         for owner in owners {
@@ -2147,7 +2147,7 @@ mod tests {
     }
 
     #[test]
-    fn eighteen_towers_two_bases_and_initial_wave_stay_one_to_one_and_bounded() {
+    fn sixteen_towers_two_bases_and_initial_wave_stay_one_to_one_and_bounded() {
         let mut app = proxy_test_app(PlayerVisualMode::Sprite2d);
         let map = shared::map::ResolvedMap::default();
         let (structures, minions) = spawn_structure_and_wave_fixture(&mut app, &map, 0.0);
@@ -2180,10 +2180,10 @@ mod tests {
                 _ => {}
             }
         }
-        assert_eq!((structure_count, lane_tower_count, base_count), (20, 18, 2));
+        assert_eq!((structure_count, lane_tower_count, base_count), (18, 16, 2));
         assert_eq!(minion_count, 18);
-        assert_eq!(lane_tower_count + minion_count, 36);
-        assert_eq!(owner_counts.len(), 38);
+        assert_eq!(lane_tower_count + minion_count, 34);
+        assert_eq!(owner_counts.len(), 36);
         assert!(owner_counts.values().all(|count| *count == 1));
         let visual_positions = app
             .world_mut()

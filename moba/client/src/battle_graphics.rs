@@ -18,6 +18,7 @@ use grieta_visuals::{
     GraphicsQuality, VisualsPlugin,
     ambience::{Ambience, VisualsCamera},
     batch::Tile,
+    board::{BoardMaterial, BoardMaterials},
     champion::ActorShading,
     decals::GroundDecal,
     environment::SkyLight,
@@ -42,12 +43,12 @@ use crate::{
     render_settings::RenderSettings,
     sprite::in_models3d,
     team::Team,
-    verdant3d::{AramEnvironment, VerdantFoliage, VerdantPaletteApplied},
+    verdant3d::AramEnvironment,
     world::SceneDirectionalLight,
 };
 
 /// Water surface height mirrored by the reflection camera.
-const WATER_LEVEL: f32 = -0.035;
+const WATER_LEVEL: f32 = 0.0;
 const SKY_BRIGHTNESS: f32 = 620.0;
 
 pub(crate) struct BattleGraphicsPlugin;
@@ -70,7 +71,7 @@ impl Plugin for BattleGraphicsPlugin {
                         trail_projectiles,
                         trail_weapons,
                     ),
-                    (paint_verdant, paint_aram),
+                    (reflect_river, paint_aram),
                     (mark_impacts, mark_dashes),
                     set_ambience,
                 )
@@ -195,6 +196,7 @@ fn shade_actors(
             Has<Player>,
             Has<RemotePlayer>,
             Has<NetworkNeutral>,
+            Has<crate::bosses::BossVisual>,
             Option<&ActorShading>,
         ),
         Or<(
@@ -206,11 +208,17 @@ fn shade_actors(
     >,
 ) {
     let side = local.iter().next().copied();
-    for (entity, team, own, remote, neutral, current) in &actors {
+    for (entity, team, own, remote, neutral, boss, current) in &actors {
         let look = if neutral {
             ActorShading {
-                outline: Color::srgb(0.95, 0.58, 0.16),
-                rim: Color::srgb(1.0, 0.80, 0.52),
+                // Bosses keep the ink of their drawing.
+                outline: if boss {
+                    Color::srgb(0.09, 0.07, 0.07)
+                } else {
+                    Color::srgb(0.95, 0.58, 0.16)
+                },
+                // Creatures are painted light and shade already: a trace is enough.
+                rim: Color::srgb(0.30, 0.25, 0.17),
                 hero: false,
             }
         } else {
@@ -220,10 +228,21 @@ fn shade_actors(
             } else {
                 outline
             };
+            let hero = own || remote;
             ActorShading {
-                outline,
-                rim,
-                hero: own || remote,
+                outline: if hero {
+                    outline
+                } else {
+                    // Limbs carry their own contour: keep it a dark tint.
+                    (outline.to_linear() * 0.3).with_alpha(1.0).into()
+                },
+                rim: if hero {
+                    rim
+                } else {
+                    let rim = rim.to_linear() * 0.12;
+                    rim.with_alpha(1.0).into()
+                },
+                hero,
             }
         };
         if current != Some(&look) {
@@ -355,25 +374,23 @@ fn trail_weapons(
     }
 }
 
-fn paint_verdant(
-    mut commands: Commands,
-    meshes: Query<(Entity, Option<&GltfMaterialName>, Option<&Name>), Added<VerdantPaletteApplied>>,
-    parents: Query<&ChildOf>,
-    planted: Query<(), With<VerdantFoliage>>,
+/// The painted river mirrors the arena while planar reflections are on.
+fn reflect_river(
+    reflection: Res<RiverReflection>,
+    board: Option<Res<BoardMaterials>>,
+    mut materials: ResMut<Assets<BoardMaterial>>,
+    server: Res<AssetServer>,
 ) {
-    for (entity, material, name) in &meshes {
-        let label = material.map_or_else(|| name.map_or("", Name::as_str), |m| m.0.as_str());
-        // The joined river animates through its own material.
-        if label.starts_with("River /") || label.contains("water") || label.contains("shallows") {
-            continue;
-        }
-        let planted = parents
-            .iter_ancestors(entity)
-            .any(|parent| planted.contains(parent));
-        commands.entity(entity).try_insert(PaintScenery {
-            arena: Arena::Verdant,
-            surface: Surface::from_material(label, planted),
-        });
+    let Some(board) = board else { return };
+    if !reflection.is_changed() && !board.is_added() {
+        return;
+    }
+    if let Some(mut ground) = materials.get_mut(&board.ground) {
+        ground.params.y = f32::from(u8::from(reflection.image.is_some()));
+        ground.reflection = reflection
+            .image
+            .clone()
+            .unwrap_or_else(|| server.load("graphics/black.png"));
     }
 }
 

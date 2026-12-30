@@ -167,6 +167,20 @@ def cargo_profile(channel: str, direct_release: bool) -> tuple[str, list[str]]:
     return "debug", []
 
 
+# Shipped for other clients, or desktop twins of a compressed texture.
+UNPACKED_ASSETS = ("verdant", "bosses", "minions", "battlefield/ground.webp", "battlefield/raised.webp")
+
+
+def stage_assets(target):
+    """The asset tree of the package, without what the phone never opens."""
+    source = ROOT / "client/assets"
+    shutil.rmtree(target, ignore_errors=True)
+    skipped = {source / name for name in UNPACKED_ASSETS}
+    shutil.copytree(source, target, ignore=lambda folder, names: [
+        name for name in names if Path(folder) / name in skipped])
+    return target
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="read-only prerequisite report")
@@ -333,7 +347,7 @@ def main():
     compiled_resources = out / "compiled-res.zip"
     run([paths["aapt2"], "compile", "--dir", resource_dir(args.contour), "-o", compiled_resources])
     run([paths["aapt2"], "link", "-I", android_jar, "--manifest", manifest,
-         "-A", ROOT / "client/assets", compiled_resources, "-o", unaligned])
+         "-A", stage_assets(out / "assets"), compiled_resources, "-o", unaligned])
     activity_dex = build_activity(out, tools["javac"], paths["d8"], android_jar)
     with zipfile.ZipFile(unaligned, "a") as apk:
         apk.write(activity_dex, "classes.dex", compress_type=zipfile.ZIP_DEFLATED)

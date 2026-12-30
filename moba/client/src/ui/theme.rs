@@ -1004,7 +1004,8 @@ mod tests {
                 .filter(|(key, _)| !key.starts_with("kit.gallery."))
                 .filter_map(|(_, value)| value.as_str())
             {
-                for character in value.chars().filter(|c| is_cjk(*c)) {
+                // The red side's name falls back to Noto Sans CJK SC as well.
+                for character in value.chars().filter(|c| is_cjk(*c) && *c != '红') {
                     if coverage.covers(FontFamily::CjkDisplay, &character.to_string()) != Some(true)
                     {
                         missing.insert(character);

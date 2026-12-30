@@ -267,12 +267,13 @@ fn translation_and_structure_query_order_preserve_deterministic_routes() {
 }
 
 #[test]
-fn current_world_cache_keeps_lane_access_and_routes_around_a_shipped_trunk() {
+fn current_world_cache_keeps_lane_access_and_routes_around_a_shipped_ridge() {
     let map = world_navigation();
     assert!(std::ptr::eq(map, world_navigation()));
     assert!(map.obstacles().len() >= 200);
-    let start = [-74.6, -74.6];
-    let destination = [74.6, 74.6];
+    // The middle road is open from fortress to fortress.
+    let start = [-66.0, -66.0];
+    let destination = [66.0, 66.0];
     assert!(map.segment_clear(start, destination));
     assert_safe(
         map,
@@ -280,8 +281,9 @@ fn current_world_cache_keeps_lane_access_and_routes_around_a_shipped_trunk() {
         &map.plan_route(start, destination, &[]).unwrap(),
         &[],
     );
-    let start = [66.641_04, 11.667_086].map(|v| v * crate::map::WORLD_SCALE);
-    let destination = [76.641_04, 11.667_086].map(|v| v * crate::map::WORLD_SCALE);
+    // Either side of the ridge below the upper road.
+    let start = [61.0, -18.0];
+    let destination = [76.0, -18.0];
     assert!(map.point_clear(start) && map.point_clear(destination));
     assert!(!map.segment_clear(start, destination));
     let route = map.plan_route(start, destination, &[]).unwrap();

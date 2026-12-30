@@ -39,7 +39,7 @@ use crate::{
 fn act_limit(act: Act) -> f64 {
     match act {
         Act::Go(_) => 150.0,
-        Act::Fight { .. } => 180.0,
+        Act::Fight { .. } => 420.0,
         _ => 60.0,
     }
 }
@@ -79,6 +79,8 @@ enum Anchor {
     /// The jungle camps on the hero's own half, nearest first; a fight moves
     /// on to the next camp once the current one is clear.
     HomeCamps,
+    /// The colossus' lair (0) or the dragon's (1), seen from its mouth.
+    Pit(usize),
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -158,6 +160,20 @@ fn script(name: &str, lane: shared::map::Lane) -> Option<Vec<Act>> {
             Go(Anchor::HomeCamps),
             Caption("Jungle camps", "Neutral creatures fight back and respawn"),
             Fight { seconds: 20.0 },
+        ],
+        "waves" => vec![
+            Join,
+            DismissHelp,
+            Caption("Minion waves", "Both armies meet on the bridge"),
+            Go(Anchor::Lane(lane, 0.40)),
+            Fight { seconds: 110.0 },
+        ],
+        "colossus" | "dragon" => vec![
+            Join,
+            DismissHelp,
+            Caption("Boss lair", "Team objectives guard both ends of the river"),
+            Go(Anchor::Pit(usize::from(name == "dragon"))),
+            Fight { seconds: 12.0 },
         ],
         "phone" => vec![
             Join,
@@ -562,6 +578,7 @@ impl World3d<'_, '_> {
                 Vec2::from_array(shared::map::sample_lane(lane, progress))
             }
             Anchor::HomeCamps => self.home_camps(*team).first().copied()?,
+            Anchor::Pit(pit) => Vec2::from_array(shared::jungle::BOSS_PITS[pit % 2]) * 0.86,
         })
     }
 
@@ -834,7 +851,7 @@ fn direct(
             demo.camp_tour = matches!(anchor, Anchor::HomeCamps).then_some(0);
             demo.lane = match anchor {
                 Anchor::Lane(lane, progress) => Some((lane, progress)),
-                Anchor::HomeCamps => None,
+                Anchor::HomeCamps | Anchor::Pit(_) => None,
             };
             if demo.act_step == 0 {
                 demo.act_step = 1;
@@ -1126,7 +1143,9 @@ mod tests {
 
     #[test]
     fn every_named_script_exists_joins_and_captions() {
-        for name in ["desktop", "jungle", "phone", "lane", "showcase"] {
+        for name in [
+            "desktop", "jungle", "phone", "lane", "showcase", "waves", "colossus", "dragon",
+        ] {
             let acts = script(name, shared::map::Lane::Mid).unwrap();
             assert!(acts.iter().any(|act| matches!(act, Act::Join)), "{name}");
             assert!(

@@ -98,8 +98,8 @@ fn kill_feed_row_node(phone: bool) -> Node {
 
 fn team_color(team: Team) -> Color {
     match team {
-        Team::Blue => Color::srgb(0.2, 0.65, 1.0),
-        Team::Green => Color::srgb(0.25, 0.95, 0.55),
+        Team::Blue => Color::srgb(1.0, 0.36, 0.30),
+        Team::Green => Color::srgb(0.2, 0.65, 1.0),
     }
 }
 fn label(text: String, size: f32, color: Color) -> (Text, TextFont, TextColor) {

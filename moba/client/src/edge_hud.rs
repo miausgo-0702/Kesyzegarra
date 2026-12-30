@@ -980,6 +980,7 @@ fn target_details(
             tr(match minion_kind.map(|kind| kind.0) {
                 Some(shared::combat::MinionKind::Melee) => "edge.target.minion_melee",
                 Some(shared::combat::MinionKind::Caster) => "edge.target.minion_caster",
+                Some(shared::combat::MinionKind::Siege) => "edge.target.minion_siege",
                 None => "edge.target.minion",
             })
             .to_owned(),
@@ -2454,7 +2455,7 @@ mod tests {
             .iter(app.world())
             .map(|text| text.0.clone())
             .collect();
-        for expected in ["对局比分", "关闭", "绿队", "蓝队", "KDA"] {
+        for expected in ["对局比分", "关闭", "红队", "蓝队", "KDA"] {
             assert!(
                 texts.iter().any(|text| text == expected),
                 "{expected}: {texts:?}"

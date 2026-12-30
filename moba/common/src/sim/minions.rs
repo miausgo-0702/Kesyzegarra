@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 
-use shared::combat::{CombatEntityKind, CombatEvent, MinionKind, ProjectileStyle};
+use shared::combat::{CombatEntityKind, CombatEvent, ProjectileStyle};
 use shared::map::Team;
 use shared::wire::{
     GameState, MinionBrainState, MinionTargetKind, StructureKind, TargetId, TargetKind,
@@ -278,7 +278,7 @@ pub fn simulate_minions(world: &mut GameWorld, tick: TickCtx) -> Vec<CombatEvent
                     minion.last_attack_at = Some(now);
                     minion.state.attack_sequence =
                         minion.state.attack_sequence.wrapping_add(1).max(1);
-                    if minion.state.kind == MinionKind::Caster {
+                    if minion.state.kind.ranged() {
                         let target_kind = match target {
                             MinionAggroTarget::Player(_) => TargetKind::Player,
                             MinionAggroTarget::Minion(_) => TargetKind::Minion,
@@ -382,7 +382,7 @@ pub fn simulate_minions(world: &mut GameWorld, tick: TickCtx) -> Vec<CombatEvent
                     minion.last_attack_at = Some(now);
                     minion.state.attack_sequence =
                         minion.state.attack_sequence.wrapping_add(1).max(1);
-                    if minion.state.kind == MinionKind::Caster {
+                    if minion.state.kind.ranged() {
                         spawn_caster_projectile(
                             minion,
                             TargetId {

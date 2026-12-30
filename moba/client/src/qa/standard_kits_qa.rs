@@ -387,7 +387,6 @@ fn observe(
     (
         animations,
         vfx,
-        palette,
         camera,
         map_materials,
         materials,
@@ -404,7 +403,6 @@ fn observe(
             &Visibility,
             &crate::skill_presentation::SkillEffectVisual,
         )>,
-        Option<Res<crate::verdant3d::VerdantPaletteMaterials>>,
         Query<
             (
                 &bevy::core_pipeline::tonemapping::Tonemapping,
@@ -468,7 +466,6 @@ fn observe(
             let color = materials.get(&binding.0)?.base_color.to_linear();
             Some(serde_json::json!({
                 "linear_rgba": [color.red, color.green, color.blue, color.alpha],
-                "tuned_binding": palette.as_ref().is_some_and(|p| p.contains_tuned(&binding.0)),
             }))
         });
     let frame = serde_json::json!({
@@ -496,7 +493,6 @@ fn observe(
         "facings": facings.iter().map(|(id, pose, facing)| serde_json::json!({"id":id.0,"sequence":facing.sequence,"action_yaw":facing.yaw,"visual_forward":(pose.rotation * Vec3::NEG_Z).to_array()})).collect::<Vec<_>>(),
         "animations": animations.0,
         "rendering": {
-            "environment_palette_materials": palette.as_ref().map_or(0, |p| p.count()),
             "paving_material": paving,
             "postprocess": camera.single().ok().map(|(tonemapping, bloom)| serde_json::json!({
                 "tonemapping": format!("{tonemapping:?}"),

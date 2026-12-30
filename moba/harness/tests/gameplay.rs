@@ -472,12 +472,8 @@ const WENDIGO_MAX_HP: f32 = 900.0;
 #[test]
 fn bottom_boss_spawns_on_schedule_with_boss_stats() {
     let server = ServerProcess::spawn();
-    let bounds = shared::map::geometry().bounds;
-    let map_size = bounds.max[0] - bounds.min[0];
-    let bottom_pit = [map_size * 0.22, -map_size * 0.34];
-    let top_pit = [-bottom_pit[0], -bottom_pit[1]];
-    let pits = [bottom_pit, top_pit];
-    let anchors: Vec<_> = shared::jungle::camp_layout(map_size)
+    let pits = shared::jungle::BOSS_PITS;
+    let anchors: Vec<_> = shared::jungle::camp_layout()
         .into_iter()
         .map(|(point, _)| point)
         .collect();

@@ -219,7 +219,15 @@ def validate(asset_root, policy_path=POLICY):
             for collection in ("buffers", "images"):
                 if any(entry.get("uri") and not entry["uri"].startswith("data:") for entry in model.get(collection, [])):
                     errors.append(f"external skill model dependency: {relative}")
-        expected_models = set(actors) | environment_models | set(props) | set(skill_models)
+        # Models cut from the drawings of this fork's owner by art/battlefield and art/creatures.
+        drawn_models = policy.get("drawn_models", {})
+        for relative, approved in drawn_models.items():
+            path = root / relative
+            if not path.is_file():
+                errors.append(f"missing drawn model: {relative}")
+            elif sha(path) != approved["sha256"]:
+                errors.append(f"changed drawn model: {relative}")
+        expected_models = set(actors) | environment_models | set(props) | set(skill_models) | set(drawn_models)
         for relative in sorted(actual_models - expected_models):
             errors.append(f"unknown model: {relative}")
         checks = ["denied filenames and hashes across every packaged file", "reviewed model inventory and SHA-256",

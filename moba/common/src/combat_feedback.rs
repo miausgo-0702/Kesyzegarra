@@ -11,7 +11,8 @@ use crate::balance::{
     AIM_HEIGHT, CASTER_MINION_ATTACK_COOLDOWN, CASTER_MINION_ATTACK_DAMAGE,
     CASTER_MINION_ATTACK_RANGE, CASTER_MINION_MAX_HP, MINION_ATTACK_COOLDOWN, MINION_ATTACK_DAMAGE,
     MINION_ATTACK_RANGE, MINION_MAX_HP, MINION_RADIUS, PROJECTILE_LIFETIME, PROJECTILE_RADIUS,
-    PROJECTILE_SPEED,
+    PROJECTILE_SPEED, SIEGE_MINION_ATTACK_COOLDOWN, SIEGE_MINION_ATTACK_DAMAGE,
+    SIEGE_MINION_ATTACK_RANGE, SIEGE_MINION_MAX_HP,
 };
 use crate::entities::{ConnectedPlayer, Minion, Projectile, Vec3f};
 use crate::hero_stats;
@@ -299,6 +300,12 @@ pub fn minion_stats(kind: MinionKind) -> (f32, f32, f32, Duration) {
             CASTER_MINION_ATTACK_RANGE,
             CASTER_MINION_ATTACK_COOLDOWN,
         ),
+        MinionKind::Siege => (
+            SIEGE_MINION_MAX_HP,
+            SIEGE_MINION_ATTACK_DAMAGE,
+            SIEGE_MINION_ATTACK_RANGE,
+            SIEGE_MINION_ATTACK_COOLDOWN,
+        ),
     }
 }
 
@@ -331,7 +338,11 @@ pub fn spawn_caster_projectile(
                 owner_id: minion.state.id,
                 owner_team: minion.state.team,
                 source_kind: CombatEntityKind::Minion,
-                style: ProjectileStyle::CasterBolt,
+                style: if minion.state.kind == MinionKind::Siege {
+                    ProjectileStyle::Rocket
+                } else {
+                    ProjectileStyle::CasterBolt
+                },
                 action_slot: None,
                 direction: [direction.x, direction.y, direction.z],
                 x: origin.x,

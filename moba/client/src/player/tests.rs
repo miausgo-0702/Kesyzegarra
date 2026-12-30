@@ -116,8 +116,8 @@ fn player_grounding_preserves_sprite_corners_and_tracks_verdant_walktops() {
         c.x + 24.0 * shared::map::WORLD_SCALE,
         c.z + 26.0 * shared::map::WORLD_SCALE,
     );
-    assert!((sprite_y - (0.7 * 5.0 / 6.0 + PLAYER_SIZE * 0.5)).abs() < 0.00001);
-    assert!((model_y - (0.35 + PLAYER_SIZE * 0.5)).abs() < 0.00001);
+    assert!((sprite_y - (PLAYER_SIZE * 0.5)).abs() < 0.00001);
+    assert!((model_y - (PLAYER_SIZE * 0.5)).abs() < 0.00001);
     assert_eq!(
         ground_origin_y(&layout, PlayerVisualMode::Models3d, None, 0.0, 0.0),
         PLAYER_SIZE * 0.5
@@ -364,7 +364,7 @@ fn forest_rmb_route_survives_release_and_reaches_the_other_side() {
     let (start, end, center) = map
         .obstacles()
         .iter()
-        .filter(|o| o.kind == "tree_trunk")
+        .filter(|o| o.kind == "bush" || o.kind == "rock")
         .find_map(|o| {
             let center = o
                 .vertices

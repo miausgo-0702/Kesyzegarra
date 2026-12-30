@@ -1261,7 +1261,7 @@ mod tests {
                 battlefield_offset(layout, zoom, Team::Blue, CausewayCameraSettings::default());
             assert_eq!(green, locked_camera_offset(zoom));
             assert_eq!(blue, Vec3::new(-green.x, green.y, -green.z));
-            for (team, offset, dragon_side) in [(Team::Green, green, -1.0), (Team::Blue, blue, 1.0)]
+            for (team, offset, dragon_side) in [(Team::Green, green, 1.0), (Team::Blue, blue, -1.0)]
             {
                 let spawn = layout.team_spawn(team);
                 let view = Transform::from_translation(center + offset).looking_at(center, Vec3::Y);

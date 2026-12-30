@@ -5,11 +5,11 @@ use std::time::Duration;
 use shared::wire::{NeutralAiState, NeutralCampType, NeutralState};
 
 use crate::balance::{
-    BOSS_AGGRO_RADIUS, BOSS_LEASH_DISTANCE, BOSS_PIT_INNER_FRAC, BOSS_PIT_OUTER_FRAC,
-    BOSS_RESPAWN_COOLDOWN, BOTTOM_BOSS_SPAWN_DELAY, BRUISER_ATTACK_DAMAGE, BRUISER_ATTACK_RANGE,
-    BRUISER_KILL_GOLD, BRUISER_KILL_XP, BRUISER_MAX_HP, MUTATIO_ATTACK_DAMAGE,
-    MUTATIO_ATTACK_RANGE, MUTATIO_KILL_GOLD, MUTATIO_KILL_XP, MUTATIO_MAX_HP, NEUTRAL_AGGRO_RADIUS,
-    NEUTRAL_CHASE_SPEED, NEUTRAL_LEASH_DISTANCE, NEUTRAL_RESPAWN_COOLDOWN, NEUTRAL_SPAWN_HEIGHT,
+    BOSS_AGGRO_RADIUS, BOSS_LEASH_DISTANCE, BOSS_RESPAWN_COOLDOWN, BOTTOM_BOSS_SPAWN_DELAY,
+    BRUISER_ATTACK_DAMAGE, BRUISER_ATTACK_RANGE, BRUISER_KILL_GOLD, BRUISER_KILL_XP,
+    BRUISER_MAX_HP, MUTATIO_ATTACK_DAMAGE, MUTATIO_ATTACK_RANGE, MUTATIO_KILL_GOLD,
+    MUTATIO_KILL_XP, MUTATIO_MAX_HP, NEUTRAL_AGGRO_RADIUS, NEUTRAL_CHASE_SPEED,
+    NEUTRAL_LEASH_DISTANCE, NEUTRAL_RESPAWN_COOLDOWN, NEUTRAL_SPAWN_HEIGHT,
     SKIRMISHER_ATTACK_DAMAGE, SKIRMISHER_ATTACK_RANGE, SKIRMISHER_KILL_GOLD, SKIRMISHER_KILL_XP,
     SKIRMISHER_MAX_HP, SPITTER_ATTACK_DAMAGE, SPITTER_ATTACK_RANGE, SPITTER_KILL_GOLD,
     SPITTER_KILL_XP, SPITTER_MAX_HP, TOP_BOSS_SPAWN_DELAY, WENDIGO_ATTACK_DAMAGE,
@@ -94,14 +94,8 @@ pub fn neutral_aggro_and_leash(camp_type: NeutralCampType) -> (f32, f32) {
     }
 }
 
-/// Camp anchors share the fixed arena extent with structures and clients.
-fn jungle_map_size() -> f32 {
-    let bounds = shared::map::geometry().bounds;
-    bounds.max[0] - bounds.min[0]
-}
-
 pub fn jungle_camp_blueprints() -> Vec<(Vec3f, NeutralCampType)> {
-    shared::jungle::camp_layout(jungle_map_size())
+    shared::jungle::camp_layout()
         .into_iter()
         .map(|([x, z], kind)| {
             let camp_type = match kind {
@@ -114,23 +108,13 @@ pub fn jungle_camp_blueprints() -> Vec<(Vec3f, NeutralCampType)> {
         .collect()
 }
 
-/// Boss pit anchors: 180-degree rotationally symmetric points (team-fair) in
-/// the bottom-lane region (Wendigo) and the top-lane region (King Mutatio),
-/// clear of the ordinary camp slots, lanes, and towers.
+/// Boss pit anchors: the two walled river pools of the shared arena.
 pub fn boss_blueprints() -> Vec<(Vec3f, NeutralCampType)> {
-    let map_size = jungle_map_size();
-    let boss_outer = map_size * BOSS_PIT_OUTER_FRAC;
-    let boss_inner = map_size * BOSS_PIT_INNER_FRAC;
-    let y = NEUTRAL_SPAWN_HEIGHT;
+    let [colossus, dragon] =
+        shared::jungle::BOSS_PITS.map(|[x, z]| Vec3f::new(x, NEUTRAL_SPAWN_HEIGHT, z));
     vec![
-        (
-            Vec3f::new(boss_inner, y, -boss_outer),
-            NeutralCampType::WendigoBoss,
-        ),
-        (
-            Vec3f::new(-boss_inner, y, boss_outer),
-            NeutralCampType::WindDragon,
-        ),
+        (colossus, NeutralCampType::WendigoBoss),
+        (dragon, NeutralCampType::WindDragon),
     ]
 }
 

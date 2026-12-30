@@ -360,30 +360,12 @@ fn setup(
         return;
     }
     let tuft = meshes.add(grass_mesh());
-    let tints = [
-        Color::srgb(0.22, 0.40, 0.22),
-        Color::srgb(0.32, 0.49, 0.27),
-        Color::srgb(0.43, 0.56, 0.30),
-    ];
-    let grass = tints.map(|base_color| {
-        materials.add(StandardMaterial {
-            base_color,
-            perceptual_roughness: 1.,
-            cull_mode: None,
-            double_sided: true,
-            ..default()
-        })
-    });
-    let floor = materials.add(StandardMaterial {
-        // A single opaque ground patch writes depth consistently; hundreds of
-        // animated alpha/shadow layers previously shimmered over the paving.
-        base_color: Color::srgb(0.16, 0.29, 0.17),
-        alpha_mode: AlphaMode::Opaque,
+    // Painted like the reeds in the drawing: light is in the vertex colours.
+    let grass = materials.add(StandardMaterial {
         unlit: true,
         cull_mode: None,
         ..default()
     });
-    let disc = meshes.add(Circle::new(1.));
     for zone in brush_layout() {
         let y = layout.terrain_height_3d(zone.center[0], zone.center[1]);
         commands
@@ -398,26 +380,16 @@ fn setup(
                 Visibility::Visible,
             ))
             .with_children(|parent| {
-                parent.spawn((
-                    Mesh3d(disc.clone()),
-                    MeshMaterial3d(floor.clone()),
-                    Transform::from_xyz(0., 0.065, 0.)
-                        .with_rotation(Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2))
-                        .with_scale(Vec3::splat(zone.radius)),
-                    bevy::light::NotShadowCaster,
-                    bevy::light::NotShadowReceiver,
-                    Pickable::IGNORE,
-                ));
                 for i in 0..31 {
                     let phase = i as f32 * 2.39996 + zone.id as f32;
-                    let distance = (i as f32 / 30.).sqrt() * (zone.radius - 0.45);
+                    let distance = (i as f32 / 30.).sqrt() * (zone.radius - 0.30);
                     let yaw = phase * 1.7;
                     parent.spawn((
                         Mesh3d(tuft.clone()),
-                        MeshMaterial3d(grass[i % 3].clone()),
+                        MeshMaterial3d(grass.clone()),
                         Transform::from_xyz(phase.cos() * distance, 0., phase.sin() * distance)
                             .with_rotation(Quat::from_rotation_y(yaw))
-                            .with_scale(Vec3::splat(0.85 + (i % 4) as f32 * 0.06)),
+                            .with_scale(Vec3::splat(0.92 + (i % 4) as f32 * 0.09)),
                         GrassTuft { phase, yaw },
                         // The footprint supplies the soft contact shade. Thin
                         // crossing blades must not self-shadow or cast noisy
@@ -490,35 +462,36 @@ fn setup_brush_2d(
             });
     }
 }
+/// A tuft of curved blades, dark at the root and sunlit at the tip.
 fn grass_mesh() -> Mesh {
+    const STEPS: usize = 4;
     let mut positions = Vec::new();
+    let mut colors = Vec::new();
     let mut indices = Vec::new();
-    for leaf in 0..11 {
+    for leaf in 0..9 {
         let angle = leaf as f32 * 2.39996;
         let side = Vec3::new(angle.cos(), 0., angle.sin());
         let lean = Vec3::new(-angle.sin(), 0., angle.cos());
-        let height = 0.85 + (leaf % 4) as f32 * 0.10;
-        let base = positions.len() as u32;
-        for p in [
-            -side * 0.06,
-            side * 0.06,
-            Vec3::Y * height * 0.6 + lean * 0.2 - side * 0.10,
-            Vec3::Y * height * 0.6 + lean * 0.2 + side * 0.10,
-            Vec3::Y * height + lean * 0.48,
-        ] {
-            positions.push(p.to_array());
+        let height = 0.95 + (leaf % 4) as f32 * 0.16;
+        let foot = lean * 0.10 + side * ((leaf % 3) as f32 - 1.) * 0.08;
+        let hue = (leaf % 3) as f32 * 0.5;
+        let root = Vec3::new(0.030, 0.058, 0.014);
+        let tip = Vec3::new(0.24, 0.30, 0.050).lerp(Vec3::new(0.33, 0.31, 0.075), hue);
+        for step in 0..STEPS {
+            let t = step as f32 / (STEPS - 1) as f32;
+            let width = 0.085 * (1. - t * t) + 0.004;
+            let spine = foot + Vec3::Y * height * (t - 0.18 * t * t) + lean * 0.55 * t * t;
+            for edge in [-1., 1.] {
+                positions.push((spine + side * width * edge).to_array());
+                // One bright and one shaded half give each blade its fold.
+                let tone = root.lerp(tip, t) * (1. + 0.22 * edge);
+                colors.push([tone.x, tone.y, tone.z, 1.]);
+            }
+            if step > 0 {
+                let at = positions.len() as u32;
+                indices.extend([at - 4, at - 3, at - 2, at - 3, at - 1, at - 2]);
+            }
         }
-        indices.extend([
-            base,
-            base + 1,
-            base + 2,
-            base + 1,
-            base + 3,
-            base + 2,
-            base + 2,
-            base + 3,
-            base + 4,
-        ]);
     }
     let count = positions.len();
     Mesh::new(
@@ -526,6 +499,7 @@ fn grass_mesh() -> Mesh {
         RenderAssetUsages::default(),
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0., 1., 0.]; count])
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, vec![[0., 0.]; count])
     .with_inserted_indices(Indices::U32(indices))

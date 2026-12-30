@@ -7,13 +7,25 @@
   "atlases": {
     "terrain": {
       "path": "terrain-atlas.png",
-      "grid": [8, 4],
-      "frame_size": [128, 128]
+      "grid": [
+        8,
+        4
+      ],
+      "frame_size": [
+        128,
+        128
+      ]
     },
     "props": {
       "path": "props-atlas.png",
-      "grid": [8, 4],
-      "frame_size": [128, 128]
+      "grid": [
+        8,
+        4
+      ],
+      "frame_size": [
+        128,
+        128
+      ]
     }
   },
   "layers": {
@@ -25,105 +37,822 @@
     "overhead_markers": 80.0,
     "screen_ui": 1000.0,
     "y_sort_scale": 0.001,
-    "stable_tie_break_scale": 0.000001
+    "stable_tie_break_scale": 1e-06
   },
   "tiles": {
-    "grass_a": { "frame": 0, "category": "grass", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "grass_b": { "frame": 1, "category": "grass", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "grass_c": { "frame": 2, "category": "grass", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "grass_d": { "frame": 3, "category": "grass", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "forest_floor_a": { "frame": 4, "category": "forest_floor", "walkability": "cosmetic_traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "forest_floor_b": { "frame": 5, "category": "forest_floor", "walkability": "cosmetic_traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "path_earth_a": { "frame": 6, "category": "path", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "path_earth_b": { "frame": 7, "category": "path", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "water_a": { "frame": 8, "category": "shallow_water", "walkability": "traversable", "rotations": [0, 180], "pivot": [0.5, 0.5] },
-    "water_b": { "frame": 9, "category": "shallow_water", "walkability": "traversable", "rotations": [0, 180], "pivot": [0.5, 0.5] },
-    "water_c": { "frame": 10, "category": "shallow_water", "walkability": "traversable", "rotations": [0, 180], "pivot": [0.5, 0.5] },
-    "path_edge": { "frame": 11, "category": "path_transition", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "path_outer_corner": { "frame": 12, "category": "path_transition", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "path_inner_corner": { "frame": 13, "category": "path_transition", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "water_edge": { "frame": 14, "category": "water_transition", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "water_outer_corner": { "frame": 15, "category": "water_transition", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "water_inner_corner": { "frame": 16, "category": "water_transition", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "stone_crossing": { "frame": 17, "category": "crossing", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "flower_verge": { "frame": 18, "category": "decal", "walkability": "cosmetic_traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "forest_edge": { "frame": 19, "category": "forest_transition", "walkability": "cosmetic_traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "green_base": { "frame": 20, "category": "base", "walkability": "traversable", "rotations": [0], "pivot": [0.5, 0.5] },
-    "blue_base": { "frame": 21, "category": "base", "walkability": "traversable", "rotations": [0], "pivot": [0.5, 0.5] },
-    "camp_clearing": { "frame": 22, "category": "camp_clearing", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "boss_clearing": { "frame": 23, "category": "boss_clearing", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "green_base_ground_variant": { "frame": 24, "category": "base_decal", "walkability": "traversable", "rotations": [0], "pivot": [0.5, 0.5] },
-    "blue_base_ground_variant": { "frame": 25, "category": "base_decal", "walkability": "traversable", "rotations": [0], "pivot": [0.5, 0.5] },
-    "objective_gold": { "frame": 26, "category": "objective_decal", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "river_ford": { "frame": 27, "category": "crossing", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "water_pebbles": { "frame": 28, "category": "shallow_water", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "grass_flowers": { "frame": 29, "category": "decal", "walkability": "cosmetic_traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "forest_shadow": { "frame": 30, "category": "shadow", "walkability": "cosmetic_traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] },
-    "meadow_muted": { "frame": 31, "category": "grass", "walkability": "traversable", "rotations": [0, 90, 180, 270], "pivot": [0.5, 0.5] }
+    "grass_a": {
+      "frame": 0,
+      "category": "grass",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "grass_b": {
+      "frame": 1,
+      "category": "grass",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "grass_c": {
+      "frame": 2,
+      "category": "grass",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "grass_d": {
+      "frame": 3,
+      "category": "grass",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "forest_floor_a": {
+      "frame": 4,
+      "category": "forest_floor",
+      "walkability": "cosmetic_traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "forest_floor_b": {
+      "frame": 5,
+      "category": "forest_floor",
+      "walkability": "cosmetic_traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "path_earth_a": {
+      "frame": 6,
+      "category": "path",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "path_earth_b": {
+      "frame": 7,
+      "category": "path",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "water_a": {
+      "frame": 8,
+      "category": "shallow_water",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        180
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "water_b": {
+      "frame": 9,
+      "category": "shallow_water",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        180
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "water_c": {
+      "frame": 10,
+      "category": "shallow_water",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        180
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "path_edge": {
+      "frame": 11,
+      "category": "path_transition",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "path_outer_corner": {
+      "frame": 12,
+      "category": "path_transition",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "path_inner_corner": {
+      "frame": 13,
+      "category": "path_transition",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "water_edge": {
+      "frame": 14,
+      "category": "water_transition",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "water_outer_corner": {
+      "frame": 15,
+      "category": "water_transition",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "water_inner_corner": {
+      "frame": 16,
+      "category": "water_transition",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "stone_crossing": {
+      "frame": 17,
+      "category": "crossing",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "flower_verge": {
+      "frame": 18,
+      "category": "decal",
+      "walkability": "cosmetic_traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "forest_edge": {
+      "frame": 19,
+      "category": "forest_transition",
+      "walkability": "cosmetic_traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "green_base": {
+      "frame": 20,
+      "category": "base",
+      "walkability": "traversable",
+      "rotations": [
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "blue_base": {
+      "frame": 21,
+      "category": "base",
+      "walkability": "traversable",
+      "rotations": [
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "camp_clearing": {
+      "frame": 22,
+      "category": "camp_clearing",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "boss_clearing": {
+      "frame": 23,
+      "category": "boss_clearing",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "green_base_ground_variant": {
+      "frame": 24,
+      "category": "base_decal",
+      "walkability": "traversable",
+      "rotations": [
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "blue_base_ground_variant": {
+      "frame": 25,
+      "category": "base_decal",
+      "walkability": "traversable",
+      "rotations": [
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "objective_gold": {
+      "frame": 26,
+      "category": "objective_decal",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "river_ford": {
+      "frame": 27,
+      "category": "crossing",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "water_pebbles": {
+      "frame": 28,
+      "category": "shallow_water",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "grass_flowers": {
+      "frame": 29,
+      "category": "decal",
+      "walkability": "cosmetic_traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "forest_shadow": {
+      "frame": 30,
+      "category": "shadow",
+      "walkability": "cosmetic_traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    "meadow_muted": {
+      "frame": 31,
+      "category": "grass",
+      "walkability": "traversable",
+      "rotations": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
   },
   "props": {
-    "tree_oak_a": { "frame": 0, "category": "tree", "pivot": [0.5, 0.08], "world_size": [7.0, 8.0], "clearance_radius": 3.5, "placement": "forest_only" },
-    "tree_gold": { "frame": 1, "category": "tree", "pivot": [0.5, 0.08], "world_size": [7.0, 8.0], "clearance_radius": 3.5, "placement": "forest_only" },
-    "tree_oak_b": { "frame": 2, "category": "tree", "pivot": [0.5, 0.08], "world_size": [6.5, 6.0], "clearance_radius": 3.0, "placement": "forest_only" },
-    "shrub_a": { "frame": 3, "category": "shrub", "pivot": [0.5, 0.08], "world_size": [4.0, 3.0], "clearance_radius": 1.5, "placement": "forest_verge" },
-    "flowers_a": { "frame": 4, "category": "flowers", "pivot": [0.5, 0.08], "world_size": [2.0, 2.5], "clearance_radius": 0.5, "placement": "meadow_sparse" },
-    "flowers_b": { "frame": 5, "category": "flowers", "pivot": [0.5, 0.08], "world_size": [2.2, 2.5], "clearance_radius": 0.5, "placement": "meadow_sparse" },
-    "reeds_a": { "frame": 6, "category": "reeds", "pivot": [0.5, 0.08], "world_size": [2.5, 3.0], "clearance_radius": 0.5, "placement": "river_verge" },
-    "reeds_b": { "frame": 7, "category": "reeds", "pivot": [0.5, 0.08], "world_size": [2.5, 3.0], "clearance_radius": 0.5, "placement": "river_verge" },
-    "mushroom_log": { "frame": 8, "category": "rock_log", "pivot": [0.5, 0.08], "world_size": [5.0, 3.0], "clearance_radius": 2.0, "placement": "forest_only" },
-    "rocks_a": { "frame": 9, "category": "rock_log", "pivot": [0.5, 0.08], "world_size": [4.5, 3.5], "clearance_radius": 2.0, "placement": "forest_verge" },
-    "campfire_ring": { "frame": 10, "category": "camp", "pivot": [0.5, 0.15], "world_size": [4.0, 3.0], "clearance_radius": 2.0, "placement": "camp_anchor" },
-    "camp_totem": { "frame": 11, "category": "camp", "pivot": [0.5, 0.05], "world_size": [3.0, 5.5], "clearance_radius": 2.0, "placement": "camp_anchor" },
-    "wendigo_shrine": { "frame": 12, "category": "objective", "pivot": [0.5, 0.05], "world_size": [6.0, 6.5], "clearance_radius": 3.0, "placement": "boss_anchor" },
-    "green_base_lantern": { "frame": 13, "category": "team_accent", "pivot": [0.5, 0.1], "world_size": [4.5, 4.5], "clearance_radius": 2.0, "placement": "green_base" },
-    "blue_base_obelisk": { "frame": 14, "category": "team_accent", "pivot": [0.5, 0.05], "world_size": [4.5, 6.5], "clearance_radius": 2.0, "placement": "blue_base" },
-    "boss_runes": { "frame": 15, "category": "objective", "pivot": [0.5, 0.35], "world_size": [6.0, 3.5], "clearance_radius": 2.5, "placement": "boss_anchor" }
+    "tree_oak_a": {
+      "frame": 0,
+      "category": "tree",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        7.0,
+        8.0
+      ],
+      "clearance_radius": 3.5,
+      "placement": "forest_only"
+    },
+    "tree_gold": {
+      "frame": 1,
+      "category": "tree",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        7.0,
+        8.0
+      ],
+      "clearance_radius": 3.5,
+      "placement": "forest_only"
+    },
+    "tree_oak_b": {
+      "frame": 2,
+      "category": "tree",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        6.5,
+        6.0
+      ],
+      "clearance_radius": 3.0,
+      "placement": "forest_only"
+    },
+    "shrub_a": {
+      "frame": 3,
+      "category": "shrub",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        4.0,
+        3.0
+      ],
+      "clearance_radius": 1.5,
+      "placement": "forest_verge"
+    },
+    "flowers_a": {
+      "frame": 4,
+      "category": "flowers",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        2.0,
+        2.5
+      ],
+      "clearance_radius": 0.5,
+      "placement": "meadow_sparse"
+    },
+    "flowers_b": {
+      "frame": 5,
+      "category": "flowers",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        2.2,
+        2.5
+      ],
+      "clearance_radius": 0.5,
+      "placement": "meadow_sparse"
+    },
+    "reeds_a": {
+      "frame": 6,
+      "category": "reeds",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        2.5,
+        3.0
+      ],
+      "clearance_radius": 0.5,
+      "placement": "river_verge"
+    },
+    "reeds_b": {
+      "frame": 7,
+      "category": "reeds",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        2.5,
+        3.0
+      ],
+      "clearance_radius": 0.5,
+      "placement": "river_verge"
+    },
+    "mushroom_log": {
+      "frame": 8,
+      "category": "rock_log",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        5.0,
+        3.0
+      ],
+      "clearance_radius": 2.0,
+      "placement": "forest_only"
+    },
+    "rocks_a": {
+      "frame": 9,
+      "category": "rock_log",
+      "pivot": [
+        0.5,
+        0.08
+      ],
+      "world_size": [
+        4.5,
+        3.5
+      ],
+      "clearance_radius": 2.0,
+      "placement": "forest_verge"
+    },
+    "campfire_ring": {
+      "frame": 10,
+      "category": "camp",
+      "pivot": [
+        0.5,
+        0.15
+      ],
+      "world_size": [
+        4.0,
+        3.0
+      ],
+      "clearance_radius": 2.0,
+      "placement": "camp_anchor"
+    },
+    "camp_totem": {
+      "frame": 11,
+      "category": "camp",
+      "pivot": [
+        0.5,
+        0.05
+      ],
+      "world_size": [
+        3.0,
+        5.5
+      ],
+      "clearance_radius": 2.0,
+      "placement": "camp_anchor"
+    },
+    "wendigo_shrine": {
+      "frame": 12,
+      "category": "objective",
+      "pivot": [
+        0.5,
+        0.05
+      ],
+      "world_size": [
+        6.0,
+        6.5
+      ],
+      "clearance_radius": 3.0,
+      "placement": "boss_anchor"
+    },
+    "green_base_lantern": {
+      "frame": 13,
+      "category": "team_accent",
+      "pivot": [
+        0.5,
+        0.1
+      ],
+      "world_size": [
+        4.5,
+        4.5
+      ],
+      "clearance_radius": 2.0,
+      "placement": "green_base"
+    },
+    "blue_base_obelisk": {
+      "frame": 14,
+      "category": "team_accent",
+      "pivot": [
+        0.5,
+        0.05
+      ],
+      "world_size": [
+        4.5,
+        6.5
+      ],
+      "clearance_radius": 2.0,
+      "placement": "blue_base"
+    },
+    "boss_runes": {
+      "frame": 15,
+      "category": "objective",
+      "pivot": [
+        0.5,
+        0.35
+      ],
+      "world_size": [
+        6.0,
+        3.5
+      ],
+      "clearance_radius": 2.5,
+      "placement": "boss_anchor"
+    }
   },
   "teams": {
-    "green": { "accent": "#35D7E5", "shape": "round", "base_tile": "green_base", "base_prop": "green_base_lantern" },
-    "blue": { "accent": "#FF5964", "shape": "diamond", "base_tile": "blue_base", "base_prop": "blue_base_obelisk" },
-    "neutral": { "accent": "#F4C95D", "shape": "ring" }
+    "green": {
+      "accent": "#35D7E5",
+      "shape": "round",
+      "base_tile": "green_base",
+      "base_prop": "green_base_lantern"
+    },
+    "blue": {
+      "accent": "#FF5964",
+      "shape": "diamond",
+      "base_tile": "blue_base",
+      "base_prop": "blue_base_obelisk"
+    },
+    "neutral": {
+      "accent": "#F4C95D",
+      "shape": "ring"
+    }
   },
   "topology": {
     "coordinate_domain": "simulation_xz",
     "bounds": {
-      "min": [-86.83961, -86.83961],
-      "max": [86.83961, 86.83961]
+      "min": [
+        -86.83961,
+        -86.83961
+      ],
+      "max": [
+        86.83961,
+        86.83961
+      ]
     },
     "bases": {
-      "green": [-63.63961, -63.63961],
-      "blue": [63.63961, 63.63961]
+      "green": [
+        -63.63961,
+        -63.63961
+      ],
+      "blue": [
+        63.63961,
+        63.63961
+      ]
     },
     "spawns": {
-      "green": [-58.689863, -58.689863],
-      "blue": [58.689863, 58.689863]
+      "green": [
+        -58.689863,
+        -58.689863
+      ],
+      "blue": [
+        58.689863,
+        58.689863
+      ]
     },
     "lanes": {
       "mid": [
-        [-63.63961030678927, -63.63961030678927],
-        [63.63961030678927, 63.63961030678927]
+        [
+          -63.63961030678927,
+          -63.63961030678927
+        ],
+        [
+          63.63961030678927,
+          63.63961030678927
+        ]
       ],
       "top": [
-        [-63.63961030678927, -63.63961030678927],
-        [-77.23961030678927, -63.63961030678927],
-        [-77.23961030678927, 77.23961030678927],
-        [77.23961030678927, 77.23961030678927],
-        [63.63961030678927, 77.23961030678927],
-        [63.63961030678927, 63.63961030678927]
+        [
+          -63.63961030678927,
+          -63.63961030678927
+        ],
+        [
+          -77.23961030678927,
+          -63.63961030678927
+        ],
+        [
+          -77.23961030678927,
+          77.23961030678927
+        ],
+        [
+          77.23961030678927,
+          77.23961030678927
+        ],
+        [
+          63.63961030678927,
+          77.23961030678927
+        ],
+        [
+          63.63961030678927,
+          63.63961030678927
+        ]
       ],
       "bot": [
-        [-63.63961030678927, -63.63961030678927],
-        [-63.63961030678927, -77.23961030678927],
-        [-77.23961030678927, -77.23961030678927],
-        [77.23961030678927, -77.23961030678927],
-        [77.23961030678927, 63.63961030678927],
-        [63.63961030678927, 63.63961030678927]
+        [
+          -63.63961030678927,
+          -63.63961030678927
+        ],
+        [
+          -63.63961030678927,
+          -77.23961030678927
+        ],
+        [
+          -77.23961030678927,
+          -77.23961030678927
+        ],
+        [
+          77.23961030678927,
+          -77.23961030678927
+        ],
+        [
+          77.23961030678927,
+          63.63961030678927
+        ],
+        [
+          63.63961030678927,
+          63.63961030678927
+        ]
       ]
     },
     "river": {
       "polyline": [
-        [-77.23961030678927, 77.23961030678927],
-        [77.23961030678927, -77.23961030678927]
+        [
+          -77.23961030678927,
+          77.23961030678927
+        ],
+        [
+          77.23961030678927,
+          -77.23961030678927
+        ]
       ],
       "width": 12.0,
       "traversable": true
@@ -135,155 +864,231 @@
         "team": "green",
         "lane": "top",
         "tier": 0,
-        "xz": [-77.23961, 30.331091]
+        "xz": [
+          -80.5366,
+          38.47821
+        ]
       },
       {
         "id": 2,
         "team": "blue",
         "lane": "top",
         "tier": 0,
-        "xz": [-3.131091, 77.23961]
+        "xz": [
+          -38.366184,
+          80.64846
+        ]
       },
       {
         "id": 3,
         "team": "green",
         "lane": "mid",
         "tier": 0,
-        "xz": [-22.91026, -22.91026]
+        "xz": [
+          -16.666992,
+          -16.890991
+        ]
       },
       {
         "id": 4,
         "team": "blue",
         "lane": "mid",
         "tier": 0,
-        "xz": [22.91026, 22.91026]
+        "xz": [
+          16.666992,
+          16.890991
+        ]
       },
       {
         "id": 5,
         "team": "green",
         "lane": "bot",
         "tier": 0,
-        "xz": [3.131091, -77.23961]
+        "xz": [
+          38.366226,
+          -80.64846
+        ]
       },
       {
         "id": 6,
         "team": "blue",
         "lane": "bot",
         "tier": 0,
-        "xz": [77.23961, -30.331091]
+        "xz": [
+          80.5366,
+          -38.478184
+        ]
       },
       {
         "id": 9,
         "team": "green",
         "lane": "top",
         "tier": 1,
-        "xz": [-77.23961, -3.284753]
+        "xz": [
+          -77.51668,
+          -6.600335
+        ]
       },
       {
         "id": 10,
         "team": "blue",
         "lane": "top",
         "tier": 1,
-        "xz": [23.761584, 77.23961]
-      },
-      {
-        "id": 11,
-        "team": "green",
-        "lane": "mid",
-        "tier": 1,
-        "xz": [-35.638182, -35.638182]
-      },
-      {
-        "id": 12,
-        "team": "blue",
-        "lane": "mid",
-        "tier": 1,
-        "xz": [35.638182, 35.638182]
+        "xz": [
+          8.055234,
+          77.29311
+        ]
       },
       {
         "id": 13,
         "team": "green",
         "lane": "bot",
         "tier": 1,
-        "xz": [-23.761584, -77.23961]
+        "xz": [
+          -8.055202,
+          -77.29311
+        ]
       },
       {
         "id": 14,
         "team": "blue",
         "lane": "bot",
         "tier": 1,
-        "xz": [77.23961, 3.284753]
+        "xz": [
+          77.51668,
+          6.60036
+        ]
       },
       {
         "id": 15,
         "team": "green",
         "lane": "top",
         "tier": 2,
-        "xz": [-77.23961, -50.346935]
+        "xz": [
+          -78.523254,
+          -50.78449
+        ]
       },
       {
         "id": 16,
         "team": "blue",
         "lane": "top",
         "tier": 2,
-        "xz": [64.100597, 77.23961]
+        "xz": [
+          50.335213,
+          78.74675
+        ]
       },
       {
         "id": 17,
         "team": "green",
         "lane": "mid",
-        "tier": 2,
-        "xz": [-53.457273, -53.457273]
+        "tier": 1,
+        "xz": [
+          -53.91456,
+          -54.138557
+        ]
       },
       {
         "id": 18,
         "team": "blue",
         "lane": "mid",
-        "tier": 2,
-        "xz": [53.457273, 53.457273]
+        "tier": 1,
+        "xz": [
+          53.91456,
+          54.138557
+        ]
       },
       {
         "id": 19,
         "team": "green",
         "lane": "bot",
         "tier": 2,
-        "xz": [-64.100597, -77.23961]
+        "xz": [
+          -50.335205,
+          -78.74675
+        ]
       },
       {
         "id": 20,
         "team": "blue",
         "lane": "bot",
         "tier": 2,
-        "xz": [77.23961, 50.346935]
+        "xz": [
+          78.52325,
+          50.78451
+        ]
       }
     ],
     "base_objectives": [
       {
         "id": 7,
         "team": "green",
-        "xz": [-63.63961030678927, -63.63961030678927]
+        "xz": [
+          -71.2,
+          -71.2
+        ]
       },
       {
         "id": 8,
         "team": "blue",
-        "xz": [63.63961030678927, 63.63961030678927]
+        "xz": [
+          71.2,
+          71.2
+        ]
       }
     ],
     "camps": [
-      [-59.050935, 38.209429],
-      [59.050935, -38.209429],
-      [-52.103766, -39.425183],
-      [52.103766, 39.425183],
-      [-38.209429, -59.050935],
-      [38.209429, 59.050935],
-      [-42.399996, 8.0],
-      [42.399996, -8.0],
-      [-4.000001, -37.600006],
-      [4.000001, 37.600006]
+      [
+        14.32,
+        -65.88
+      ],
+      [
+        -14.32,
+        65.88
+      ],
+      [
+        7.27,
+        -47.32
+      ],
+      [
+        -7.27,
+        47.32
+      ],
+      [
+        -9.73,
+        -45.86
+      ],
+      [
+        9.73,
+        45.86
+      ],
+      [
+        43.06,
+        -6.04
+      ],
+      [
+        -43.06,
+        6.04
+      ],
+      [
+        63.2,
+        -14.88
+      ],
+      [
+        -63.2,
+        14.88
+      ]
     ],
     "boss_pits": [
-      [38.209429, -59.050935],
-      [-38.209429, 59.050935]
+      [
+        -38.26,
+        33.11
+      ],
+      [
+        38.26,
+        -33.11
+      ]
     ],
     "clearances": {
       "lane_half_width": 4.800000000000001,
@@ -298,7 +1103,10 @@
     "grid": {
       "columns": 55,
       "rows": 55,
-      "origin_xz": [-86.4, -86.4],
+      "origin_xz": [
+        -86.4,
+        -86.4
+      ],
       "static_tile_count": 3025,
       "max_static_entities": 4096
     },
@@ -315,11 +1123,22 @@
     "neighbor_transitions": {
       "edge_mask": "cardinal_4bit",
       "corner_mask": "diagonal_4bit",
-      "rotation_order": [0, 90, 180, 270]
+      "rotation_order": [
+        0,
+        90,
+        180,
+        270
+      ]
     },
     "forest_cluster_centers": [
-      [0.0, 48.630182],
-      [0.0, -48.630182]
+      [
+        0.0,
+        48.630182
+      ],
+      [
+        0.0,
+        -48.630182
+      ]
     ],
     "prop_policy": {
       "seeded": true,

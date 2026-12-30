@@ -57,6 +57,12 @@ pub const CASTER_MINION_MAX_HP: f32 = 45.0;
 pub const CASTER_MINION_ATTACK_DAMAGE: f32 = 7.0;
 pub const CASTER_MINION_ATTACK_RANGE: f32 = 8.0;
 pub const CASTER_MINION_ATTACK_COOLDOWN: Duration = Duration::from_millis(1200);
+pub const SIEGE_MINION_MAX_HP: f32 = 110.0;
+pub const SIEGE_MINION_ATTACK_DAMAGE: f32 = 14.0;
+pub const SIEGE_MINION_ATTACK_RANGE: f32 = 9.0;
+pub const SIEGE_MINION_ATTACK_COOLDOWN: Duration = Duration::from_millis(1900);
+/// Every third wave trades its mage for a cannon.
+pub const SIEGE_WAVE_PERIOD: u64 = 3;
 pub const MINION_SPEED: f32 = 3.1;
 pub const MINION_ATTACK_RANGE: f32 = 2.4;
 pub const MINION_ATTACK_DAMAGE: f32 = 8.0;
@@ -118,22 +124,11 @@ pub const SPITTER_ATTACK_RANGE: f32 = 7.6;
 pub const SPITTER_KILL_GOLD: u32 = 35;
 pub const SPITTER_KILL_XP: u32 = 55;
 
-/// Fraction of half-map extent used for jungle camp anchor distance (outer ring).
-pub const JUNGLE_MAP_OUTER_FRAC: f32 = 0.34;
-/// Fraction of half-map extent used for jungle camp anchor distance (inner ring).
-pub const JUNGLE_MAP_INNER_FRAC: f32 = 0.22;
-
 // --- Raid bosses (TASK-19): epic neutral objectives with team buffs ---
 //
-// Two bosses sit in mirror-symmetric pits derived with the same map formula as
-// the jungle camps. They spawn on a match-time schedule, hit much harder than
+// Two bosses sit in the mirror-symmetric river pits of the shared arena. They spawn on a match-time schedule, hit much harder than
 // camps, respawn on their own (longer) cooldown, and grant the killer's whole
 // team a timed buff.
-
-/// Boss pit distance fractions (mirror the jungle ring formula; see
-/// `neutrals::boss_blueprints`).
-pub const BOSS_PIT_OUTER_FRAC: f32 = JUNGLE_MAP_OUTER_FRAC;
-pub const BOSS_PIT_INNER_FRAC: f32 = JUNGLE_MAP_INNER_FRAC;
 
 /// Bottom boss (Wendigo) spawns this long after match start (Lobby -> Running).
 pub const BOTTOM_BOSS_SPAWN_DELAY: Duration = Duration::from_secs(60);
@@ -222,7 +217,6 @@ mod tests {
     fn jungle_pacing_constants_are_positive() {
         assert!(NEUTRAL_RESPAWN_COOLDOWN > Duration::ZERO);
         assert!(SKIRMISHER_MAX_HP > 0.0 && BRUISER_MAX_HP > 0.0 && SPITTER_MAX_HP > 0.0);
-        assert!(JUNGLE_MAP_INNER_FRAC > 0.0 && JUNGLE_MAP_OUTER_FRAC > JUNGLE_MAP_INNER_FRAC);
     }
 
     #[test]
@@ -245,7 +239,6 @@ mod tests {
         assert!(TOP_BOSS_BUFF_DAMAGE_MULT > BOTTOM_BOSS_BUFF_DAMAGE_MULT);
         assert!(TOP_BOSS_BUFF_HP_REGEN_PER_SECOND > 0.0);
         assert!(!BOTTOM_BOSS_BUFF_DURATION.is_zero() && !TOP_BOSS_BUFF_DURATION.is_zero());
-        assert!(BOSS_PIT_OUTER_FRAC > BOSS_PIT_INNER_FRAC && BOSS_PIT_INNER_FRAC > 0.0);
     }
 
     #[test]

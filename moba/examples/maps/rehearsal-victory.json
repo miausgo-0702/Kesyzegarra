@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "geometry_id": "verdant-confluence-compact-v2",
+  "geometry_id": "grieta-painted-v1",
   "map_profile": "rehearsal_victory_unrated",
   "disabled_tower_tiers": [
     0,
@@ -30,7 +30,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "top",
-      "t": 0.32,
+      "t": 0.38526,
+      "offset": [
+        -2.18,
+        0.011
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -40,7 +44,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "top",
-      "t": 0.68,
+      "t": 0.61464,
+      "offset": [
+        -0.015,
+        2.377
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     },
@@ -50,7 +58,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "mid",
-      "t": 0.32,
+      "t": 0.38217,
+      "offset": [
+        0.112,
+        -0.112
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -60,7 +72,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "mid",
-      "t": 0.68,
+      "t": 0.61783,
+      "offset": [
+        -0.112,
+        0.112
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     },
@@ -70,7 +86,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.32,
+      "t": 0.38536,
+      "offset": [
+        0.015,
+        -2.377
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -80,7 +100,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.68,
+      "t": 0.61474,
+      "offset": [
+        2.18,
+        -0.011
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     },
@@ -109,7 +133,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "top",
-      "t": 0.22,
+      "t": 0.22945,
+      "offset": [
+        1.063,
+        -0.005
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -119,27 +147,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "top",
-      "t": 0.76,
-      "profile": "lane_tower",
-      "visual_profile": "tower_blue"
-    },
-    {
-      "id": 11,
-      "key": "mid_green_inner",
-      "team": "green",
-      "kind": "tower",
-      "lane": "mid",
-      "t": 0.22,
-      "profile": "lane_tower",
-      "visual_profile": "tower_green"
-    },
-    {
-      "id": 12,
-      "key": "mid_blue_inner",
-      "team": "blue",
-      "kind": "tower",
-      "lane": "mid",
-      "t": 0.78,
+      "t": 0.77507,
+      "offset": [
+        0.008,
+        -1.263
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     },
@@ -149,7 +161,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.24,
+      "t": 0.22493,
+      "offset": [
+        -0.008,
+        1.263
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -159,7 +175,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.78,
+      "t": 0.77055,
+      "offset": [
+        -1.063,
+        0.005
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     },
@@ -169,7 +189,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "top",
-      "t": 0.08,
+      "t": 0.07666,
+      "offset": [
+        -0.12,
+        -0.002
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -179,7 +203,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "top",
-      "t": 0.88,
+      "t": 0.92128,
+      "offset": [
+        0.003,
+        0.256
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     },
@@ -189,7 +217,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "mid",
-      "t": 0.08,
+      "t": 0.1206,
+      "offset": [
+        0.112,
+        -0.112
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -199,7 +231,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "mid",
-      "t": 0.92,
+      "t": 0.8794,
+      "offset": [
+        -0.112,
+        0.112
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     },
@@ -209,7 +245,11 @@
       "team": "green",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.12,
+      "t": 0.07872,
+      "offset": [
+        -0.003,
+        -0.256
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_green"
     },
@@ -219,7 +259,11 @@
       "team": "blue",
       "kind": "tower",
       "lane": "bot",
-      "t": 0.92,
+      "t": 0.92334,
+      "offset": [
+        0.12,
+        0.002
+      ],
       "profile": "lane_tower",
       "visual_profile": "tower_blue"
     }

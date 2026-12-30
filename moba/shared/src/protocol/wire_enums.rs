@@ -114,7 +114,7 @@ wire_enums! {
     crate::combat::ProjectileStyle => Tolerant [Arrow, Arcane, Holy, Crescent, Claw, CasterBolt, TowerBolt, Bullet, Rocket, Standard],
     crate::map::Lane => Strict [Top, Mid, Bot],
     crate::protocol::wire::StructureKind => Strict [Tower, BaseTower],
-    crate::combat::MinionKind => Tolerant [Caster, Melee],
+    crate::combat::MinionKind => Tolerant [Caster, Siege, Melee],
     crate::protocol::wire::MinionBrainState => Strict [Marching, Chasing, Attacking, Dead],
     crate::protocol::wire::MinionTargetKind => Strict [Player, Minion, Structure],
     crate::protocol::wire::NeutralCampType => Strict [Skirmisher, Bruiser, Spitter, WendigoBoss, KingMutatioBoss, WindDragon, StoneDragon],

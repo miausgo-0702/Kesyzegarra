@@ -1,7 +1,5 @@
 //! Authored 3D arenas are presentation only. Network entities remain the
 //! owners of live structures; the static terrain scenes exclude their models.
-mod surroundings;
-
 use bevy::prelude::*;
 use std::collections::HashMap;
 
@@ -20,25 +18,24 @@ impl Plugin for Verdant3dPlugin {
         if app.is_plugin_added::<bevy::asset::AssetPlugin>() {
             bevy::asset::embedded_asset!(app, "verdant3d/aram.glb");
         }
-        app.init_resource::<VerdantPaletteMaterials>()
-            .add_systems(
-                Startup,
-                (load_assets, spawn_environment, surroundings::spawn)
-                    .chain()
-                    .run_if(in_models3d()),
+        app.add_systems(
+            Startup,
+            (load_assets, spawn_environment)
+                .chain()
+                .run_if(in_models3d()),
+        )
+        .add_systems(
+            PostUpdate,
+            (
+                spawn_ground,
+                sync_arena_scenery,
+                reconcile_structures,
+                animate_nexus_rings,
             )
-            .add_systems(
-                PostUpdate,
-                (
-                    sync_arena_scenery,
-                    reconcile_structures,
-                    apply_environment_palette,
-                    animate_nexus_rings,
-                )
-                    .chain()
-                    .before(bevy::transform::TransformSystems::Propagate)
-                    .run_if(in_models3d()),
-            );
+                .chain()
+                .before(bevy::transform::TransformSystems::Propagate)
+                .run_if(in_models3d()),
+        );
     }
 }
 
@@ -52,6 +49,9 @@ pub struct VerdantFoliage;
 
 #[derive(Component)]
 struct VerdantScenery;
+
+#[derive(Component)]
+struct PaintedGround;
 
 #[derive(Component)]
 pub(crate) struct AramEnvironment;
@@ -110,168 +110,61 @@ fn animate_nexus_rings(
     }
 }
 
-fn structure_presentation_scale(kind: StructureKind, tier: Option<u8>) -> Vec3 {
-    if kind == StructureKind::Tower && tier == Some(2) {
-        // Inner guards keep a broad foundation and a lower beacon silhouette.
-        Vec3::new(0.88, 0.68, 0.88)
-    } else {
-        Vec3::ONE
-    }
-}
-
-/// Each authored material has one presentation-only copy shared by all of its
-/// map instances. Never edit the source asset: another scene can reuse it.
-#[derive(Resource, Default)]
-pub(crate) struct VerdantPaletteMaterials(
-    HashMap<AssetId<StandardMaterial>, Handle<StandardMaterial>>,
-);
-
-impl VerdantPaletteMaterials {
-    #[cfg(any(test, feature = "qa"))]
-    pub(crate) fn count(&self) -> usize {
-        self.0.len()
-    }
-
-    #[cfg(any(test, feature = "qa"))]
-    pub(crate) fn contains_tuned(&self, handle: &Handle<StandardMaterial>) -> bool {
-        self.0.values().any(|tuned| tuned == handle)
-    }
-}
-
-#[derive(Component)]
-pub(crate) struct VerdantPaletteApplied;
-
-/// Linear RGB, matching glTF's baseColorFactor. Tune the older untextured
-/// stone and plant materials around the new terrain. Textured surfaces and
-/// live structures use their authored colors.
-fn environment_palette(name: &str) -> Option<[f32; 3]> {
-    Some(match name {
-        "VC / worn ceremonial paving" => [0.22, 0.265, 0.26],
-        "VC / ivory limestone" => [0.36, 0.38, 0.40],
-        "VC / cut limestone" => [0.43, 0.47, 0.47],
-        "VC / moss meadow" => [0.095, 0.22, 0.071],
-        "VC / moss shadow" => [0.073, 0.133, 0.066],
-        "VC / moss light" => [0.15, 0.27, 0.092],
-        "VC / earth and clay" => [0.15, 0.114, 0.072],
-        "VC / slate strata" => [0.145, 0.172, 0.208],
-        "VC / weathered stone" => [0.197, 0.221, 0.242],
-        "VC / deep turquoise water" => [0.025, 0.135, 0.17],
-        "VC / jade shallows" => [0.055, 0.235, 0.24],
-        "VC / water glints" => [0.20, 0.375, 0.35],
-        "VC / deep teal canopy" => [0.028, 0.112, 0.066],
-        "VC / jade canopy" => [0.066, 0.218, 0.083],
-        "VC / sage canopy" => [0.178, 0.32, 0.095],
-        "VC / warm wildflower" => [0.54, 0.36, 0.13],
-        // The repaired river has authored colors in its vertex attributes and
-        // a white material. This multiplier covers that active surface too.
-        "River / continuous joined surface" => [0.8, 0.58, 0.64],
-        _ => return None,
-    })
-}
-
-fn apply_environment_palette(
-    mut commands: Commands,
-    mut cache: ResMut<VerdantPaletteMaterials>,
-    materials: Option<ResMut<Assets<StandardMaterial>>>,
-    roots: Query<(), Or<(With<VerdantEnvironment>, With<VerdantFoliage>)>>,
-    reviewed: Query<(), With<crate::map_visuals::ReviewedMapVisual>>,
-    parents: Query<&ChildOf>,
-    mut meshes: Query<
-        (
-            Entity,
-            Option<&bevy::gltf::GltfMaterialName>,
-            Option<&Name>,
-            &mut MeshMaterial3d<StandardMaterial>,
-        ),
-        Without<VerdantPaletteApplied>,
-    >,
-) {
-    let Some(mut materials) = materials else {
-        return;
-    };
-    for (entity, gltf_name, entity_name, mut binding) in &mut meshes {
-        // glTF primitive entities can be nested several nodes below WorldAssetRoot.
-        // The root check keeps avatars, live towers and skill props untouched,
-        // even if an imported material happens to have the same name.
-        let mut ancestor = entity;
-        let mut is_environment = false;
-        for _ in 0..32 {
-            if reviewed.contains(ancestor) {
-                break;
-            }
-            if roots.contains(ancestor) {
-                is_environment = true;
-                break;
-            }
-            let Ok(parent) = parents.get(ancestor) else {
-                break;
-            };
-            ancestor = parent.parent();
-        }
-        if !is_environment {
-            continue;
-        }
-        let name = gltf_name.map_or_else(
-            || entity_name.map_or("", Name::as_str),
-            |name| name.0.as_str(),
-        );
-        if let Some([red, green, blue]) = environment_palette(name) {
-            let source = binding.0.id();
-            let tuned = if let Some(existing) = cache.0.get(&source) {
-                existing.clone()
-            } else {
-                // WorldAsset dependencies may finish loading on a later frame.
-                let Some(original) = materials.get(&binding.0) else {
-                    continue;
-                };
-                let mut material = original.clone();
-                material.base_color =
-                    Color::linear_rgba(red, green, blue, original.base_color.alpha());
-                // Broad glossy floor/river highlights compete with spell cores.
-                material.perceptual_roughness = material.perceptual_roughness.max(0.82);
-                material.reflectance = material.reflectance.min(0.25);
-                let handle = materials.add(material);
-                cache.0.insert(source, handle.clone());
-                handle
-            };
-            binding.0 = tuned;
-        }
-        // A map visual swap can retire this mesh before deferred commands run.
-        commands.entity(entity).try_insert(VerdantPaletteApplied);
-    }
-}
+/// Structure keys of the shipped layout. Each has its own cut of the painting,
+/// so a building only repeats its drawing on the spot it was drawn for.
+const DRAWN: [&str; 18] = [
+    "base_green",
+    "base_blue",
+    "mid_green_outer",
+    "mid_blue_outer",
+    "mid_green_nexus",
+    "mid_blue_nexus",
+    "top_green_outer",
+    "top_green_inner",
+    "top_green_nexus",
+    "top_blue_outer",
+    "top_blue_inner",
+    "top_blue_nexus",
+    "bot_green_outer",
+    "bot_green_inner",
+    "bot_green_nexus",
+    "bot_blue_outer",
+    "bot_blue_inner",
+    "bot_blue_nexus",
+];
 
 #[derive(Resource, Clone)]
 pub(crate) struct VerdantAssets {
     environment: Handle<WorldAsset>,
     foliage: Handle<WorldAsset>,
-    watchtower_green: Handle<WorldAsset>,
-    watchtower_blue: Handle<WorldAsset>,
-    sanctuary_green: Handle<WorldAsset>,
-    sanctuary_blue: Handle<WorldAsset>,
+    structures: HashMap<&'static str, Handle<WorldAsset>>,
 }
 
 impl VerdantAssets {
     /// Every world scene, for the boot splash's progress.
-    pub(crate) fn handles(&self) -> [bevy::asset::UntypedHandle; 6] {
-        [
-            &self.environment,
-            &self.foliage,
-            &self.watchtower_green,
-            &self.watchtower_blue,
-            &self.sanctuary_green,
-            &self.sanctuary_blue,
-        ]
-        .map(|handle| handle.clone().untyped())
+    pub(crate) fn handles(&self) -> Vec<bevy::asset::UntypedHandle> {
+        [&self.environment, &self.foliage]
+            .into_iter()
+            .chain(self.structures.values())
+            .map(|handle| handle.clone().untyped())
+            .collect()
     }
 
-    fn structure(&self, kind: StructureKind, team: Team) -> Handle<WorldAsset> {
-        match (kind, team) {
-            (StructureKind::Tower, Team::Green) => self.watchtower_green.clone(),
-            (StructureKind::Tower, Team::Blue) => self.watchtower_blue.clone(),
-            (StructureKind::BaseTower, Team::Green) => self.sanctuary_green.clone(),
-            (StructureKind::BaseTower, Team::Blue) => self.sanctuary_blue.clone(),
-        }
+    /// Custom maps may add towers of their own: those borrow the road tower.
+    fn structure(&self, kind: StructureKind, team: Team, key: Option<&str>) -> Handle<WorldAsset> {
+        key.filter(|key| key.starts_with("base_") == (kind == StructureKind::BaseTower))
+            .and_then(|key| self.structures.get(key))
+            .unwrap_or_else(|| &self.structures[default_structure_key(kind, team)])
+            .clone()
+    }
+}
+
+fn default_structure_key(kind: StructureKind, team: Team) -> &'static str {
+    match (kind, team) {
+        (StructureKind::Tower, Team::Green) => "mid_green_outer",
+        (StructureKind::Tower, Team::Blue) => "mid_blue_outer",
+        (StructureKind::BaseTower, Team::Green) => "base_green",
+        (StructureKind::BaseTower, Team::Blue) => "base_blue",
     }
 }
 
@@ -308,13 +201,12 @@ pub(crate) fn default_structure_profile(kind: StructureKind, team: Team) -> &'st
     }
 }
 
-fn default_structure_model(kind: StructureKind, team: Team) -> &'static str {
-    match (kind, team) {
-        (StructureKind::Tower, Team::Green) => "verdant/watchtower_green.glb#Scene0",
-        (StructureKind::Tower, Team::Blue) => "verdant/watchtower_blue.glb#Scene0",
-        (StructureKind::BaseTower, Team::Green) => "verdant/sanctuary_green.glb#Scene0",
-        (StructureKind::BaseTower, Team::Blue) => "verdant/sanctuary_blue.glb#Scene0",
-    }
+fn default_structure_model(kind: StructureKind, team: Team) -> String {
+    structure_scene(default_structure_key(kind, team))
+}
+
+fn structure_scene(key: &str) -> String {
+    format!("battlefield/structures/{key}.glb#Scene0")
 }
 
 fn load_assets(
@@ -329,13 +221,39 @@ fn load_assets(
         return;
     };
     commands.insert_resource(VerdantAssets {
-        environment: server.load("verdant/environment.glb#Scene0"),
-        foliage: server.load("verdant/foliage.glb#Scene0"),
-        watchtower_green: server.load("verdant/watchtower_green.glb#Scene0"),
-        watchtower_blue: server.load("verdant/watchtower_blue.glb#Scene0"),
-        sanctuary_green: server.load("verdant/sanctuary_green.glb#Scene0"),
-        sanctuary_blue: server.load("verdant/sanctuary_blue.glb#Scene0"),
+        environment: server.load("battlefield/rock.glb#Scene0"),
+        foliage: server.load("battlefield/groves.glb#Scene0"),
+        structures: DRAWN
+            .into_iter()
+            .map(|key| (key, server.load(structure_scene(key))))
+            .collect(),
     });
+}
+
+/// The drawing itself: the ground plane, which runs on into mist past its edge.
+fn spawn_ground(
+    mut commands: Commands,
+    materials: Option<Res<grieta_visuals::board::BoardMaterials>>,
+    meshes: Option<ResMut<Assets<Mesh>>>,
+    ground: Query<(), With<PaintedGround>>,
+) {
+    let (Some(materials), Some(mut meshes)) = (materials, meshes) else {
+        return;
+    };
+    if !ground.is_empty() {
+        return;
+    }
+    let half = Vec2::splat(grieta_visuals::board::HALF_EXTENT + 150.0);
+    commands.spawn((
+        PaintedGround,
+        VerdantScenery,
+        Name::new("Battlefield / painted ground"),
+        Mesh3d(meshes.add(Plane3d::new(Vec3::Y, half))),
+        MeshMaterial3d(materials.ground.clone()),
+        bevy::light::NotShadowCaster,
+        Visibility::Inherited,
+        Transform::from_xyz(grieta_visuals::board::CENTRE_X, 0.0, 0.0),
+    ));
 }
 
 fn spawn_environment(
@@ -349,17 +267,13 @@ fn spawn_environment(
         return;
     }
     let Some(assets) = assets else { return };
-    // Source export is already Y-up, one meter per unit. Do not reorient it.
+    // Cut from the painting in world metres; see `art/battlefield`.
     commands.spawn((
         VerdantEnvironment,
         VerdantScenery,
         WorldAssetRoot(assets.environment.clone()),
         Visibility::Inherited,
-        Transform::from_scale(Vec3::new(
-            shared::map::WORLD_SCALE,
-            1.0,
-            shared::map::WORLD_SCALE,
-        )),
+        Transform::IDENTITY,
         Name::new("Verdant / environment"),
     ));
     commands.spawn((
@@ -368,15 +282,11 @@ fn spawn_environment(
         DecorRoot,
         WorldAssetRoot(assets.foliage.clone()),
         Visibility::Inherited,
-        Transform::from_scale(Vec3::new(
-            shared::map::WORLD_SCALE,
-            1.0,
-            shared::map::WORLD_SCALE,
-        )),
+        Transform::IDENTITY,
         Name::new("Verdant / foliage (F4)"),
     ));
     info!(
-        "Verdant: shared environment, foliage and four live structure scenes (Y-up meters); authoritative center lane {:.1} m",
+        "Battlefield: painted ground, rock, groves and live structure scenes; authoritative center lane {:.1} m",
         layout.center_lane_distance()
     );
 }
@@ -426,7 +336,7 @@ fn sync_arena_scenery(
     }
 }
 
-fn structure_transform(layout: &MapLayout, root: &Transform, kind: StructureKind) -> Transform {
+fn structure_transform(layout: &MapLayout, root: &Transform) -> Transform {
     if layout.is_aram() {
         // Native ARAM GLB scene groups pivot at the static platforms' top.
         return Transform::from_xyz(0.0, 0.27 - root.translation.y, 0.0);
@@ -434,19 +344,7 @@ fn structure_transform(layout: &MapLayout, root: &Transform, kind: StructureKind
     let ground = layout.terrain_height_3d(root.translation.x, root.translation.z);
     // The authoritative root's Y is the legacy box center. Keep that root
     // intact and move only its presentation child to the exported ground pivot.
-    let foundation = if kind == StructureKind::Tower {
-        0.02
-    } else {
-        0.0
-    };
-    let rotation = if kind == StructureKind::BaseTower {
-        // Open the diagonal spawn approach: authored diagonal ribs otherwise
-        // coincide with the player's unchanged seven-meter spawn offset.
-        Quat::from_rotation_y(std::f32::consts::FRAC_PI_4)
-    } else {
-        Quat::IDENTITY
-    };
-    Transform::from_xyz(0.0, ground + foundation - root.translation.y, 0.0).with_rotation(rotation)
+    Transform::from_xyz(0.0, ground - root.translation.y, 0.0)
 }
 
 fn reconcile_structures(
@@ -482,28 +380,27 @@ fn reconcile_structures(
         return;
     }
     let is_aram = layout.is_aram();
-    let scene_for = |kind, team| {
+    let scene_for = |kind, team, key: Option<&str>| {
         if is_aram {
             aram_assets
                 .as_ref()
                 .map(|assets| assets.structure(kind, team))
         } else {
-            assets.as_ref().map(|assets| assets.structure(kind, team))
+            assets
+                .as_ref()
+                .map(|assets| assets.structure(kind, team, key))
         }
     };
     for (owner, root, kind, team, stats, attached, config) in &mut roots {
-        let Some(scene) = scene_for(*kind, *team) else {
+        let key = config.filter(|v| !v.key.is_empty()).map(|v| v.key.as_str());
+        let Some(scene) = scene_for(*kind, *team, key) else {
             continue;
         };
-        let key = config.filter(|v| !v.key.is_empty()).map(|v| v.key.as_str());
         let profile = config.filter(|v| !v.visual_profile.is_empty()).map_or_else(
             || default_structure_profile(*kind, *team),
             |v| v.visual_profile.as_str(),
         );
-        let mut transform = structure_transform(&layout, root, *kind);
-        if !is_aram {
-            transform.scale = structure_presentation_scale(*kind, config.map(|c| c.tier));
-        }
+        let transform = structure_transform(&layout, root);
         let visibility = if stats.hp > 0.0 {
             Visibility::Inherited
         } else {
@@ -556,7 +453,7 @@ fn reconcile_structures(
             child.insert(MapPropInstance::structure(
                 key.map_or_else(|| format!("structure:{}", owner.to_bits()), str::to_owned),
                 profile.to_owned(),
-                default_structure_model(*kind, *team).into(),
+                default_structure_model(*kind, *team),
             ));
         }
         let child = child.id();
@@ -573,24 +470,6 @@ fn reconcile_structures(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn inner_towers_have_a_shorter_guard_silhouette_only() {
-        assert_eq!(
-            structure_presentation_scale(StructureKind::Tower, Some(0)),
-            Vec3::ONE
-        );
-        assert_eq!(
-            structure_presentation_scale(StructureKind::Tower, Some(1)),
-            Vec3::ONE
-        );
-        let inner = structure_presentation_scale(StructureKind::Tower, Some(2));
-        assert!(inner.y < inner.x && inner.x < 1.0);
-        assert_eq!(
-            structure_presentation_scale(StructureKind::BaseTower, Some(2)),
-            Vec3::ONE
-        );
-    }
 
     #[test]
     fn aram_loads_its_authored_scenes_and_restores_verdant_after_exit() {
@@ -723,166 +602,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn shipped_scene_loads_new_paving_timber_and_animated_river() {
-        use crate::map_visuals::river::VerdantWaterMaterial;
-
-        let mut app = crate::test_support::asset_app();
-        app.insert_resource(PlayerVisualMode::Models3d)
-            .init_resource::<MapLayout>()
-            .add_plugins((Verdant3dPlugin, crate::map_visuals::MapVisualsPlugin));
-        app.finish();
-        app.cleanup();
-
-        let map_materials = [
-            "Verdant / sandstone lane",
-            "Verdant / slate sanctuary paving",
-            "Verdant / weathered bridge timber",
-            "Verdant / meadow sunlight",
-        ];
-        let mut surfaces = app.world_mut().query::<(
-            &bevy::gltf::GltfMaterialName,
-            &MeshMaterial3d<StandardMaterial>,
-        )>();
-        let mut water = app
-            .world_mut()
-            .query_filtered::<(&Name, &Mesh3d), With<MeshMaterial3d<VerdantWaterMaterial>>>();
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(8);
-        loop {
-            app.update();
-            let materials = app.world().resource::<Assets<StandardMaterial>>();
-            let mut ready = [false; 4];
-            for (name, binding) in surfaces.iter(app.world()) {
-                let Some(index) = map_materials.iter().position(|&wanted| wanted == name.0) else {
-                    continue;
-                };
-                let material = materials.get(&binding.0).unwrap();
-                assert!(material.base_color_texture.is_some());
-                if index != 3 {
-                    assert!(material.normal_map_texture.is_some());
-                }
-                ready[index] = true;
-            }
-            let rivers = water
-                .iter(app.world())
-                .filter(|(name, _)| name.as_str() == "River / continuous joined surface")
-                .count();
-            if ready.into_iter().all(|loaded| loaded) && rivers == 1 {
-                break;
-            }
-            assert!(
-                std::time::Instant::now() < deadline,
-                "new surface materials ready: {ready:?}, animated rivers: {rivers}"
-            );
-            std::thread::sleep(std::time::Duration::from_millis(3));
-        }
-    }
-
-    #[test]
-    fn palette_copies_only_environment_materials_and_reuses_each_copy() {
-        let mut app = App::new();
-        app.init_resource::<Assets<StandardMaterial>>()
-            .init_resource::<VerdantPaletteMaterials>()
-            .add_systems(Update, apply_environment_palette);
-        let source = app
-            .world_mut()
-            .resource_mut::<Assets<StandardMaterial>>()
-            .add(StandardMaterial {
-                base_color: Color::linear_rgba(0.49, 0.455, 0.34, 0.8),
-                perceptual_roughness: 0.3,
-                reflectance: 0.5,
-                alpha_mode: AlphaMode::Blend,
-                double_sided: true,
-                ..default()
-            });
-        let environment = app.world_mut().spawn(VerdantEnvironment).id();
-        let intermediate = app.world_mut().spawn(ChildOf(environment)).id();
-        let foliage = app.world_mut().spawn(VerdantFoliage).id();
-        let tower = app
-            .world_mut()
-            .spawn(VerdantStructureVisual { owner: environment })
-            .id();
-        let mut primitives = Vec::new();
-        for parent in [Some(intermediate), Some(foliage), Some(tower), None] {
-            let mut entity = app.world_mut().spawn((
-                bevy::gltf::GltfMaterialName("VC / worn ceremonial paving".into()),
-                MeshMaterial3d(source.clone()),
-            ));
-            if let Some(parent) = parent {
-                entity.insert(ChildOf(parent));
-            }
-            primitives.push(entity.id());
-        }
-        let beacon = app
-            .world_mut()
-            .spawn((
-                ChildOf(environment),
-                bevy::gltf::GltfMaterialName("VC / emerald beacon".into()),
-                MeshMaterial3d(source.clone()),
-            ))
-            .id();
-        for _ in 0..3 {
-            app.update();
-        }
-        let material = |entity| {
-            &app.world()
-                .get::<MeshMaterial3d<StandardMaterial>>(entity)
-                .unwrap()
-                .0
-        };
-        assert_ne!(material(primitives[0]), &source);
-        assert_eq!(material(primitives[0]), material(primitives[1]));
-        assert_eq!(
-            material(primitives[2]),
-            &source,
-            "live structures keep authored colors"
-        );
-        assert_eq!(
-            material(primitives[3]),
-            &source,
-            "non-map meshes must remain untouched"
-        );
-        assert_eq!(
-            material(beacon),
-            &source,
-            "team beacons keep their authored material"
-        );
-        let materials = app.world().resource::<Assets<StandardMaterial>>();
-        assert_eq!(
-            materials.len(),
-            2,
-            "one cached copy, without per-frame growth"
-        );
-        assert_eq!(
-            materials.get(&source).unwrap().base_color,
-            Color::linear_rgba(0.49, 0.455, 0.34, 0.8)
-        );
-        let tuned = materials.get(material(primitives[0])).unwrap();
-        assert_eq!(tuned.base_color.alpha(), 0.8);
-        assert_eq!(tuned.alpha_mode, AlphaMode::Blend);
-        assert!(tuned.double_sided);
-        assert!(tuned.perceptual_roughness >= 0.8);
-        assert!(tuned.reflectance < 0.5);
-    }
-
-    #[test]
-    fn cool_midtones_preserve_floor_bank_and_landmark_hierarchy() {
-        let luminance = |name| {
-            let [r, g, b] = environment_palette(name).unwrap();
-            0.2126 * r + 0.7152 * g + 0.0722 * b
-        };
-        let paving = luminance("VC / worn ceremonial paving");
-        assert!(paving > luminance("VC / moss meadow"));
-        assert!(paving > luminance("VC / deep turquoise water"));
-        assert!(paving < luminance("VC / cut limestone"));
-        assert!(
-            paving > 0.20 && paving < 0.30,
-            "readable midtone rather than a black floor"
-        );
-        assert!(environment_palette("VC / azure beacon").is_none());
-        assert!(environment_palette("avatar skin").is_none());
-    }
-
     fn fixture(mode: PlayerVisualMode) -> App {
         let mut app = App::new();
         app.insert_resource(mode).init_resource::<MapLayout>();
@@ -891,10 +610,7 @@ mod tests {
         app.insert_resource(VerdantAssets {
             environment: scene(),
             foliage: scene(),
-            watchtower_green: scene(),
-            watchtower_blue: scene(),
-            sanctuary_green: scene(),
-            sanctuary_blue: scene(),
+            structures: DRAWN.into_iter().map(|key| (key, scene())).collect(),
         });
         app.insert_resource(scenes)
             .add_systems(Update, (spawn_environment, reconcile_structures).chain());
@@ -976,7 +692,7 @@ mod tests {
                 .count(),
             8
         );
-        assert_eq!(app.world().resource::<Assets<WorldAsset>>().len(), 6);
+        assert_eq!(app.world().resource::<Assets<WorldAsset>>().len(), 20);
         let assets = app.world().resource::<VerdantAssets>();
         for owner in &owners {
             let entity = app.world().entity(*owner);
@@ -992,7 +708,8 @@ mod tests {
                 visual.get::<WorldAssetRoot>().unwrap().0,
                 assets.structure(
                     *entity.get::<StructureKind>().unwrap(),
-                    *entity.get::<Team>().unwrap()
+                    *entity.get::<Team>().unwrap(),
+                    None,
                 )
             );
             assert!(entity.get::<Mesh3d>().is_none());
@@ -1087,12 +804,12 @@ mod tests {
             (
                 StructureKind::BaseTower,
                 Team::Blue,
-                "verdant/sanctuary_blue.glb#Scene0",
+                "battlefield/structures/base_blue.glb#Scene0",
             ),
             (
                 StructureKind::Tower,
                 Team::Green,
-                "verdant/watchtower_green.glb#Scene0",
+                "battlefield/structures/mid_green_outer.glb#Scene0",
             ),
         ] {
             let previous = app.world().get::<AttachedStructure>(owner).unwrap().visual;
@@ -1112,22 +829,12 @@ mod tests {
     }
 
     #[test]
-    fn structure_offsets_cancel_authoritative_box_centers_and_open_spawn_approach() {
+    fn structure_offsets_cancel_authoritative_box_centers() {
         let layout = MapLayout::default();
-        let tower = Transform::from_xyz(20.0, 2.0, 20.0);
-        let visual = structure_transform(&layout, &tower, StructureKind::Tower);
-        assert!((tower.translation.y + visual.translation.y - 0.02).abs() < 0.00001);
-        let base = Transform::from_translation(layout.home_spawn);
-        let visual = structure_transform(&layout, &base, StructureKind::BaseTower);
-        assert!((base.translation.y + visual.translation.y - 0.7).abs() < 0.00001);
-        let spawn = layout.team_spawn(Team::Green) - layout.home_spawn;
-        for i in 0..4 {
-            let angle = std::f32::consts::FRAC_PI_4 + i as f32 * std::f32::consts::FRAC_PI_2;
-            let foot = visual.rotation * Vec3::new(angle.cos() * 7.15, 0.0, angle.sin() * 7.15);
-            assert!(
-                foot.distance(spawn) > 4.0,
-                "sanctuary rib blocks unchanged player spawn"
-            );
+        for root in [Vec3::new(20.0, 2.0, 20.0), layout.home_spawn] {
+            let visual = structure_transform(&layout, &Transform::from_translation(root));
+            assert!((root.y + visual.translation.y).abs() < 0.00001);
+            assert_eq!(visual.rotation, Quat::IDENTITY);
         }
     }
 }

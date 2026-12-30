@@ -430,5 +430,147 @@
       "provenance": "original project-authored geometry",
       "license": "CC-BY-4.0"
     }
+  },
+  "drawn_models": {
+    "battlefield/groves.glb": {
+      "sha256": "ecaadc4fd0ea60085a611c4ce5a6afb8d8336308f326f1fd6b0ad98c3b3bcfa4",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/rock.glb": {
+      "sha256": "fb18fe4276c3691e8b21aabbae0fb3c80b842296fed04f06cc8f61267f97f77e",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/base_blue.glb": {
+      "sha256": "c29e16296a78f704795f16453d0e20a39d1a58547501084590f2b179b3958106",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/base_green.glb": {
+      "sha256": "b0d7c4b42c509a93ffc87d2bdd791c6569dd3f4ff95381a9a84b16e4eba5547a",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/bot_blue_inner.glb": {
+      "sha256": "e531831d500f413b3da9d48e348d170212de5e23d5b870085ff85fa0cbef3de6",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/bot_blue_nexus.glb": {
+      "sha256": "d7a12e01ccc818f2d052f5f875ef1210bf38366996339cf9934120420e2c9818",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/bot_blue_outer.glb": {
+      "sha256": "5a04acd122a403d7b2251ade20d3678587683f7d9cb0ef729732d9e156fbcb18",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/bot_green_inner.glb": {
+      "sha256": "51d92d42f1e6c5df0b5a42351b2cf290b3cd48f3bcaf6056dcd5eda1f8156a6e",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/bot_green_nexus.glb": {
+      "sha256": "235e14894516f39a1bcbca84602a8bddc6b9c5b75fa78cf0ccfb4d750feb877e",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/bot_green_outer.glb": {
+      "sha256": "37c46e808975e1d6f2fb85c830854dd14e00cb93f228c38a2fe254bd938668f7",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/mid_blue_nexus.glb": {
+      "sha256": "760892c86e69c9ce34b1a3998978aa75d3fd1b5b5a7d0a87eb750b745f7dcb39",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/mid_blue_outer.glb": {
+      "sha256": "503360c14ae4a73ef871067342efe0c0d16a32edb6393abe09faa3f52d3d9a85",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/mid_green_nexus.glb": {
+      "sha256": "3285c572a96fe476ff6f2f0a3f0459e7ebef48a958bfcb0ef7012d6588cdeb04",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/mid_green_outer.glb": {
+      "sha256": "c7d7f4bc1be84b7f7a90b1a05ee53e793df19f1091ef48e54f809b1f5b1045a2",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/top_blue_inner.glb": {
+      "sha256": "ce19fec589ebd1cdd58b12a6d006b5852e528ca7cb91308d9c0b0b4bbe89c183",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/top_blue_nexus.glb": {
+      "sha256": "ffe160eb362a8a8b56be18ae1234d7a69917e989d8a1bf63f3157197eb76b7ab",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/top_blue_outer.glb": {
+      "sha256": "c8780f9fb91bd0244734407b7bf5c72adaac0627fa5d9e47d7dd0e65df3db4fd",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/top_green_inner.glb": {
+      "sha256": "27e96073b037ea077a475f91d30f7374627fe7fa2ea814a570b01796cf9bf2db",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/top_green_nexus.glb": {
+      "sha256": "ce3417c986ad0a811113fecb2192c3a843ae4c654ac3d14263759b38a83d53fe",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "battlefield/structures/top_green_outer.glb": {
+      "sha256": "f7e22f765fb0bc30deccd12d29815b8f90cba01657876ba48d92e1b28efdd663",
+      "source": "art/battlefield/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/cannon-blue.glb": {
+      "sha256": "f66e1457b953689ccdafffa66c99f0ed7dffb6c4b28a0abfdaf9ba6e8444f4a0",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/cannon-red.glb": {
+      "sha256": "16f32c8980ff9ba735ce1893435b39a3494d7119aaead60b852f8dcd9d2d2bd5",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/dragon.glb": {
+      "sha256": "8f0f0dbfc2b98ad7919511cb2c8f967e3e593f1f2c9e1a1708420932908d59d8",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/golem.glb": {
+      "sha256": "ad2a29bd5cd91e092d741bf2ad8d7a9e4991fb81ec3d9d5c81259bd471d03ea8",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/knight-blue.glb": {
+      "sha256": "b5c3dd8d1fea86475c612ed79113189d4c572620aa2f9f0f70e126b0eec4bd6d",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/knight-red.glb": {
+      "sha256": "ffb48c57afc1bde0b10cb1e57ca541419d55f25c370bf3365d71b06d32e15448",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/mage-blue.glb": {
+      "sha256": "8fb935f54ade242690c91749c91356956aa82a1c4d542523dc2824cdc5ee69cb",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    },
+    "creatures/mage-red.glb": {
+      "sha256": "0e82c393781c00a3972674b39966bc2a0e540f71ecc14bc0351f4362011b4d86",
+      "source": "art/creatures/build.py",
+      "provenance": "Cut from a drawing supplied by the owner of this fork; rights to the design not reviewed"
+    }
   }
 }

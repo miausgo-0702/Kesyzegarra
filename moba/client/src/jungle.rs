@@ -55,12 +55,7 @@ fn attach_jungle_creatures(
             .insert(NormalizeModelScale::scaled_by(creature_height_scale(
                 kind.0,
             )));
-        spawn_creature(
-            &mut commands,
-            entity,
-            ProceduralCreature::Jungle(kind.0),
-            &assets,
-        );
+        spawn_creature(&mut commands, entity, kind.0, &assets);
     }
 }
 

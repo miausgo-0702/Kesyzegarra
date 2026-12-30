@@ -348,6 +348,7 @@ fn sync_minimap_terrain(
     mut terrain: Query<(Entity, &mut UiTransform), With<MinimapTerrain>>,
     layout: Res<MapLayout>,
     projection: Res<MinimapProjection>,
+    server: Option<Res<AssetServer>>,
 ) {
     let transform = projection.terrain_transform(*layout);
     if !layout.is_changed()
@@ -392,16 +393,18 @@ fn sync_minimap_terrain(
                     BackgroundColor(Color::srgb(0.14, 0.26, 0.21)),
                     Pickable::IGNORE,
                 ));
-            } else {
-                for center in layout.jungle_block_centers() {
-                    let point = MinimapProjection::default()
-                        .point(*layout, Vec3::new(center.x, 0.0, center.y));
-                    map.spawn((
-                        marker_node(point, 32.0),
-                        BackgroundColor(Color::srgb(0.07, 0.19, 0.145)),
-                        Pickable::IGNORE,
-                    ));
-                }
+            } else if let Some(server) = server {
+                // The painting itself, seen from above.
+                map.spawn((
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: Val::Percent(100.0),
+                        ..default()
+                    },
+                    ImageNode::new(server.load("battlefield/minimap.webp")),
+                    Pickable::IGNORE,
+                ));
+                return;
             }
             let river = layout.river_polyline();
             spawn_map_line(
@@ -881,7 +884,7 @@ fn update_minimap_icons_system(
         }
         return;
     }
-    let camps = shared::jungle::camp_layout(layout.size().x);
+    let camps = shared::jungle::camp_layout();
     let mut living = [false; shared::jungle::CAMP_COUNT];
     for (transform, kind, stats) in &neutrals {
         if !stats.is_alive() || kind.0.is_boss() {
@@ -1226,8 +1229,8 @@ fn minimap_cursor_to_world(
 
 fn team_color(team: Team) -> Color {
     match team {
-        Team::Green => Color::srgb(0.30, 0.93, 0.58),
-        Team::Blue => Color::srgb(0.35, 0.65, 1.0),
+        Team::Green => Color::srgb(0.30, 0.70, 1.0),
+        Team::Blue => Color::srgb(1.0, 0.36, 0.30),
     }
 }
 fn update_camera_footprint(
@@ -1427,8 +1430,7 @@ mod tests {
     #[test]
     fn persistent_camp_markers_follow_authoritative_death_roaming_and_respawn() {
         let mut app = marker_app();
-        let layout = *app.world().resource::<MapLayout>();
-        let camps = shared::jungle::camp_layout(layout.size().x);
+        let camps = shared::jungle::camp_layout();
         app.update();
         let icons = app.world().resource::<MinimapUiState>().camp_icons;
         assert!(icons.iter().all(Option::is_some));

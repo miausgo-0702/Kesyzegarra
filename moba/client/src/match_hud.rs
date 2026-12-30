@@ -753,7 +753,7 @@ mod tests {
         ];
 
         let green = team_buff_hud_text(&buffs, Team::Green);
-        assert!(green.contains("Wendigo's Favor"));
+        assert!(green.contains("Colossus' Favor"));
         assert!(green.contains("+15% ability damage"));
         assert!(
             green.contains("72s"),
@@ -797,6 +797,6 @@ mod tests {
         ];
         let text = team_buff_hud_text(&buffs, Team::Green);
         assert_eq!(text.lines().count(), 2);
-        assert!(text.contains("Wendigo's Favor") && text.contains("Dragon's Might"));
+        assert!(text.contains("Colossus' Favor") && text.contains("Dragon's Might"));
     }
 }

@@ -2715,7 +2715,7 @@ mod tests {
         );
         assert_eq!(
             text_of(&mut app, "PostMatchSummaryText").as_deref(),
-            Some("Green destroyed the enemy base")
+            Some("Blue destroyed the enemy base")
         );
         assert_eq!(
             text_of(&mut app, "PostMatchKdaValue").as_deref(),
@@ -2815,7 +2815,7 @@ mod tests {
         }
         assert_eq!(
             text_of(&mut app, "PostMatchSummaryText").as_deref(),
-            Some("Green destroyed the enemy base · 12 min")
+            Some("Blue destroyed the enemy base · 12 min")
         );
         assert_eq!(
             text_of(&mut app, "PostMatchDamageValue").as_deref(),

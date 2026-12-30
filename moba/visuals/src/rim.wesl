@@ -22,6 +22,8 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let back = clamp(dot(n, normalize(vec3(-sun.x, 0.55, -sun.z))) * 0.65 + 0.45, 0.0, 1.0);
     let fresnel = pow(edge, rim.power) * back;
     let through = pow(edge, 2.0) * pow(clamp(dot(n, sun) * 0.5 + 0.5, 0.0, 1.0), 3.0);
-    let color = rgb * rgb * fresnel * rim.strength + vec3(1.0, 0.38, 0.20) * through * rim.scatter;
+    // Skin and cloth let light through; the dimly tagged creatures are stone.
+    let skin = step(0.6, max(rgb.r, max(rgb.g, rgb.b)));
+    let color = rgb * rgb * fresnel * rim.strength + vec3(1.0, 0.38, 0.20) * through * rim.scatter * skin;
     return vec4(color, 0.0);
 }

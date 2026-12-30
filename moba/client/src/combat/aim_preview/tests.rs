@@ -368,14 +368,15 @@ fn only_a_long_lane_from_the_caster_reaches_the_minimap() {
 /// discs of living structures and armed pillars, all measured from the start.
 #[test]
 fn the_movement_clip_stops_at_structures_and_pillars() {
-    // Open ground at the middle of the map.
+    // The open crossing at the middle of the map, along the middle lane.
+    let along = Vec2::ONE.normalize();
     let from = Vec2::ZERO;
-    let to = Vec2::new(10.0, 0.0);
+    let to = along * 10.0;
     assert!(
         movement_clip(crate::maps::MapLayout::default(), &[], &[], from, to).distance(to) < 1e-4
     );
     let disc = |x: f32, radius: f32| Disc {
-        center: [x, 0.0],
+        center: (along * x).to_array(),
         radius,
     };
     let tower = [disc(6.0, 1.3)];
@@ -384,9 +385,12 @@ fn the_movement_clip_stops_at_structures_and_pillars() {
     let at_pillar = movement_clip(crate::maps::MapLayout::default(), &[], &pillar, from, to);
     // A hero is half a unit wide: it stops that far short of either disc.
     let hero = shared::navigation::HERO_RADIUS;
-    assert!((at_tower.x - (6.0 - 1.3 - hero)).abs() < 0.01, "{at_tower}");
     assert!(
-        (at_pillar.x - (4.0 - 1.0 - hero)).abs() < 0.01,
+        (at_tower.length() - (6.0 - 1.3 - hero)).abs() < 0.01,
+        "{at_tower}"
+    );
+    assert!(
+        (at_pillar.length() - (4.0 - 1.0 - hero)).abs() < 0.01,
         "{at_pillar}"
     );
     // The nearer of the two stops the move, whichever list it is in.
@@ -404,7 +408,7 @@ fn the_movement_clip_stops_at_structures_and_pillars() {
         .expect("the forest is somewhere along +X");
     let stopped = movement_clip(crate::maps::MapLayout::default(), &[], &[], from, edge);
     assert!(
-        stopped.x < edge.x - 1e-3 && stopped.x > edge.x - 1.0,
+        stopped.length() < edge.length() - 1e-3 && stopped.length() > edge.length() - 1.0,
         "{stopped} {edge}"
     );
     assert!(map.point_clear(stopped.to_array()));
@@ -752,13 +756,16 @@ mod held {
         use crate::net::{NetworkStructure, NetworkStructureId, StructureKind};
 
         let (mut app, window) = stage(CoreId::Riftshot, default());
-        let aim = HERO + Vec2::new(4.0, 0.0);
         let map = shared::navigation::world_navigation();
-        assert!(
-            [HERO, aim, aim + Vec2::X]
-                .into_iter()
-                .all(|at| map.point_clear(at.to_array()))
-        );
+        let aim = (0..32)
+            .map(|step| HERO + Vec2::from_angle(step as f32 * 0.2) * 4.0)
+            .find(|aim| {
+                [HERO, *aim, *aim + Vec2::X]
+                    .into_iter()
+                    .all(|at| map.point_clear(at.to_array()))
+                    && map.segment_clear(HERO.to_array(), aim.to_array())
+            })
+            .expect("open ground around the hero");
         point_at(&mut app, window, aim);
         // Rift Step is the E of the Riftshot. On open ground its landing is legal.
         let (slot, preview) = hold(&mut app, KeyCode::KeyE).unwrap();

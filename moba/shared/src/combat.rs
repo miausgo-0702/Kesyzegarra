@@ -5,9 +5,18 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "snake_case")]
 pub enum MinionKind {
     Caster,
+    /// The cannon that rolls with every third wave.
+    Siege,
     #[default]
     #[serde(other)]
     Melee,
+}
+
+impl MinionKind {
+    /// Attacks with a travelling projectile instead of a strike.
+    pub fn ranged(self) -> bool {
+        self != Self::Melee
+    }
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

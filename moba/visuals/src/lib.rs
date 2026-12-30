@@ -3,6 +3,7 @@
 //! change simulation state.
 pub mod ambience;
 pub mod batch;
+pub mod board;
 pub mod champion;
 pub mod cloth;
 pub mod decals;
@@ -30,6 +31,7 @@ impl Plugin for VisualsPlugin {
             textures::plugin,
             environment::plugin,
             scenery::plugin,
+            board::plugin,
             champion::plugin,
             shadows::plugin,
             held_pose::plugin,

@@ -68,7 +68,7 @@ A map file has `format_version: 1`, `geometry_id`, `map_profile`, reusable
   for per-instance presentation. Keep both stable when moving an existing tower.
 - `lane` is `top`, `mid` or `bot`. `t` measures distance along that authored road
   from Green (0) to Blue (1), not a coordinate on a straight line. Green towers
-  accept 0.08–0.48, Blue towers 0.52–0.92. `offset` is an optional XZ adjustment,
+  accept 0.07–0.48, Blue towers 0.52–0.93. `offset` is an optional XZ adjustment,
   at most three world units in length. Placement must clear fixed obstacles,
   arena edges, player spawn points and other structures. Offsets must also retain
   the physical outer-to-inner order along the lane. The final position must be
@@ -184,7 +184,7 @@ projectile skins have their own [combat registry](combat-cosmetics.md).
 
 ## Geometry is a separate versioned contract
 
-Online matches use `verdant-confluence-compact-v2`. The local Shard Causeway 3×3 mode
+Online matches use `grieta-painted-v1`. The local Shard Causeway 3×3 mode
 uses `single-lane-aram-v1` and starts from the client's Shard Causeway button. Its
 single lane, towers and embedded art are documented in the [Shard Causeway prototype](../prototypes/low-poly/README.md).
 

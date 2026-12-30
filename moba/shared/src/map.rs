@@ -4,7 +4,7 @@ use crate::navigation::{Bounds, Point, world_navigation};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 
-pub const GEOMETRY_ID: &str = "verdant-confluence-compact-v2";
+pub const GEOMETRY_ID: &str = "grieta-painted-v1";
 pub const ARAM_GEOMETRY_ID: &str = "single-lane-aram-v1";
 pub const ARAM_ART_SCALE: f32 = 2.5;
 /// Each tower is halfway between its nexus and the bridge center at X = 0.
@@ -13,11 +13,11 @@ pub const ARAM_NEXUS_X: f32 = 2.0 * ARAM_TOWER_X;
 /// Compiled arena tuning. Change this single scalar for a coordinated client/
 /// host build; actors, attack ranges and movement speed keep their world units.
 pub const WORLD_SCALE: f32 = 0.8;
-pub const BASE_PAD_SIZE: f32 = 46.0 * WORLD_SCALE;
-pub const BASE_EDGE_MARGIN: f32 = 6.0 * WORLD_SCALE;
+pub const BASE_PAD_SIZE: f32 = 31.0 * WORLD_SCALE;
+pub const BASE_EDGE_MARGIN: f32 = 4.05 * WORLD_SCALE;
 pub const LANE_WIDTH: f32 = 12.0 * WORLD_SCALE;
-pub const LANE_EDGE_PADDING: f32 = 6.0 * WORLD_SCALE;
-pub const TARGET_BASE_DISTANCE: f32 = 225.0 * WORLD_SCALE;
+pub const LANE_EDGE_PADDING: f32 = 4.675 * WORLD_SCALE;
+pub const TARGET_BASE_DISTANCE: f32 = 251.73 * WORLD_SCALE;
 /// Water width can be tuned independently of the arena's overall footprint.
 pub const RIVER_WIDTH: f32 = 12.0;
 pub const MAX_STRUCTURES: usize = 32;
@@ -84,43 +84,36 @@ pub fn aram_geometry() -> ArenaGeometry {
     }
 }
 
-/// Authored road order, from Green to Blue. Preserve the legacy corner spurs
-/// here: tower placement uses this arc length, while marching omits the spurs.
+/// Road order from Green to Blue, traced on the arena painting. The roads leave
+/// each fortress through its gate and round the arena corners inside the wall.
+/// Reversing one side road and turning it half way round gives the other.
 pub fn lane_points(lane: Lane) -> Vec<Point> {
+    const FIRST: [Point; 7] = [
+        [-78.3, -57.7],
+        [-78.7, -30.9],
+        [-78.3, 49.9],
+        [-74.2, 63.3],
+        [-63.4, 74.0],
+        [-50.0, 78.2],
+        [31.5, 78.7],
+    ];
+    const LAST: Point = [58.5, 78.4];
     let g = geometry();
+    let road = [g.home].into_iter().chain(FIRST).chain([LAST, g.away]);
     match lane {
         Lane::Mid => vec![g.home, g.away],
-        Lane::Top => vec![
-            g.home,
-            [g.left_x, g.home[1]],
-            [g.left_x, g.top_z],
-            [g.right_x, g.top_z],
-            [g.away[0], g.top_z],
-            g.away,
-        ],
-        Lane::Bot => vec![
-            g.home,
-            [g.home[0], g.bottom_z],
-            [g.left_x, g.bottom_z],
-            [g.right_x, g.bottom_z],
-            [g.right_x, g.away[1]],
-            g.away,
-        ],
+        Lane::Top => road.collect(),
+        Lane::Bot => {
+            let mut points: Vec<_> = road.map(|[x, z]| [-x, -z]).collect();
+            points.reverse();
+            points
+        }
     }
 }
 
+/// Minions march the painted roads as they are.
 pub fn minion_lane_points(lane: Lane) -> Vec<Point> {
-    let mut points = lane_points(lane);
-    match lane {
-        Lane::Top => {
-            points.remove(3);
-        }
-        Lane::Bot => {
-            points.remove(2);
-        }
-        Lane::Mid => {}
-    }
-    points
+    lane_points(lane)
 }
 
 pub fn sample_lane(lane: Lane, t: f32) -> Point {
@@ -139,8 +132,8 @@ pub fn sample_lane(lane: Lane, t: f32) -> Point {
     }
     *points.last().expect("lanes have endpoints")
 }
-/// Project onto the authored road; tied points on its legacy return spur use
-/// the branch nearest the instance's requested t rather than changing branches.
+/// Project onto the authored road; tied points use the stretch nearest the
+/// instance's requested t rather than changing branches.
 fn effective_lane_progress(lane: Lane, position: Point, authored_t: f32) -> f32 {
     project_onto_lane(&lane_points(lane), position, authored_t).1
 }
@@ -415,15 +408,15 @@ impl MapDefinition {
             let (lane, position, t) = match item.placement {
                 Placement::Tower { lane, t, offset } => {
                     let valid_t = match item.team {
-                        Team::Green => (0.08..=0.48).contains(&t),
-                        Team::Blue => (0.52..=0.92).contains(&t),
+                        Team::Green => (0.07..=0.48).contains(&t),
+                        Team::Blue => (0.52..=0.93).contains(&t),
                     };
                     if !valid_t
                         || offset.iter().any(|v| !v.is_finite())
                         || distance(offset, [0.0; 2]) > 3.0
                     {
                         return Err(format!(
-                            "structure {}: tower t must lie in its team's half (Green .08..48, Blue .52..92), offset length <=3",
+                            "structure {}: tower t must lie in its team's half (Green .07..48, Blue .52..93), offset length <=3",
                             item.key
                         ));
                     }
@@ -601,20 +594,25 @@ mod tests {
     #[test]
     fn compact_defaults_match_authored_lane_tuning_and_canonical_collision_bounds() {
         let map = ResolvedMap::default();
-        assert_eq!(map.structures.len(), 20);
+        assert_eq!(map.structures.len(), 18);
         assert_eq!(map.map_profile, "verdant_default");
         for (id, x, z) in [
-            (1, -77.23961, 30.33109),
-            (2, -3.13109, 77.23961),
-            (3, -22.91026, -22.91026),
-            (4, 22.91026, 22.91026),
-            (5, 3.13109, -77.23961),
-            (6, 77.23961, -30.33109),
-            (7, -63.63961, -63.63961),
-            (8, 63.63961, 63.63961),
+            (1, -80.53691, 38.47875),
+            (2, -38.36618, 80.64846),
+            (3, -16.66667, -16.89038),
+            (4, 16.66667, 16.89038),
+            (5, 38.36689, -80.64877),
+            (6, 80.53691, -38.47875),
+            (7, -71.2, -71.2),
+            (8, 71.2, 71.2),
         ] {
             let s = map.structures.iter().find(|s| s.id == id).unwrap();
-            assert!(distance(s.position, [x, z]) < 0.001, "{} moved", s.key);
+            assert!(
+                distance(s.position, [x, z]) < 0.001,
+                "{} moved: {:?}",
+                s.key,
+                s.position
+            );
         }
         assert_eq!(geometry().bounds, world_navigation().bounds());
         for lane in [Lane::Top, Lane::Mid, Lane::Bot] {
@@ -628,14 +626,22 @@ mod tests {
                     .filter(|s| s.lane == Some(lane) && s.team == team)
                     .collect();
                 towers.sort_by_key(|s| s.tier);
-                assert_eq!(towers.iter().map(|s| s.tier).collect::<Vec<_>>(), [0, 1, 2]);
+                // The middle road is drawn with two towers a side.
+                let count = if lane == Lane::Mid { 2 } else { 3 };
+                assert!(
+                    towers
+                        .iter()
+                        .enumerate()
+                        .all(|(i, s)| usize::from(s.tier) == i)
+                );
+                assert_eq!(towers.len(), count);
                 let base = if team == Team::Green {
                     geometry().home
                 } else {
                     geometry().away
                 };
-                assert!(distance(towers[2].position, base) <= 25.0);
-                assert!(distance(towers[1].position, base) > 25.0);
+                assert!(distance(towers[count - 1].position, base) <= 25.0);
+                assert!(distance(towers[count - 2].position, base) > 25.0);
             }
         }
     }
@@ -649,10 +655,13 @@ mod tests {
             // Config order has no bearing on authored rank or stable identity.
             map.structures.reverse();
             let resolved = map.resolve().unwrap();
-            assert_eq!(
-                resolved.structures.len(),
-                20 - 6 * map.disabled_tower_tiers.len()
-            );
+            // The middle road has two towers a side, the others three.
+            let removed: usize = map
+                .disabled_tower_tiers
+                .iter()
+                .map(|&tier| if tier == 2 { 4 } else { 6 })
+                .sum();
+            assert_eq!(resolved.structures.len(), 18 - removed);
             for original in &full.structures {
                 let active = resolved.structures.iter().find(|s| s.id == original.id);
                 if original.lane.is_some() && map.disabled_tower_tiers.contains(&original.tier) {
@@ -669,7 +678,7 @@ mod tests {
             (
                 include_str!("../../examples/maps/two-towers-per-lane.json"),
                 14,
-                vec![0, 2],
+                vec![0, 1],
             ),
             (
                 include_str!("../../examples/maps/one-tower-per-lane.json"),
@@ -719,9 +728,9 @@ mod tests {
             .placement = Placement::Tower {
             lane: Lane::Bot,
             t: 0.08,
-            offset: [0.0; 2],
+            offset: [3.1, 0.0],
         };
-        assert!(map.resolve().unwrap_err().contains("walked lane"));
+        assert!(map.resolve().unwrap_err().contains("offset length"));
     }
     #[test]
     fn invalid_identity_numeric_placement_profiles_and_overlap_fail_closed() {
@@ -767,7 +776,7 @@ mod tests {
             |m| {
                 m.structures[0].placement = Placement::Tower {
                     lane: Lane::Mid,
-                    t: 0.3,
+                    t: 0.382,
                     offset: [0.0; 2],
                 }
             },
@@ -793,26 +802,12 @@ mod tests {
         );
     }
     #[test]
-    fn decorative_dead_end_spurs_are_rejected_without_shifting_supported_placements() {
-        for (id, lane, t) in [(2, Lane::Top, 0.92), (5, Lane::Bot, 0.08)] {
-            let mut map = definition();
-            map.structures
-                .iter_mut()
-                .find(|s| s.id == id)
-                .unwrap()
-                .placement = Placement::Tower {
-                lane,
-                t,
-                offset: [0.0; 2],
-            };
-            let error = map.resolve().unwrap_err();
-            assert!(error.contains("walked lane"), "{error}");
-        }
+    fn perpendicular_adjustments_up_to_three_metres_are_supported() {
         assert!(definition().resolve().is_ok());
         let example =
             MapDefinition::from_json(include_str!("../../examples/maps/two-tier.json")).unwrap();
-        assert!(example.resolve().is_ok());
-        for (id, t) in [(3, 0.30), (4, 0.70)] {
+        example.resolve().unwrap();
+        for (id, t) in [(3, 0.35), (4, 0.65)] {
             let mut map = definition();
             map.structures
                 .iter_mut()
@@ -876,7 +871,7 @@ mod tests {
         inner.key = "inner".into();
         inner.placement = Placement::Tower {
             lane: Lane::Mid,
-            t: 0.18,
+            t: 0.27,
             offset: [1.0, -1.0],
         };
         inner.overrides.max_hp = Some(420.0);
@@ -888,7 +883,7 @@ mod tests {
         assert_eq!((outer.tier, inner.tier), (0, 1));
         assert_eq!(inner.stats.max_hp, 420.0);
         assert_eq!(inner.stats.attack_damage, 14.0);
-        let center = sample_lane(Lane::Mid, 0.18);
+        let center = sample_lane(Lane::Mid, 0.27);
         assert_eq!(inner.position, [center[0] + 1.0, center[1] - 1.0]);
     }
 }

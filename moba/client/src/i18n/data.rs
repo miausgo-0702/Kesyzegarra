@@ -157,7 +157,7 @@ pub(crate) fn boss_key(camp: NeutralCampType) -> &'static str {
     }
 }
 
-/// A boss's display name (`Wendigo`).
+/// A boss's display name (`Stone Colossus`).
 #[cfg_attr(not(test), allow(dead_code))] // spec helper; no screen shows it yet (tests pin it)
 pub(crate) fn boss(camp: NeutralCampType) -> &'static str {
     tr(boss_key(camp))
@@ -352,7 +352,7 @@ mod tests {
         assert_eq!(reaction("no_such_reaction"), "Reaction");
         // Display names can evolve independently of stable entity/QA IDs.
         for (camp, label) in [
-            (NeutralCampType::WendigoBoss, "Wendigo"),
+            (NeutralCampType::WendigoBoss, "Stone Colossus"),
             (NeutralCampType::KingMutatioBoss, "Flame Dragon · 3/3"),
             (NeutralCampType::Skirmisher, "Neutral"),
         ] {

@@ -50,7 +50,7 @@ fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut flat: ResMut<Assets<ColorMaterial>>,
 ) {
-    let color = Color::srgba(1.0, 0.055, 0.04, 0.12);
+    let color = Color::srgba(1.0, 0.055, 0.04, 0.05);
     commands.insert_resource(ZoneAssets {
         material: materials.add(StandardMaterial {
             base_color: color,

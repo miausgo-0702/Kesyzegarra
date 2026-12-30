@@ -25,7 +25,7 @@ fn opacity(uv: Vec2) -> f32 {
     let p = (uv - Vec2::splat(0.5)) * 2.0;
     let radius = (p * Vec2::new(0.92, 1.1)).length();
     let t = ((radius - 0.58) / 0.72).clamp(0.0, 1.0);
-    0.48 * t * t * (3.0 - 2.0 * t)
+    0.26 * t * t * (3.0 - 2.0 * t)
 }
 fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     const SIDE: u32 = 256;
@@ -111,9 +111,9 @@ mod tests {
             assert!(
                 (opacity(Vec2::new(u, 0.2)) - opacity(Vec2::new(1.0 - u, 0.8))).abs() < 0.00001
             );
-            assert!((0.0..=0.48).contains(&opacity(Vec2::new(u, 0.0))));
+            assert!((0.0..=0.26).contains(&opacity(Vec2::new(u, 0.0))));
         }
-        assert!(opacity(Vec2::ZERO) > 0.45);
+        assert!(opacity(Vec2::ZERO) > 0.24);
     }
     #[test]
     fn overlay_is_single_noninteractive_full_viewport_and_match_scoped() {

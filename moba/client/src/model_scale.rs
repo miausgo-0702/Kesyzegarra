@@ -87,8 +87,8 @@ impl Default for ModelScaleSettings {
 #[derive(Component)]
 pub struct NormalizeModelScale {
     base_scale: Vec3,
-    /// Multiplier on the selected reference height; raid bosses use
-    /// [`crate::bosses::BOSS_MODEL_HEIGHT_SCALE`] with the creature reference.
+    /// Multiplier on the selected reference height; creatures take theirs
+    /// from `creature_models::Figure::height_scale`.
     height_scale: f32,
     /// Heroes follow the player preference; creatures retain their authored
     /// reference size when the hero default or preference changes.

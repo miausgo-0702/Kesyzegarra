@@ -48,10 +48,10 @@
   "color.focus.ring": "#FFE9A8FF",
   "color.focus.halo": "#FFE9A840",
 
-  "color.team.green": "#3FD08AFF",
-  "color.team.green.dim": "#1D6B4BFF",
-  "color.team.blue": "#5AA7FFFF",
-  "color.team.blue.dim": "#1E4B7EFF",
+  "color.team.green": "#4AA8FFFF",
+  "color.team.green.dim": "#1D4F8BFF",
+  "color.team.blue": "#FF6257FF",
+  "color.team.blue.dim": "#8B2A2AFF",
 
   "color.bar.hp.self": "#3FD08AFF",
   "color.bar.hp.ally": "#3FD08AFF",

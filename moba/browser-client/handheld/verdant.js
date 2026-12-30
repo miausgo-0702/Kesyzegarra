@@ -51,7 +51,7 @@ window.addEventListener("TrunkApplicationStarted", ({ detail: { wasm } }) => {
       doc = JSON.parse(raw);
       if (
         ![1, 2].includes(doc?.schemaVersion) ||
-        doc.geometryId !== "verdant-confluence-compact-v2" ||
+        doc.geometryId !== "grieta-painted-v1" ||
         !Array.isArray(doc.selections) ||
         doc.selections.length > 1024
       )
@@ -519,7 +519,7 @@ window.addEventListener("TrunkApplicationStarted", ({ detail: { wasm } }) => {
       );
       if (!response.ok) throw Error();
       const data = await response.json();
-      if (data.geometryId !== "verdant-confluence-compact-v2") throw Error();
+      if (data.geometryId !== "grieta-painted-v1") throw Error();
       if (!sites.length) {
         if (
           !Array.isArray(data.sites) ||

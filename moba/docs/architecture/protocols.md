@@ -27,7 +27,7 @@ Snapshot: game dev 6d34f98, portal dev 604bc34, 2026-10-24. See [README](README.
 | `PROTOCOL_VERSION` | `13` (unanimous 15-second match confirmation) | `shared/src/protocol.rs` |
 | `HANDSHAKE_VERSION` | `1` | `shared/src/compatibility.rs` |
 | `CATALOG_REVISION` | `standard-kits-8` | `shared/src/loadout.rs` |
-| `GEOMETRY_ID` | `verdant-confluence-compact-v2` | `shared/src/map.rs` |
+| `GEOMETRY_ID` | `grieta-painted-v1` | `shared/src/map.rs` |
 | `GAMEPLAY_REVISION` | `dawnweaver-2026-10-11-reference` | `shared/src/compatibility.rs` |
 | `POLICY_PROTOCOL_VERSION` / `POLICY_HANDSHAKE_VERSION` | `13` / `1` | `shared/src/protocol/wire_enums.rs` |
 | Snapshot fragment magic | `OMB1` | `shared/src/transport.rs` |

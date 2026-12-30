@@ -1,16 +1,11 @@
-//! Original Verdant stone/crystal creatures. Shared geometry and materials
+//! Jungle camps: stone and crystal creatures. Shared geometry and materials
 //! survive waves/respawns; articulated parts belong to each actor root.
 
 use bevy::prelude::*;
-use shared::combat::MinionKind;
 
 use crate::model_scale::NormalizeModelScale;
-use crate::net::{
-    MinionBrainState, NetworkMinionAction, NetworkMinionBrainState, NeutralAiState,
-    NeutralAiStateTag, NeutralCampType,
-};
+use crate::net::{NetworkMinionAction, NeutralAiState, NeutralAiStateTag, NeutralCampType};
 use crate::sprite::PlayerVisualMode;
-use crate::team::Team;
 
 #[derive(Resource)]
 pub(crate) struct CreatureAssets {
@@ -26,8 +21,6 @@ pub(crate) struct CreatureAssets {
 
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ProceduralCreature {
-    Minion(Team, MinionKind),
-    WendigoGuardian,
     Jungle(NeutralCampType),
 }
 
@@ -43,7 +36,6 @@ enum PartMotion {
     Still,
     Leg(f32),
     Arm(f32),
-    MinionHand(f32, MinionKind),
 }
 
 /// A replicated release starts one bounded pose; an unchanged attack state
@@ -60,6 +52,13 @@ impl MinionAttackPulse {
             sequence,
             remaining: 0.0,
         }
+    }
+}
+
+impl MinionAttackPulse {
+    /// 1 at the release, back to 0 when the pose has recovered.
+    pub(crate) fn strength(&self) -> f32 {
+        (self.remaining.max(0.0) / MINION_ATTACK_POSE_SECONDS).sqrt()
     }
 }
 
@@ -127,261 +126,9 @@ pub(crate) fn setup_creature_assets(
     });
 }
 
-/// One hand-authored sentinel: +Z forward matches server yaw, rest soles Y=0.
-pub(crate) fn spawn_creature(
-    commands: &mut Commands,
-    owner: Entity,
-    kind: ProceduralCreature,
-    assets: &CreatureAssets,
-) {
-    if let ProceduralCreature::Jungle(camp_type) = kind {
-        spawn_jungle_creature(commands, owner, camp_type, assets);
-        return;
-    }
-    let accent = match kind {
-        ProceduralCreature::Minion(Team::Green, _) => &assets.jade,
-        ProceduralCreature::Minion(Team::Blue, _) => &assets.azure,
-        ProceduralCreature::WendigoGuardian | ProceduralCreature::Jungle(_) => &assets.aether,
-    };
-    let guardian = kind == ProceduralCreature::WendigoGuardian;
-    let caster = matches!(kind, ProceduralCreature::Minion(_, MinionKind::Caster));
-    commands.entity(owner).insert(kind).with_children(|parent| {
-        let mut part = |name: &str,
-                        mesh: &Handle<Mesh>,
-                        material: &Handle<StandardMaterial>,
-                        translation: Vec3,
-                        scale: Vec3,
-                        roll: f32,
-                        motion: PartMotion| {
-            let rest = Transform::from_translation(translation)
-                .with_scale(scale)
-                .with_rotation(Quat::from_rotation_z(roll));
-            parent.spawn((
-                Mesh3d(mesh.clone()),
-                MeshMaterial3d(material.clone()),
-                rest,
-                Visibility::default(),
-                CreaturePart {
-                    owner,
-                    rest,
-                    motion,
-                },
-                Name::new(format!("VerdantCreature-{name}")),
-            ));
-        };
-        part(
-            "torso",
-            &assets.stone,
-            &assets.ivory,
-            Vec3::new(0.0, 0.87, 0.0),
-            Vec3::new(
-                if guardian {
-                    1.22
-                } else if caster {
-                    0.72
-                } else {
-                    1.10
-                },
-                1.05,
-                if caster { 0.54 } else { 0.68 },
-            ),
-            0.0,
-            PartMotion::Still,
-        );
-        part(
-            "head",
-            &assets.stone,
-            &assets.ivory,
-            Vec3::new(0.0, 1.49, 0.06),
-            Vec3::new(0.61, 0.55, 0.52),
-            0.0,
-            PartMotion::Still,
-        );
-        part(
-            "brow",
-            &assets.block,
-            &assets.brass,
-            Vec3::new(0.0, 1.6, 0.3),
-            Vec3::new(0.59, 0.10, 0.09),
-            0.0,
-            PartMotion::Still,
-        );
-        part(
-            "heart-crystal",
-            &assets.crystal,
-            accent,
-            Vec3::new(0.0, 0.94, 0.36),
-            Vec3::new(0.42, 0.56, 0.20),
-            0.0,
-            PartMotion::Still,
-        );
-        for side in [-1.0, 1.0] {
-            part(
-                "leg",
-                &assets.block,
-                &assets.ivory,
-                Vec3::new(side * 0.22, 0.25, 0.0),
-                Vec3::new(0.25, 0.50, 0.35),
-                0.0,
-                PartMotion::Leg(side),
-            );
-            part(
-                "shoulder",
-                &assets.stone,
-                accent,
-                Vec3::new(side * 0.51, 1.14, 0.0),
-                Vec3::splat(if guardian {
-                    0.52
-                } else if caster {
-                    0.28
-                } else {
-                    0.48
-                }),
-                0.0,
-                PartMotion::Still,
-            );
-            part(
-                "arm",
-                &assets.block,
-                &assets.ivory,
-                Vec3::new(side * 0.59, 0.77, 0.04),
-                Vec3::new(0.26, 0.65, 0.28),
-                side * 0.12,
-                match kind {
-                    ProceduralCreature::Minion(_, role) => PartMotion::MinionHand(side, role),
-                    _ => PartMotion::Arm(side),
-                },
-            );
-            part(
-                "eye",
-                &assets.block,
-                accent,
-                Vec3::new(side * 0.13, 1.48, 0.325),
-                Vec3::new(0.10, 0.09, 0.05),
-                0.0,
-                PartMotion::Still,
-            );
-            if guardian {
-                part(
-                    "antler-branch",
-                    &assets.block,
-                    &assets.brass,
-                    Vec3::new(side * 0.4, 1.81, 0.0),
-                    Vec3::new(0.16, 0.66, 0.17),
-                    -side * 0.62,
-                    PartMotion::Still,
-                );
-                for (x, height) in [(0.36, 2.12), (0.64, 2.03), (0.87, 1.84)] {
-                    part(
-                        "antler-crystal",
-                        &assets.crystal,
-                        &assets.ivory,
-                        Vec3::new(side * x, height, 0.0),
-                        Vec3::new(0.16, 0.59, 0.16),
-                        -side * 0.27,
-                        PartMotion::Still,
-                    );
-                }
-            }
-        }
-        match kind {
-            ProceduralCreature::Minion(Team::Green, _) => part(
-                "jade-crown",
-                &assets.crystal,
-                accent,
-                Vec3::new(0.0, 1.90, 0.03),
-                Vec3::new(0.40, 0.58, 0.38),
-                0.0,
-                PartMotion::Still,
-            ),
-            ProceduralCreature::Minion(Team::Blue, _) => {
-                for side in [-1.0, 1.0] {
-                    part(
-                        "azure-twin-crown",
-                        &assets.crystal,
-                        accent,
-                        Vec3::new(side * 0.2, 1.83, 0.03),
-                        Vec3::new(0.28, 0.50, 0.30),
-                        -side * 0.25,
-                        PartMotion::Still,
-                    );
-                }
-            }
-            ProceduralCreature::WendigoGuardian | ProceduralCreature::Jungle(_) => {}
-        }
-        match kind {
-            ProceduralCreature::Minion(_, MinionKind::Melee) => {
-                for (name, material, position, size, side) in [
-                    (
-                        "melee-shield-rim",
-                        &assets.brass,
-                        Vec3::new(-0.76, 0.86, 0.27),
-                        Vec3::new(0.58, 0.74, 0.18),
-                        -1.0,
-                    ),
-                    (
-                        "melee-shield",
-                        accent,
-                        Vec3::new(-0.76, 0.86, 0.38),
-                        Vec3::new(0.45, 0.59, 0.08),
-                        -1.0,
-                    ),
-                    (
-                        "melee-blade",
-                        &assets.ivory,
-                        Vec3::new(0.70, 1.12, 0.18),
-                        Vec3::new(0.17, 0.78, 0.10),
-                        1.0,
-                    ),
-                    (
-                        "melee-hilt",
-                        &assets.brass,
-                        Vec3::new(0.70, 0.76, 0.18),
-                        Vec3::new(0.38, 0.10, 0.16),
-                        1.0,
-                    ),
-                ] {
-                    part(
-                        name,
-                        &assets.block,
-                        material,
-                        position,
-                        size,
-                        0.0,
-                        PartMotion::MinionHand(side, MinionKind::Melee),
-                    );
-                }
-            }
-            ProceduralCreature::Minion(_, MinionKind::Caster) => {
-                part(
-                    "caster-staff",
-                    &assets.block,
-                    &assets.brass,
-                    Vec3::new(0.73, 0.97, 0.16),
-                    Vec3::new(0.11, 1.55, 0.11),
-                    0.0,
-                    PartMotion::MinionHand(1.0, MinionKind::Caster),
-                );
-                // The staff stays below the crown: normalization must not
-                // shrink the caster's body just to accommodate its weapon.
-                part(
-                    "caster-focus",
-                    &assets.crystal,
-                    accent,
-                    Vec3::new(0.73, 1.82, 0.16),
-                    Vec3::new(0.38, 0.48, 0.38),
-                    0.0,
-                    PartMotion::MinionHand(1.0, MinionKind::Caster),
-                );
-            }
-            _ => {}
-        }
-    });
-}
-
 /// Original forest silhouettes: a crested runner, broad stone bruiser and
 /// low four-legged spitter. All geometry shares the lane creature asset cache.
-fn spawn_jungle_creature(
+pub(crate) fn spawn_creature(
     commands: &mut Commands,
     owner: Entity,
     camp_type: NeutralCampType,
@@ -555,38 +302,20 @@ fn spawn_jungle_creature(
 /// rest pose so normalization never depends on an arbitrary walking frame.
 pub(crate) fn animate_creatures(
     time: Res<Time>,
-    owners: Query<(
-        &NormalizeModelScale,
-        Option<&NetworkMinionBrainState>,
-        Option<&NeutralAiStateTag>,
-        Option<&MinionAttackPulse>,
-    )>,
+    owners: Query<(&NormalizeModelScale, Option<&NeutralAiStateTag>)>,
     mut parts: Query<(&CreaturePart, &mut Transform)>,
 ) {
     for (part, mut transform) in &mut parts {
         if matches!(part.motion, PartMotion::Still) {
             continue;
         }
-        let Ok((scale, minion, neutral, attack)) = owners.get(part.owner) else {
+        let Ok((scale, neutral)) = owners.get(part.owner) else {
             continue;
         };
         if scale.head_local_y.is_none() {
             continue;
         }
-        let walking = minion.is_some_and(|state| {
-            matches!(
-                state.0,
-                MinionBrainState::Marching | MinionBrainState::Chasing
-            )
-        }) || neutral.is_some_and(|state| state.0 == NeutralAiState::Aggro);
-        let attack_strength = attack.map_or(0.0, |pulse| {
-            if pulse.remaining <= 0.0 {
-                0.0
-            } else {
-                // Begin visibly at release, then recover exactly to rest.
-                (pulse.remaining / MINION_ATTACK_POSE_SECONDS).sqrt()
-            }
-        });
+        let walking = neutral.is_some_and(|state| state.0 == NeutralAiState::Aggro);
         let mut pose = part.rest;
         let phase = time.elapsed_secs() * 8.0 + part.owner.index_u32() as f32 * 0.7;
         match part.motion {
@@ -598,26 +327,6 @@ pub(crate) fn animate_creatures(
             PartMotion::Arm(side) if walking => {
                 let angle = phase.sin() * side * 0.28;
                 pose.rotation = part.rest.rotation * Quat::from_rotation_x(angle);
-            }
-            PartMotion::MinionHand(side, role) if walking || attack_strength > 0.0 => {
-                let walk_angle = if walking {
-                    phase.sin() * side * 0.28
-                } else {
-                    0.0
-                };
-                let (strike_angle, sweep) = match role {
-                    MinionKind::Melee => (-1.15, side * 0.35),
-                    MinionKind::Caster => (-0.55, 0.0),
-                };
-                let rotation = Quat::from_rotation_y(sweep * attack_strength)
-                    * Quat::from_rotation_x(
-                        walk_angle * (1.0 - attack_strength) + strike_angle * attack_strength,
-                    );
-                // The hand, shield/blade or staff rotate as one rigid assembly
-                // around the shoulder, rather than each weapon's own centre.
-                let pivot = Vec3::new(side * 0.59, 1.095, 0.04);
-                pose.translation = pivot + rotation * (part.rest.translation - pivot);
-                pose.rotation = rotation * part.rest.rotation;
             }
             _ => {}
         }

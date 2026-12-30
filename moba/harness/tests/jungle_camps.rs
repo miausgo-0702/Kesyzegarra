@@ -90,8 +90,7 @@ fn both_teams_farm_real_camps_and_observe_same_id_respawn_after_forty_seconds() 
     let mut first_gold = [0; 2];
     let mut request_id = [0_u64; 2];
     let mut saw_camp = [false; 2];
-    let bounds = shared::map::geometry().bounds;
-    let public_camps = shared::jungle::camp_layout(bounds.max[0] - bounds.min[0]);
+    let public_camps = shared::jungle::camp_layout();
     assert_eq!(public_camps.len(), shared::jungle::CAMP_COUNT);
     let mut lane_rewards: [LaneRewards; 2] = Default::default();
     let start = Instant::now();
